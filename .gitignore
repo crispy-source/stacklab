@@ -58,3 +58,4 @@ Thumbs.db
 *.har
 # Published gallery linked from the README
 !/docs/screenshots/*.png
+AGENTS.md

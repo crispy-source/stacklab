@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react"
-import { type Lab, type Deck, type Card } from "./model"
+import { type Lab, type Deck, type Card } from "./services/model"
 
 export const pages = {
   home: "Observator",
@@ -37,4 +37,4 @@ export function date(t: number) {
     minute: "2-digit",
   })
 }
-export const message = (e: unknown) => (e instanceof Error ? e.message : "Acțiune eșuată.")
+export { message } from "./services/message"

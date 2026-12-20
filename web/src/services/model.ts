@@ -1,7 +1,8 @@
+import { message } from "./message"
 export type { Rating } from "./engine"
 import { connect, type Engine, type Rating } from "./engine"
-import { openStorage } from "./storage"
-import { samples } from "./samples"
+import { openStorage } from "../storage/storage"
+import { samples } from "../../../content/samples"
 
 export type Details = { tags: string[]; explanation: string; code: string; language: string }
 export type Draft = Details & { question: string; answer: string }
@@ -87,7 +88,7 @@ export class Lab {
         this.refresh()
       })
       .catch((e) => {
-        this.error = "Salvare eșuată. Descarcă o copie JSON. " + e.message
+        this.error = "Salvare eșuată. Descarcă o copie JSON. " + message(e)
         this.refresh()
       })
   }

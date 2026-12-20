@@ -139,12 +139,12 @@ test("terminalul modifică aceeași colecție și respinge comenzi arbitrare", a
 test("salvarea veche este migrată și sesiunile invalide nu înlocuiesc datele", async ({ page }) => {
   await page.addInitScript(
     (data) => localStorage.setItem("stacklab.example.v1", data),
-    readFileSync("tests/v1.json", "utf8"),
+    readFileSync("tests/integration/v1.json", "utf8"),
   )
   await open(page)
   await button(page, "Bibliotecă").click()
   await expect(page.locator(".folder")).toHaveCount(5)
-  const data = JSON.parse(readFileSync("tests/v1.json", "utf8"))
+  const data = JSON.parse(readFileSync("tests/integration/v1.json", "utf8"))
   data.web = { runs: { 1: { ratings: [], order: [3, 3], revealed: false } } }
   await page
     .locator('input[type="file"]')

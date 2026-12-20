@@ -8,5 +8,5 @@
     "noEmitOnError": true,
     "noEmit": true
   },
-  "include": ["*.ts", "*.tsx", "*.d.mts"]
+  "include": ["src", "../content"]
 }

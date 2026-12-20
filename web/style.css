@@ -1,0 +1,29 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f3f5ef; color: #172f2c; font: 1rem/1.5 system-ui, sans-serif }
+main { width: min(41rem, 92%); margin: clamp(2rem, 12vh, 8rem) auto }
+header, strong { display: flex; align-items: center; gap: .75rem }
+header { justify-content: space-between; flex-wrap: wrap; margin-bottom: 2rem }
+strong { font-size: 1.3rem; letter-spacing: .06em; font-weight: 850 }
+svg { color: #00705c }
+header span, footer { font-size: .9rem; color: #415e55 }
+article { background: white; border: 1px solid #b8c6ba; border-top: 5px solid #00705c; padding: clamp(1.25rem, 5vw, 2.5rem); overflow-wrap: anywhere }
+.label, footer { font-family: ui-monospace, monospace }
+.label { color: #006451; font-size: .875rem; font-weight: bold }
+h1 { margin: 1rem 0 2rem; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.24; letter-spacing: -.025em }
+p { line-height: 1.65; font-size: 1.1rem; margin-bottom: 1.75rem }
+button { min-height: 48px; font: inherit; font-weight: 650; color: white; background: #006451; padding: .65rem 1rem; border-radius: .35rem; border: 1px solid #006451; cursor: pointer }
+button:hover { background: #00473a }
+:focus-visible { outline: 3px solid #ad4b00; outline-offset: 4px }
+fieldset, legend { padding: 0; margin: 0; border: none; min-width: 0 }
+legend { font-weight: 650; margin-bottom: .75rem }
+.ratings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .65rem }
+.ratings button { background: #edf7f3; color: #005646; padding-inline: .5rem }
+.ratings button:hover { background: #d3efe3 }
+footer { margin-top: 1rem }
+#error { color: #98290d }
+@media (max-width: 32rem) {
+  main { margin: 2rem auto }
+  header { gap: .35rem; margin-bottom: 1.5rem }
+  #show, #restart { width: 100% }
+  footer { font-size: .8125rem }
+}

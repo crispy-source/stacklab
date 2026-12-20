@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "nextId": 10,
+  "decks": [{
+    "id": 1,
+    "title": "STL",
+    "cards": [{
+      "id": 3,
+      "question": "Ce păstrează vectorul?",
+      "answer": "Elemente în ordine.",
+      "history": [{"at": 1000, "rating": "Good"}, {"at": 200000, "rating": "Easy"}]
+    }]
+  }]
+}

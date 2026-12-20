@@ -1,56 +1,43 @@
-# Flashcards în C++
+# STACKLAB
 
-Proiect individual în dezvoltare: o aplicație de consolă pentru crearea și recapitularea întrebărilor și răspunsurilor prin sistemul flashcard. Este un prototip pentru un viitor site de autoevaluare; în acest stadiu nu există interfață web sau server HTTP.
+**Learn it. See it. Remember it.**
 
-## Ce funcționează
+Învață C++ prin 32 de carduri demonstrative sau creează propriile pachete. Motorul C++20 rulează în browser prin WebAssembly și în terminal printr-un executabil nativ.
 
-- Adăugarea întrebărilor și răspunsurilor, inclusiv a textelor cu spații.
-- Listarea cardurilor și selectarea aleatorie a unei întrebări.
-- Afișarea răspunsului după confirmarea utilizatorului.
-- Ștergerea cardurilor din colecție.
+![Observatorul STACKLAB](docs/screenshots/observator-1440.png)
 
-Cardurile sunt păstrate doar în memorie și se pierd la închiderea programului. Nu există încă evaluare automată a răspunsurilor sau algoritm de repetiție spațiată.
+## Pornește aplicația web
 
-## Tehnologii și concepte
-
-C++, biblioteca standard, o clasă `Flashcard`, `std::vector`, `std::map` și `std::function` pentru asocierea comenzilor cu funcții. Selecția aleatorie folosește `rand()` și `srand()`.
-
-Proiectul este configurat pentru compilare în modul C++20.
-
-## Rulare pe Linux
-
-Se folosește GCC/g++ cu libstdc++, deoarece sursa originală include antetul specific `<bits/stdc++.h>`.
+Din directorul proiectului, cu SDK-ul local și dependențele instalate, rulează următoarele comenzi.
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -Wpedantic main.cpp -o flashcards
-./flashcards
+source .tools/emsdk/emsdk_env.sh
+npm run wasm
+npm run dev
 ```
 
-## De ce îl construiesc și ce exersez
+Deschide [Observatorul](http://127.0.0.1:8174/). Folosește Spațiu pentru a întoarce cardul și tastele 1–4 pentru a evalua răspunsul. La prima instalare consultă [instrucțiunile complete](docs/PROJECT_STATE.md). Vezi și [galeria capturilor](docs/screenshots/README.md).
 
-Vreau să pornesc de la logica unui instrument simplu de autoevaluare și să o extind treptat către o aplicație web. Prin acest proiect exersez modelarea datelor prin clase, containerele STL, gestionarea intrărilor și organizarea unui meniu cu funcții. Aceste concepte îmi sunt utile pentru structurarea unor aplicații mai mari și pentru tratarea cazurilor de eroare.
+## Pornește aplicația de consolă
 
-## Următorii pași
-
-- Salvarea și încărcarea cardurilor din fișier.
-- Separarea logicii cardurilor de interfața de consolă.
-- Teste pentru operațiile asupra colecției.
-- Ulterior, un API și o interfață web pentru autoevaluare.
-
-## Structura proiectului
-
-- `main.cpp`: implementarea aplicației.
-- `CMakeLists.txt`: configurare opțională pentru compilarea cu CMake.
-- `.gitignore`: exclude executabilul și fișierele de compilare.
-
-Alternativ, cu CMake instalat:
+Ai nevoie de un compilator C++20, CMake 3.20+ și antetele nlohmann/json 3.11. Pe Ubuntu, pachetele sunt `build-essential`, `cmake` și `nlohmann-json3-dev`.
 
 ```bash
-cmake -S . -B build
-cmake --build build
-./build/flashcards
+cmake -S . -B build/native
+cmake --build build/native -j 3
+ctest --test-dir build/native --output-on-failure
+./build/native/flashcards
 ```
 
-## Stadiul implementării
+Alege 1 pentru adăugare, 3 pentru studiu și 10 pentru cardurile scadente. Fiecare modificare se salvează în `stacklab.json` în directorul curent. Poți indica o altă colecție prin `./build/native/flashcards alta.json`.
 
-`main.cpp` păstrează codul original al autorului. Proiectul este înca in dezvoltare.
+## Prima lecție
+
+Compară liniile 76–86 din `main.cpp` cu `Engine::remove` din [core/engine.cpp](core/engine.cpp). Urmărește ce se întâmplă cu identitatea unui card când îl ștergi pe cel dinaintea lui.
+
+- [Analiza programului original](docs/original-code-review.md)
+- [Ghidul C++20, algoritmul de repetare și exercițiile](docs/ghid.md)
+- [Starea proiectului, instalarea și rularea în browser](docs/PROJECT_STATE.md)
+- [Contractul TypeScript și WebAssembly](docs/wasm.md)
+
+Pagina inițială de integrare rămâne disponibilă la [demo.html](http://127.0.0.1:8174/demo.html). [main.cpp](main.cpp) păstrează programul original.

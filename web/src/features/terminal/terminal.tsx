@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { SquareTerminal, Trash2, CornerDownLeft } from "lucide-react"
-import { useLab, count, message } from "./context"
-import { ready } from "./model"
+import { useLab, count, message } from "../../context"
+import { ready } from "../../services/model"
 
 const commands = [
   ["help", "Afișează comenzile"],

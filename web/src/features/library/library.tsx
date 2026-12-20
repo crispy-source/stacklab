@@ -11,10 +11,10 @@ import {
   ArrowUpRight,
   Layers3,
 } from "lucide-react"
-import { Category, colors } from "./art"
-import { count, date, message, useLab } from "./context"
-import { Empty, Welcome, NewCard } from "./home"
-import { normalize, now, ready } from "./model"
+import { Category, colors } from "../../components/art"
+import { count, date, message, useLab } from "../../context"
+import { Empty, Welcome, NewCard } from "../../components/collection"
+import { normalize, now, ready } from "../../services/model"
 
 function Filter({ value, change }: { value: string; change: (v: string) => void }) {
   return (

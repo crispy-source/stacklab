@@ -51,7 +51,7 @@ test("același JSON v1 ca în CTest, erori și scadență calculată în C++", a
       const removed = send({ op: "remove", id })
       return { bad, loaded, before, start, early, reveal, done, saved, id, edited, removed }
     } finally { engine.delete() }
-  }, readFileSync("tests/v1.json", "utf8"))
+  }, readFileSync("tests/integration/v1.json", "utf8"))
   expect(result.bad.ok).toBe(false)
   expect(result.loaded.ok).toBe(true)
   expect(result.before.value[0].due).toBe(200000 + 6 * 86400)
@@ -67,7 +67,7 @@ test("același JSON v1 ca în CTest, erori și scadență calculată în C++", a
 test("fără modul nu există o simulare JavaScript", async ({ page }) => {
   await page.route("**/stacklab.wasm", route => route.abort())
   await page.goto("/demo.html")
-  await expect(page.getByRole("alert")).toBeVisible()
+  await expect(page.getByRole("alert")).toContainText("Modulul C++ WebAssembly")
   await expect(page.getByRole("button")).toHaveCount(0)
 })
 

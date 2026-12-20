@@ -1,11 +1,12 @@
-import { connect, type Engine, type Rating } from "./engine.js"
+import { message } from "./services/message"
+import { connect, type Engine, type Rating } from "./services/engine.js"
 
 const byId = (id: string) => document.getElementById(id)!
 const status = document.querySelector("footer")!
 const key = "stacklab.example.v1"
 
 function fail(error: unknown) {
-  byId("error").textContent = error instanceof Error ? error.message : "Eroare neașteptată."
+  byId("error").textContent = message(error)
   byId("error").hidden = false
   status.textContent = "Exercițiu indisponibil"
   for (const id of ["solution", "show", "restart"]) byId(id).hidden = true

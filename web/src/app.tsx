@@ -16,14 +16,15 @@ import {
 import "@fontsource-variable/inter"
 import "@fontsource-variable/space-grotesk"
 import "@fontsource/ibm-plex-mono/400.css"
-import "./lab.css"
-import { initialize, normalize, splitTags, type Lab, type Deck, type Card } from "./model"
+import "./styles/lab.css"
+import { initialize, normalize, splitTags, type Lab, type Deck, type Card } from "./services/model"
 import { Context, useLab, pages, message, type Overlay, type Page, type Controller } from "./context"
-import { Logo, Category } from "./art"
-import { Home } from "./home"
-import { Library, DeckView } from "./library"
-import { Study, Editor } from "./study"
-import { Terminal } from "./terminal"
+import { Logo, Category } from "./components/art"
+import { Home } from "./features/dashboard/home"
+import { Library, DeckView } from "./features/library/library"
+import { Study } from "./features/study/study"
+import { Editor } from "./features/editor/editor"
+import { Terminal } from "./features/terminal/terminal"
 
 const nav = [
   ["home", LayoutDashboard],

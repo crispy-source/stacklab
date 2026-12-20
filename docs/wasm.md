@@ -2,12 +2,13 @@
 
 ## Durata de viață
 
-[Adaptorul TypeScript](../web/engine.ts) oferă `await connect()`. Acesta importă fabrica ES generată de Emscripten, așteaptă inițializarea și construiește un obiect nativ `Engine` prin Embind. Fiecare obiect are propria colecție C++ și propria sesiune. Două instanțe pot studia independent.
+[Adaptorul TypeScript](../web/src/services/engine.ts) oferă `await connect()`. Acesta importă fabrica ES generată de Emscripten, așteaptă inițializarea și construiește un obiect nativ `Engine` prin Embind. Fiecare obiect are propria colecție C++ și propria sesiune. Două instanțe pot studia independent.
 
 Proprietarul JavaScript trebuie să apeleze `dispose()` exact o dată când a terminat. Aceasta apelează `delete()` pe obiectul Embind. Nu mai folosi obiectul după eliberare. Pagina îl păstrează cât timp este activă, inclusiv în cache-ul de navigare, și îl eliberează la `pagehide` când pagina nu este păstrată. Pentru operații scurte folosește `try/finally`.
 
 ```ts
-import { connect } from "./engine.js"
+// Din web/src/main.ts
+import { connect } from "./services/engine.js"
 
 const engine = await connect()
 try {
@@ -61,7 +62,7 @@ ID-urile sunt întregi pozitive pe 32 de biți. Valoarea maximă este rezervată
 
 ## Documentul persistent v1
 
-[Exemplul comun CLI și WASM](../tests/v1.json) este folosit direct de teste. Documentul conține `version`, `nextId` și lista `decks`. Fiecare pachet conține `id`, `title`, `cards`. Un card conține `id`, `question`, `answer`, `history`. Fiecare eveniment conține `at` și `rating`. Pentru carduri noi, istoricul este o listă goală.
+[Exemplul comun CLI și WASM](../tests/integration/v1.json) este folosit direct de teste. Documentul conține `version`, `nextId` și lista `decks`. Fiecare pachet conține `id`, `title`, `cards`. Un card conține `id`, `question`, `answer`, `history`. Fiecare eveniment conține `at` și `rating`. Pentru carduri noi, istoricul este o listă goală.
 
 Importul validează o colecție temporară. ID-urile tuturor cardurilor și pachetelor trebuie să fie distincte și sub `nextId`. Evenimentele fiecărui card trebuie să fie ordonate cronologic. Importul reface scadențele cu regulile v1, apoi înlocuiește colecția și închide sesiunea. Erorile de validare păstrează vechea colecție și sesiunea ei. Versiunile necunoscute sunt respinse. Câmpurile suplimentare din v1 sunt ignorate la citire și nu se păstrează la reexport.
 
@@ -69,4 +70,4 @@ Folosește această interfață pentru colecții locale mici. Copierea și proce
 
 ## Extensiile interfeței web
 
-[Modelul React](../web/model.ts) adaugă câmpurile opționale `sample`, `color` și `tags` pe pachet, respectiv `explanation`, `language`, `code` și `tags` pe card. La rădăcină, `web.last` păstrează ID-ul ultimului pachet studiat, iar `web.runs` asociază fiecărui pachet în curs ordinea, starea dezvăluirii și evaluările pentru rezumat. C++ păstrează răspunderea pentru validarea identității cardurilor, ordinea de studiu și algoritmul de repetare. La reexportul nativ, extensiile web se pierd. Pentru o copie completă folosește exportul din Bibliotecă.
+[Modelul React](../web/src/services/model.ts) adaugă câmpurile opționale `sample`, `color` și `tags` pe pachet, respectiv `explanation`, `language`, `code` și `tags` pe card. La rădăcină, `web.last` păstrează ID-ul ultimului pachet studiat, iar `web.runs` asociază fiecărui pachet în curs ordinea, starea dezvăluirii și evaluările pentru rezumat. C++ păstrează răspunderea pentru validarea identității cardurilor, ordinea de studiu și algoritmul de repetare. La reexportul nativ, extensiile web se pierd. Pentru o copie completă folosește exportul din Bibliotecă.

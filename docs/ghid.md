@@ -1,6 +1,6 @@
 # Din meniul de consolă în browser
 
-Începe cu [analiza sursei](original-code-review.md), apoi deschide alături [main.cpp](../main.cpp) și [core/engine.hpp](../core/engine.hpp). Întrebarea utilă pentru fiecare linie este „ar mai avea sens dacă utilizatorul ar apăsa un buton în loc să tasteze la consolă?”. Regulile comune celor două interfețe aparțin motorului.
+Începe cu [analiza sursei](ISTORIC.md), apoi deschide alături [main.cpp](../legacy/main.cpp) și [src/core/engine.hpp](../src/core/engine.hpp). Întrebarea utilă pentru fiecare linie este „ar mai avea sens dacă utilizatorul ar apăsa un buton în loc să tasteze la consolă?”. Regulile comune celor două interfețe aparțin motorului.
 
 | În programul inițial | În STACKLAB |
 | --- | --- |
@@ -11,11 +11,11 @@
 | `AlegeRandom()` | `start`, `reveal`, `rate` și opțional `stop` |
 | `eliminaCard()` | `remove` primește ID-ul afișat |
 | `iesire()` | CLI-ul oprește bucla, iar browserul eliberează instanța |
-| `meniu` | O hartă ordonată de etichete și funcții în [CLI](../cli/main.cpp) |
+| `meniu` | O hartă ordonată de etichete și funcții în [CLI](../src/cli/main.cpp) |
 
 ## Primul experiment
 
-Încearcă următoarea secvență mental, apoi urmărește-o în [testul sessions](../tests/engine_tests.cpp).
+Încearcă următoarea secvență mental, apoi urmărește-o în [testul sessions](../tests/cpp/engine_tests.cpp).
 
 ```cpp
 stacklab::Engine e;
@@ -78,12 +78,12 @@ După Good urmat de Easy ai 2, apoi 6 zile. După Again ai 600 de secunde până
 
 ## Cum ajunge un clic la C++
 
-1. [study.tsx](../web/study.tsx) tratează clicul pe „Bine” sau tasta 3. [model.ts](../web/model.ts) citește ora și trimite evaluarea `Good`.
-2. [engine.ts](../web/engine.ts) verifică tipurile la compilare și serializează cererea. Modulul `stacklab.mjs`, generat de Emscripten, instanțiază `stacklab.wasm`.
-3. Embind copiază șirul în memoria modulului. [wasm.cpp](../bindings/wasm.cpp) îl interpretează și cheamă `Engine::rate` din aceeași bibliotecă folosită de CLI.
-4. TypeScript primește JSON cu scadența în secunde. Înmulțește cu 1000 pentru `Date`, afișează ora locală și cere exportul pentru [IndexedDB](../web/storage.ts). Formula de evaluare se află exclusiv în [engine.cpp](../core/engine.cpp).
+1. [study.tsx](../web/src/features/study/study.tsx) tratează clicul pe „Bine” sau tasta 3. [model.ts](../web/src/services/model.ts) citește ora și trimite evaluarea `Good`.
+2. [engine.ts](../web/src/services/engine.ts) verifică tipurile la compilare și serializează cererea. Modulul `stacklab.mjs`, generat de Emscripten, instanțiază `stacklab.wasm`.
+3. Embind copiază șirul în memoria modulului. [wasm.cpp](../src/bindings/wasm.cpp) îl interpretează și cheamă `Engine::rate` din aceeași bibliotecă folosită de CLI.
+4. TypeScript primește JSON cu scadența în secunde. Înmulțește cu 1000 pentru `Date`, afișează ora locală și cere exportul pentru [IndexedDB](../web/src/storage/storage.ts). Formula de evaluare se află exclusiv în [engine.cpp](../src/core/engine.cpp).
 
-Vezi [contractul](wasm.md) pentru mesaje și durata de viață. În [testele browserului](../tests/browser.spec.ts) compară cazul cu un modul funcțional cu cel în care descărcarea lui este blocată.
+Vezi [contractul](wasm.md) pentru mesaje și durata de viață. În [testele browserului](../tests/e2e/browser.spec.ts) compară cazul cu un modul funcțional cu cel în care descărcarea lui este blocată.
 
 ## Exerciții de continuare
 
@@ -91,4 +91,4 @@ Vezi [contractul](wasm.md) pentru mesaje și durata de viață. În [testele bro
 2. Adaugă filtrul „niciodată studiat”. Scrie întâi un test care deosebește un card nou de unul evaluat cu Again. Ambele au zero zile.
 3. Adaugă o comandă CLI care listează următoarele trei scadențe. La egalitate, sortează după ID. Poți evita modificarea ordinii din pachet?
 4. Implementează mutarea unui card între pachete fără a-i schimba ID-ul și istoricul. Decide ce se întâmplă dacă ID-ul figurează în sesiunea activă și testează decizia.
-5. Propune o versiune v2 cu etichete. Păstrează [fișierul v1](../tests/v1.json) și verifică dacă atât executabilul cât și browserul îl pot importa.
+5. Propune o versiune v2 cu etichete. Păstrează [fișierul v1](../tests/integration/v1.json) și verifică dacă atât executabilul cât și browserul îl pot importa.

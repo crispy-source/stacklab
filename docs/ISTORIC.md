@@ -1,6 +1,12 @@
-# Lectură ghidată a programului inițial
+# STACKLAB · Istoric
 
-Am analizat versiunea `8405497` din ramura `main`. Singurul fișier sursă era [main.cpp](../main.cpp), păstrat integral. CMake configura un executabil C++20, README descria prototipul și `.gitignore` excludea rezultatele compilării. Numerele de linie de mai jos se referă la sursa originală.
+1. **flashcards.cpp** a început ca un program C++ de consolă scris independent de autor. La `8405497`, clasa `Flashcard`, colecția și meniul erau în același fișier. Datele existau doar pe durata rulării.
+2. **STACKLAB** a introdus motorul C++20 comun, identificatori stabili, colecții JSON și interfața web prin WebAssembly. Dezvoltarea platformei a beneficiat de asistență AI. Versiunea `f80656c` este reperul stabil al etapelor 1 și 2.
+3. **Etapa 2.4B** a redenumit același depozit GitHub din `crispy-source/flashcards.cpp` în [crispy-source/stacklab](https://github.com/crispy-source/stacklab). Fișierul original s-a mutat din rădăcină în [legacy/main.cpp](../legacy/main.cpp) fără modificări. Pentru a urmări mutarea, rulează `git log --follow -- legacy/main.cpp`.
+
+## Lectură ghidată a programului inițial
+
+Am analizat versiunea `8405497` din ramura `main`. Singurul fișier sursă era [main.cpp](../legacy/main.cpp), păstrat integral. CMake configura un executabil C++20, README descria prototipul și `.gitignore` excludea rezultatele compilării. Numerele de linie de mai jos se referă la sursa originală.
 
 ## De ce dispare alt card?
 

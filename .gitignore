@@ -19,6 +19,11 @@
 .ssh/
 .aws/
 .config/
+AGENTS.md
+CLAUDE.md
+.agents/
+.claude/
+SKILL.md
 .codex/
 .vscode/
 .idea/
@@ -58,4 +63,3 @@ Thumbs.db
 *.har
 # Published gallery linked from the README
 !/docs/screenshots/*.png
-AGENTS.md

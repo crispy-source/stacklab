@@ -1,6 +1,12 @@
-# Lectură ghidată a programului inițial
+# STACKLAB · Istoric
 
-Am analizat versiunea `8405497` din ramura `main`. Singurul fișier sursă era [main.cpp](../main.cpp), păstrat integral. CMake configura un executabil C++20, README descria prototipul și `.gitignore` excludea rezultatele compilării. Numerele de linie de mai jos se referă la sursa originală.
+1. **flashcards.cpp** a început ca un program C++ de consolă scris independent de autor. La `8405497`, clasa `Flashcard`, colecția și meniul erau în același fișier. Datele existau doar pe durata rulării.
+2. **STACKLAB** a introdus motorul C++20 comun, identificatori stabili, colecții JSON și interfața web prin WebAssembly. Versiunea `f80656c` este reperul stabil al etapelor 1 și 2.
+3. **Etapa 2.4B** a redenumit același depozit GitHub din `crispy-source/flashcards.cpp` în [crispy-source/stacklab](https://github.com/crispy-source/stacklab). Fișierul original s-a mutat din rădăcină în [legacy/main.cpp](../legacy/main.cpp) fără modificări. Pentru a urmări mutarea, rulează `git log --follow -- legacy/main.cpp`.
+
+## Lectură ghidată a programului inițial
+
+Am analizat versiunea `8405497` din ramura `main`. Singurul fișier sursă era [main.cpp](../legacy/main.cpp), păstrat integral. CMake configura un executabil C++20, README descria prototipul și `.gitignore` excludea rezultatele compilării. Numerele de linie de mai jos se referă la sursa originală.
 
 ## De ce dispare alt card?
 
@@ -21,7 +27,7 @@ Pentru intrări numerice valide, verificarea păstrează iteratorul în interval
 
 - `adaugaCard()` (19–33) folosește corect `getline` pentru spațiile din propoziții. După `cin >> choice`, `cin.ignore()` consumă însă un singur caracter. Pentru intrarea „1   ” urmată de Enter, restul spațiilor pot deveni întrebarea. `clear()` resetează indicatorii fluxului și lasă caracterele necitite în el.
 - Liniile 79 și 122 nu verifică rezultatul lui `>>`. O literă în loc de număr activează `failbit`. Citirile următoare pot eșua imediat și meniul se poate repeta fără progres. Sfârșitul intrării trebuie tratat separat. O citire eșuată la mijlocul unui card poate lăsa text incomplet.
-- `AlegeRandom()` folosește `ignore()` și `get()` (59–60). Caracterele rămase pot declanșa răspunsul prematur. Cu `cin.tie(NULL)`, un mesaj de prompt fără golirea explicită a tamponului poate să apară târziu.
+- `AlegeRandom()` folosește `ignore()` și `get()` (59–60). Caracterele rămase pot declanșa răspunsul prematur. Cu `cin.tie(NULL)`, un mesaj de solicitare a datelor fără golirea explicită a tamponului poate să apară târziu.
 - CLI-ul nou citește linii întregi. `from_chars` trebuie să consume toate caracterele unei opțiuni numerice. La EOF, programul termină bucla fără să adauge un card incomplet.
 
 ## Cine deține colecția?

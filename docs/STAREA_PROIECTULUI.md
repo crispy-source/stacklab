@@ -1,29 +1,15 @@
-# STACKLAB · Starea proiectului după etapa 2
+# STACKLAB · Starea proiectului după etapa 2.4B
 
-**Learn it. See it. Remember it.**
+[Istoricul](ISTORIC.md) descrie prototipul și redenumirea depozitului.
 
-Punctul de plecare este commitul `8405497` din [flashcards.cpp](https://github.com/crispy-source/flashcards.cpp). Dezvoltarea locală se află pe `dev/stacklab-foundation`. [main.cpp](../main.cpp) păstrează programul inițial pentru comparație. CMake construiește aplicația nouă.
-
-## Arhitectura curentă
-
-```text
-cli/main.cpp ───────────────────────────┐
-                                        ├── stacklab_core (C++20)
-web/app.tsx → web/model.ts              │      ├── core/engine.cpp
-        │       → web/engine.ts → Embind ┘      └── core/persistence.cpp
-        └── web/storage.ts → IndexedDB
-```
-
-[Motorul](../core/engine.hpp) deține cardurile, validează ID-urile și calculează scadențele. CLI-ul îl apelează direct. [Interfața WebAssembly](../bindings/wasm.cpp) și [adaptorul TypeScript](../web/engine.ts) schimbă mesaje JSON. [Contractul](wasm.md) descrie operațiile și compatibilitatea cu CLI-ul.
-
-[Aplicația React](../web/app.tsx) folosește un [model comun](../web/model.ts). C++ ține o sesiune activă, iar modelul reține câte o sesiune întreruptă per pachet. La reluare trimite motorului ordinea rămasă, inclusiv poziția curentă și starea răspunsului. Previzualizările intervalelor se calculează în C++.
+Etapa 2.4B separă sursele native, ecranele, conținutul și testele. Motorul, datele v1 și cheile de stocare rămân compatibile. Vezi [arhitectura](ARHITECTURA.md) și [planul de dezvoltare](PLAN_DE_DEZVOLTARE.md). Etapa 2.5A este planificată.
 
 ## Ecrane și utilizare
 
 Vezi [capturile la cinci rezoluții](screenshots/README.md).
 
 - **Observator** deschide ultima sesiune prin „Continuă sesiunea”. Săgețile schimbă pachetul. Clicul pe stiva SVG deschide lista cardurilor. Indicatorul zilnic însumează cardurile noi și cele scadente acum. „Învățate” indică aici cardurile deja evaluate cu o scadență viitoare, inclusiv intervalul de zece minute după „Din nou”. Graficul folosește ultimele șapte zile calendaristice locale.
-- **Bibliotecă** permite crearea, editarea, căutarea, sortarea și filtrarea după etichete și stare. Ștergerea unui pachet cere confirmare. Cele [32 de carduri](../web/samples.ts) din patru pachete demonstrative se pot elimina individual sau în bloc. Eliminarea include modificările făcute în acele pachete.
+- **Bibliotecă** permite crearea, editarea, căutarea, sortarea și filtrarea după etichete și stare. Ștergerea unui pachet cere confirmare. Cele [32 de carduri](../content/samples.ts) din patru pachete demonstrative se pot elimina individual sau în bloc. Eliminarea include modificările făcute în acele pachete.
 - **Studiu** selectează cardurile noi și scadente, iar pentru un pachet fără scadențe permite repetarea liberă. Atinge cardul sau apasă Spațiu, apoi folosește 1–4 pentru Din nou, Greu, Bine sau Ușor. Esc întrerupe sesiunea. Rezumatul arată evaluările și următoarea scadență a ultimului card. Regulile din [ghid](ghid.md) sunt didactice, fără validare științifică.
 - **Editor** include explicații, etichete, cod cu evidențiere pentru șase limbaje și previzualizarea ambelor fețe. Editarea păstrează ID-ul și istoricul. Doar modificările confirmate cu Salvează sunt persistente.
 - **Terminal** acceptă `help`, `deck list`, `deck create Titlu`, `card add 1 Întrebare | Răspuns`, `card list 1`, `study start 1`, `stats` și `clear`. Înlocuiește 1 cu ID-ul pachetului. Comenzile sunt interpretate local prin reguli explicite. Nu există acces la shell sau execuție de cod introdus.
@@ -31,7 +17,7 @@ Vezi [capturile la cinci rezoluții](screenshots/README.md).
 
 ## Date și compatibilitate
 
-[Adaptorul IndexedDB](../web/storage.ts) scrie colecția în baza `stacklab`, magazinul `collection`, cheia `current`. Salvările sunt serializate. O revizie verificată în tranzacția de scriere previne suprascrierea accidentală din altă filă. În caz de conflict, folosește exportul de recuperare înainte de reîncărcare. Un jurnal temporar în `sessionStorage` permite recuperarea la reîncărcarea imediată, în limita cotei browserului.
+[Adaptorul IndexedDB](../web/src/storage/storage.ts) scrie colecția în baza `stacklab`, magazinul `collection`, cheia `current`. Salvările sunt serializate. O revizie verificată în tranzacția de scriere previne suprascrierea accidentală din altă filă. În caz de conflict, folosește exportul de recuperare înainte de reîncărcare. Un jurnal temporar în `sessionStorage` permite recuperarea la reîncărcarea imediată, în limita cotei browserului.
 
 Lipsa unei colecții declanșează inițializarea cu exemple și, dacă există la aceeași origine, importul salvării `stacklab.example.v1` din pagina veche. O colecție golită manual rămâne goală. Pagina veche este disponibilă separat la `/demo.html`. După migrare cele două aplicații nu sincronizează datele.
 
@@ -59,13 +45,13 @@ Fără argument, programul folosește `stacklab.json` în directorul curent. Cu 
 Poți compila separat prototipul original cu GCC și libstdc++ pentru comparație.
 
 ```bash
-g++ -std=c++20 main.cpp -o build/native/original
+g++ -std=c++20 legacy/main.cpp -o build/native/original
 ./build/native/original
 ```
 
 ### WebAssembly, React și Vite
 
-Pe lângă dependențele native, sunt necesare Git, Python 3, Node.js 22.12+ cu npm și Emscripten. Pentru un mediu nou, instalează SDK-ul local o singură dată. În spațiul de lucru actual este deja instalat în `.tools/emsdk`.
+Pe lângă dependențele native, sunt necesare Git, Python 3, Node.js 22.12+ cu npm și Emscripten. Pentru un mediu nou, instalează SDK-ul local o singură dată.
 
 ```bash
 git clone --depth 1 https://github.com/emscripten-core/emsdk.git .tools/emsdk
@@ -83,7 +69,7 @@ npm run wasm
 npm run dev
 ```
 
-Deschide [aplicația locală](http://127.0.0.1:8174/). Dintr-un terminal deschis în directorul personal al acestui mediu intră întâi cu `cd ~/Projects/web/stacklab`. Pentru modificările React și CSS, Vite actualizează interfața. După modificări C++ rulează din nou `npm run wasm` și reîncarcă pagina.
+Deschide [aplicația locală](http://127.0.0.1:8174/). Pentru modificările React și CSS, Vite actualizează interfața. După modificări C++ rulează din nou `npm run wasm` și reîncarcă pagina.
 
 ```bash
 npm run build
@@ -105,15 +91,19 @@ cmake --build build/sanitize -j 3
 ctest --test-dir build/sanitize --output-on-failure
 ```
 
-## Verificări efectuate
+## Verificări efectuate în etapa 2.4B
 
-- 11/11 teste CTest trecute nativ și cu ASan, LeakSanitizer și UBSan. Testul nou verifică restaurarea ordinii, ID-urile străine sau duplicate și ștergerea unui pachet activ.
+- Compilare nativă, WebAssembly, TypeScript și Vite dintr-o copie curată a surselor. Cele patru pachete demonstrative păstrează aceleași carduri în aceeași ordine. Prototipul din `legacy/` are același conținut ca înaintea mutării.
+- Verificare vizuală în Chromium la 390 și 1440 px, inclusiv persistența după o sesiune de opt evaluări.
+
+- 11/11 teste CTest trecute nativ și cu ASan, LeakSanitizer și UBSan. Suita verifică restaurarea ordinii, ID-urile străine sau duplicate și ștergerea unui pachet activ.
 - 17/17 teste Playwright în Chromium. Sunt acoperite pagina inițială, integrarea WASM, persistența, gestionarea pachetelor și cardurilor, migrarea, fișierele invalide, conflictul între file, comenzile terminalului, atingerea simulată, tastatura și protecția la evaluări duble.
-- Capturi generate în `build/captures/` la 390 × 844, 768 × 1024, 1366 × 768, 1440 × 900 și 1920 × 1080. Au fost inspectate vizual toate ecranele principale. Testul verifică depășirea lățimii și erorile de rețea și consolă. Axe-core a verificat opt stări la 1440 px cu regulile automate WCAG 2.0 și 2.1 A/AA, fără încălcări raportate.
+- Capturi generate în `build/captures/` la 390 × 844, 768 × 1024, 1366 × 768, 1440 × 900 și 1920 × 1080. Testul verifică depășirea lățimii și erorile de rețea și consolă. Axe-core a verificat opt stări la 1440 px cu regulile automate WCAG 2.0 și 2.1 A/AA, fără încălcări raportate.
 
 ## Limite și etapa următoare
 
 - Verificările automate nu acoperă toate criteriile de accesibilitate. Rămân de verificat cititoarele de ecran, dispozitivele fizice, Firefox și WebKit.
+- Performanța pe Intel UHD rămâne de măsurat pe hardware fizic.
 - Datele sunt locale, fără cont sau sincronizare. Ștergerea datelor site-ului poate elimina colecția. Exportă periodic copii.
 - Salvarea rescrie documentul complet. Pentru colecții ample, măsoară latența și evaluează scrierile incrementale. Importurile nu au limite separate de adâncime sau număr de evenimente. Limita la import poate împiedica reimportul unui export mai mare de 8 MiB.
 - O etapă viitoare poate include migrarea metadatelor în formatul comun cu CLI-ul, decizii explicite la conflicte între file și restaurarea ciornelor din editor.

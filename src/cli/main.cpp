@@ -146,6 +146,9 @@ int main(int argc, char** argv) {
         run(engine, file);
     } catch (const EndOfInput&) {
         std::cout << '\n';
+    } catch (const fs::filesystem_error&) {
+        std::cerr << "Eroare la accesarea colecției. Verifică numele fișierului și permisiunile.\n";
+        return 1;
     } catch (const std::exception& error) {
         std::cerr << "Eroare: " << error.what() << '\n';
         return 1;

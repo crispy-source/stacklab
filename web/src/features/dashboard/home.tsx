@@ -13,40 +13,11 @@ import {
   Clock3,
   MoveUpRight,
 } from "lucide-react"
-import { useLab, number, count, date } from "./context"
-import { now, ready, type Deck } from "./model"
-import { Category, Figure, Stack, colors } from "./art"
+import { useLab, number, count, date } from "../../context"
+import { now, ready, type Deck } from "../../services/model"
+import { Category, Stack, colors } from "../../components/art"
+import { NewCard, Welcome } from "../../components/collection"
 
-export function Empty({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="empty">
-      <Figure />
-      {children}
-    </section>
-  )
-}
-export function NewCard() {
-  const { go, deck } = useLab()
-  return (
-    <button className="primary" onClick={() => go("editor", deck)}>
-      <Plus />
-      Card nou
-    </button>
-  )
-}
-export function Welcome() {
-  const { modal } = useLab()
-  return (
-    <Empty>
-      <h2>Începe cu un pachet</h2>
-      <p>Grupează întrebările pe care vrei să le exersezi.</p>
-      <button className="primary" onClick={() => modal({ type: "deck" })}>
-        <Plus />
-        Pachet nou
-      </button>
-    </Empty>
-  )
-}
 function Featured({ decks }: { decks: Deck[] }) {
   const { lab, start, go } = useLab()
   const preferred =

@@ -38,8 +38,12 @@ export class Engine {
 }
 
 export async function connect() {
-  const url = "/stacklab.mjs"
-  const { default: createModule }: typeof import("./stacklab.mjs") = await import(/* @vite-ignore */ url)
-  const module = await createModule()
-  return new Engine(new module.Engine())
+  try {
+    const url = "/stacklab.mjs"
+    const { default: createModule }: typeof import("./stacklab.mjs") = await import(/* @vite-ignore */ url)
+    const module = await createModule()
+    return new Engine(new module.Engine())
+  } catch (cause) {
+    throw new Error("Modulul C++ WebAssembly nu a putut fi inițializat.", { cause })
+  }
 }

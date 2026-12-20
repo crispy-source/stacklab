@@ -82,4 +82,4 @@ npm test
 
 ## Autor
 
-Proiect educațional individual dezvoltat de [crispy-source](https://github.com/crispy-source). După prototipul original, am folosit asistență AI pentru dezvoltarea platformei, testare și documentație.
+Proiect educațional individual dezvoltat de [crispy-source](https://github.com/crispy-source). 

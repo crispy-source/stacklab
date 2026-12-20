@@ -4,3 +4,8 @@ Pentru interfețe folosește skill-ul web-ui-check. Creează o identitate distin
 
 ## STACKLAB
 Respectă [viziunea produsului](docs/PRODUCT_VISION.md) și [etapele de dezvoltare](docs/ROADMAP.md). Implementează doar etapa cerută, fără a anticipa funcțiile viitoare. Păstrează intact programul original din `main.cpp` și istoricul Git. Folosește exclusiv depozitul existent https://github.com/crispy-source/flashcards.cpp pentru commituri și push.
+
+## Ramuri Git
+- Lucrează pe `develop` pentru toate schimbările viitoare și publică-le pe `origin/develop`.
+- Păstrează `main` pentru versiunile stabile. Verifică versiunea și obține aprobarea explicită a utilizatorului pentru fiecare integrare în `main`, inclusiv prin fast-forward. Nu publica direct pe `main` fără această aprobare.
+- Nu folosi niciodată force push pe nicio ramură, inclusiv `--force-with-lease`.

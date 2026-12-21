@@ -29,11 +29,11 @@ flowchart TD
 | [content](../content) | Definește pachetele demonstrative de fundamente, STL și algoritmi. Ordinea de inițializare este stabilită în [samples.ts](../content/samples.ts). |
 | [tests](../tests) | `cpp/` acoperă motorul, `integration/` verifică executabilul și furnizează exemplul v1 comun, iar `e2e/` exercită aplicația cu Playwright. |
 
-## Traseul unei evaluări
+## Traseul unei întrebări
 
-1. În [studiu](../web/src/features/study/study.tsx), utilizatorul dezvăluie răspunsul. Comanda `reveal` permite autoevaluarea. Afișarea răspunsului nu adaugă o evaluare.
-2. La apăsarea tastei **3**, modelul trimite `rate` cu valoarea `Good` și timpul în secunde UTC. [Adaptorul](../web/src/services/engine.ts) serializează cererea conform [contractului](wasm.md).
-3. C++ verifică sesiunea, actualizează istoricul, calculează scadența și întoarce `nextDue`. Interfața afișează timpul local și actualizează sesiunea pachetului.
+1. [Selecția](../web/src/services/session.ts) filtrează după pachet, temă și nivel. Exclude cardul curent când există alternative, apoi alege aleatoriu dintre cardurile cu cele mai puține apariții în sesiune.
+2. [Modelul](../web/src/services/model.ts) restaurează cardul prin `restore`. Pentru răspuns folosește `reveal`, iar pentru întoarcerea pe față restaurează același ID cu `revealed` fals. Autoevaluarea prin `rate` rămâne disponibilă în motorul nativ și în pagina demonstrativă.
+3. [Interfața](../web/src/features/study/study.tsx) blochează apăsările duplicate în timpul mișcării. Modelul validează poziția așteptată și marchează o singură dată încheierea ei. Scrierea precedă animația de înlocuire. Un pas reține ID-ul cardului, temele, nivelul și momentele vizualizării, dezvăluirii, revizitării, marcării și încheierii. Câmpul opțional pentru răspunsul trimis și rezultatul obiectiv rămâne necompletat la studiul liber.
 4. Modelul combină exportul motorului cu explicațiile, codul, etichetele și sesiunile. Jurnalul din `sessionStorage` permite recuperarea unei scrieri întrerupte la reîncărcare. Confirmarea tranzacției în IndexedDB permite eliminarea intrării corespunzătoare.
 5. Dacă altă filă a modificat colecția între timp, scrierea este refuzată. Utilizatorul poate exporta copia locală înainte de reîncărcare.
 
@@ -43,6 +43,6 @@ La import, modelul păstrează o copie a stării motorului pentru restaurare dac
 
 [CMake](../CMakeLists.txt) construiește biblioteca `stacklab_core`. Pentru browser, Emscripten generează `stacklab.mjs` și `stacklab.wasm` în `build/wasm/module/`. [Vite](../vite.config.mts) servește aceste resurse la rădăcina site-ului și le copiază în `build/site/`. Paginile `web/index.html` și `web/demo.html` încarcă punctele de intrare din `web/src/`. Prototipul din [legacy](../legacy) se compilează separat.
 
-## Direcție planificată
+## Evaluare și progres
 
-Conținutul viitor va descrie și exerciții verificabile. Motorul de progres va separa rezultatele demonstrate de autoevaluările folosite la repetare. Vizualizările hardware, simulările și lumea procedurală vor consuma aceste date în etapele din [plan](PLAN_DE_DEZVOLTARE.md). Se vor adăuga directoare numai odată cu implementările lor.
+[Catalogul](../content/samples.ts) identifică fiecare exercițiu prin ID și versiune. [Evaluatorul](../content/exercise.ts) verifică varianta aleasă, valoarea întreagă sau textul exact. [Progresul](../web/src/services/knowledge.ts) se recalculează din evenimentele distincte din `web.runs` și `web.records`. Numai răspunsurile independente contribuie la competențe. Formatul comun v1 și autoevaluările din motorul C++ rămân neschimbate.

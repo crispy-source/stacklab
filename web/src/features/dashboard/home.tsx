@@ -1,3 +1,4 @@
+import { completed } from "../../services/session"
 import { useState, useEffect } from "react"
 import {
   CalendarDays,
@@ -14,16 +15,18 @@ import {
   MoveUpRight,
 } from "lucide-react"
 import { useLab, number, count, date } from "../../context"
-import { now, ready, type Deck } from "../../services/model"
+import { overview } from "../../services/knowledge"
+import {topics} from "../../../../content/exercise"
+import { type Deck } from "../../services/model"
 import { Category, Stack, colors } from "../../components/art"
 import { NewCard, Welcome } from "../../components/collection"
 
 function Featured({ decks }: { decks: Deck[] }) {
   const { lab, start, go } = useLab()
   const preferred =
-    decks.find((d) => d.id === lab.last && (lab.runs[d.id] || ready(d).length)) ??
+    decks.find((d) => d.id === lab.last && (lab.runs[d.id] || d.cards.length)) ??
     decks.find((d) => lab.runs[d.id]) ??
-    decks.find((d) => ready(d).length) ??
+    decks.find((d) => d.cards.length) ??
     decks.find((d) => d.id === lab.last)
   const [index, set] = useState(
     Math.max(
@@ -44,19 +47,23 @@ function Featured({ decks }: { decks: Deck[] }) {
       <div className="pitch" aria-live="polite">
         <div className="eyebrow">
           <span className="signal" />
-          {run ? "Sesiune în curs" : d.sample ? "Pachet demonstrativ" : "Pachet selectat"}
+          {run ? "Sesiune în curs" : "Pachet selectat"}
         </div>
         <h2>{d.title}</h2>
         <div className="meta">
           <Layers3 />
           {count(d.cards.length)}
           <i />
-          {run ? run.order.length + " rămase" : ready(d).length + " de studiat"}
+          {run
+            ? run.limit
+              ? run.limit - completed(run) ===1?"1 întrebare rămasă":run.limit - completed(run) + " rămase"
+              : "Studiu continuu"
+            : d.sample?"Curriculum C++":"Pachet personal"}
         </div>
         {d.cards.length ? (
           <button className="primary launch" onClick={() => start(d)}>
             <Play fill="currentColor" />
-            {run ? "Continuă sesiunea" : ready(d).length ? "Începe studiul" : "Repetă pachetul"}
+            {run ? "Continuă sesiunea" : "Începe studiul"}
           </button>
         ) : (
           <button className="primary" onClick={() => go("editor", d)}>
@@ -71,10 +78,10 @@ function Featured({ decks }: { decks: Deck[] }) {
         aria-label={
           "Deschide " +
           d.title +
-          " · SL / 0" +
-          (d.color + 1) +
-          " " +
-          ["C++", "STL", "it", "O(n)"][d.color]
+          " · " +
+          ["C++", "STL", "it", "O(n)"][d.color] +
+          " SL / 0" +
+          (d.color + 1)
         }
         onClick={() => go("deck", d)}
       >
@@ -101,31 +108,30 @@ function Featured({ decks }: { decks: Deck[] }) {
   )
 }
 
-function Monitor({ decks }: { decks: Deck[] }) {
+type Progress=ReturnType<typeof overview>
+function Monitor({ decks,progress }: { decks: Deck[];progress:Progress }) {
   const { go } = useLab()
   const cards = decks.flatMap((d) => d.cards)
-  const unseen = cards.filter((c) => !c.history.length).length
-  const queue = decks.flatMap(ready).length
-  const due = queue - unseen
-  const learned = cards.length - queue
-  const events = decks
-    .flatMap((d) => d.cards.flatMap((c) => c.history.map((r) => ({ ...r, c, d }))))
-    .sort((a, b) => b.at - a.at)
+  const queue=cards.length
+  const learned=cards.filter(c=>progress.completed.has(c.id)).length
+  const saved=cards.filter(c=>c.bookmarked).length
+  const events=progress.attempts
+  const recent=decks.map(d=>({d,at:d.cards.reduce((max,c)=>Math.max(max,progress.recent.get(c.id)??0),0)})).filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,3)
   const today = new Date()
   const week = Array.from({ length: 7 }, (_, i) => {
     const day = new Date(today)
     day.setDate(day.getDate() - 6 + i)
-    const n = events.filter((e) => new Date(e.at * 1000).toDateString() === day.toDateString()).length
+    const n = events.filter((e) => new Date(e.at).toDateString() === day.toDateString()).length
     return { day, n }
   })
   const total = week.reduce((s, v) => s + v.n, 0)
   const max = Math.max(1, ...week.map((v) => v.n))
-  const recent = [...new Set(events.map((e) => e.d))].slice(0, 3)
+
   return (
     <aside>
       <section className="panel queue">
         <div className="line">
-          <h2>De studiat azi</h2>
+          <h2>Exerciții disponibile</h2>
           <ScanLine />
         </div>
         <div className="meter">
@@ -137,15 +143,7 @@ function Monitor({ decks }: { decks: Deck[] }) {
                   <path
                     key={i}
                     d="M72 4V16"
-                    stroke={
-                      cards.length
-                        ? n < due
-                          ? "#ffb454"
-                          : n < queue
-                            ? "#c2fa56"
-                            : "#55d6d0"
-                        : "#343a42"
-                    }
+                    stroke={n<learned ? "#55d6d0":"#343a42"}
                     strokeWidth="3.6"
                     transform={`rotate(${i * 6} 72 72)`}
                   />
@@ -158,11 +156,11 @@ function Monitor({ decks }: { decks: Deck[] }) {
             </div>
           </div>
           <div className="legend">
-            {["Noi", "Scadente", "Învățate"].map((s, i) => (
+            {["Parcurse", "Rămase", "Salvate"].map((s, i) => (
               <div key={s}>
-                <i style={{ background: [colors[0], colors[2], colors[1]][i] }} />
+                <i style={{ background: [colors[1],"#59626e",colors[0]][i] }} />
                 {s}
-                <b>{[unseen, due, learned][i]}</b>
+                <b>{[learned,queue-learned,saved][i]}</b>
               </div>
             ))}
           </div>
@@ -170,7 +168,7 @@ function Monitor({ decks }: { decks: Deck[] }) {
       </section>
       <section className="panel activity">
         <div className="line">
-          <h2>Activitate</h2>
+          <h2>Răspunsuri independente</h2>
           <Activity />
         </div>
         <div className="weekTop">
@@ -202,12 +200,12 @@ function Monitor({ decks }: { decks: Deck[] }) {
           <History />
         </div>
         {recent.length ? (
-          recent.map((d) => (
+          recent.map(({d,at}) => (
             <button key={d.id} onClick={() => go("deck", d)}>
               <Category index={d.color} />
               <span>
                 {d.title}
-                <small>{date(events.find((e) => e.d === d)!.at)}</small>
+                <small>{date(at/1000)}</small>
               </span>
               <MoveUpRight />
             </button>
@@ -215,7 +213,7 @@ function Monitor({ decks }: { decks: Deck[] }) {
         ) : (
           <div className="recentEmpty">
             <Clock3 />
-            Aici vor apărea pachetele studiate după prima evaluare.
+            Aici vor apărea pachetele studiate după prima întrebare.
           </div>
         )}
       </section>
@@ -223,8 +221,23 @@ function Monitor({ decks }: { decks: Deck[] }) {
   )
 }
 
+function Concepts({progress:p}:{progress:Progress}){
+ return <details className="concepts panel">
+ <summary>Progres pe concepte <span>{p.explored===1?"1 explorat":p.explored+" explorate"} · {p.demonstrated===1?"1 competență demonstrată":p.demonstrated+" competențe demonstrate"}</span></summary>
+ {p.attempts.length>0&&<p>Răspunsuri corecte fără ajutor · {p.correct} din {p.attempts.length}</p>}
+ <p>Contează ultima încercare independentă la fiecare exercițiu. Pentru a demonstra o competență, rezolvă corect două exerciții diferite.</p>
+ {p.nodes.slice().sort((a,b)=>b.stage-a.stage).map(c=><details key={c.id}>
+ <summary>{c.name}<span className={c.stage>=3?"lime":""}>{c.state}</span></summary>
+ <p>{c.solved} din {c.available} exerciții rezolvate independent · Practică asistată · {c.assisted}</p>
+ {c.stage<3&&<p>Încă nu sunt suficiente dovezi pentru acest concept.</p>}
+ {c.stage===3&&<p>Pentru consolidare, rezolvă trei exerciții distincte, inclusiv unul mediu sau greu dacă există. Reușește din nou la unul dintre ele după cel puțin 24 de ore.</p>}
+ {c.missing.length>0&&<p>Merită să exersezi mai întâi {c.missing.map(t=>topics[t][0]).join(", ")}.</p>}
+ </details>)}
+ </details>
+}
 export function Home() {
   const { lab, go, start } = useLab()
+  const progress=overview(lab)
   const [, tick] = useState(0)
   useEffect(() => {
     const timer = setInterval(() => tick((x) => x + 1), 30000)
@@ -246,7 +259,7 @@ export function Home() {
             <CalendarDays />
             {today[0].toUpperCase() + today.slice(1)}
           </div>
-          <span className="mobileCount">{lab.decks.flatMap(ready).length} de studiat azi</span>
+          <span className="mobileCount">{progress.explored===1?"1 concept explorat":progress.explored+" concepte explorate"}</span>
         </div>
         {lab.decks.length > 0 && <NewCard />}
       </div>
@@ -255,6 +268,7 @@ export function Home() {
           {lab.decks.length ? (
             <>
               <Featured decks={lab.decks} />
+              <Concepts progress={progress}/>
               <div className="line collection">
                 <h2>
                   Colecția mea <small>{number(lab.decks.length)}</small>
@@ -265,7 +279,7 @@ export function Home() {
               </div>
               <div className="rows">
                 {lab.decks.map((d) => {
-                  const n = d.cards.filter((c) => c.due > now()).length
+                  const n = d.cards.filter((c) => progress.completed.has(c.id)).length
                   return (
                     <div key={d.id} className="deckRow">
                       <button className="rowMain" onClick={() => go("deck", d)}>
@@ -273,7 +287,7 @@ export function Home() {
                         <span>
                           {d.title}
                           <small>
-                            {count(d.cards.length)} · {ready(d).length} de studiat
+                            {count(d.cards.length)} · {n===1?"1 parcurs":n+" parcurse"}
                           </small>
                         </span>
                       </button>
@@ -281,7 +295,7 @@ export function Home() {
                         <progress
                           value={n}
                           max={d.cards.length || 1}
-                          aria-label={"Învățate din " + d.title}
+                          aria-label={"Parcurse din " + d.title}
                         />
                         {Math.round((n * 100) / (d.cards.length || 1))}%
                       </div>
@@ -301,7 +315,7 @@ export function Home() {
             <Welcome />
           )}
         </div>
-        <Monitor decks={lab.decks} />
+        <Monitor decks={lab.decks} progress={progress} />
       </div>
     </>
   )

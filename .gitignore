@@ -19,7 +19,6 @@
 .ssh/
 .aws/
 .config/
-AGENTS.md
 CLAUDE.md
 .agents/
 .claude/

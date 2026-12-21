@@ -70,4 +70,6 @@ Folosește această interfață pentru colecții locale mici. Copierea și proce
 
 ## Extensiile interfeței web
 
-[Modelul React](../web/src/services/model.ts) adaugă câmpurile opționale `sample`, `color` și `tags` pe pachet, respectiv `explanation`, `language`, `code` și `tags` pe card. La rădăcină, `web.last` păstrează ID-ul ultimului pachet studiat, iar `web.runs` asociază fiecărui pachet în curs ordinea, starea dezvăluirii și evaluările pentru rezumat. C++ păstrează răspunderea pentru validarea identității cardurilor, ordinea de studiu și algoritmul de repetare. La reexportul nativ, extensiile web se pierd. Pentru o copie completă folosește exportul din Bibliotecă.
+[Modelul web](../web/src/services/model.ts) adaugă câmpurile opționale `sample`, `color` și `tags` pe pachet, respectiv `explanation`, `language`, `code`, `tags`, `difficulty` și `bookmarked` pe card. Nivelurile sunt `easy`, `medium` și `hard`. Exemplele vechi recunoscute după întrebare primesc nivelul din conținut. Alte carduri fără nivel primesc Mediu. Editorul permite schimbarea nivelului.
+
+`web.last` păstrează ID-ul ultimului pachet studiat. `web.runs` păstrează poziția activă, fața, filtrele, timpul și pașii fiecărei sesiuni în curs. La migrare se păstrează ID-urile rămase, fața și numărul evaluărilor anterioare. `web.records` reține pașii și durata sesiunilor închise. Motorul validează apartenența cardului la pachet și reconstruiește scadențele istorice. La reexportul nativ, extensiile web se pierd. Pentru o copie completă folosește exportul din Bibliotecă.

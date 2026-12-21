@@ -1,0 +1,25 @@
+import {unit} from "../exercise"
+const l=unit("easy","loops"),d=unit("easy","digits"),p=unit("easy","divisors"),a=unit("easy","arrays"),f=unit("easy","functions")
+export const iteration=[
+l("suma","output","Ce sumă se afișează?","10","Contorul ia valorile 1, 2, 3 și 4. Fiecare se adaugă o dată la sumă.","int s = 0;\nfor (int i = 1; i <= 4; ++i) s += i;\ncout << s;"),
+l("pas","trace","Cu ce valoare iese i din buclă?","11","Corpul se execută pentru 2, 5 și 8. După ultima creștere ajungi la 11 și condiția devine falsă.","int i = 2;\nwhile (i < 10) i += 3;"),
+l("oprire","bug","De ce nu se termină bucla?","Valoarea testată rămâne 3.","Afișarea nu schimbă valoarea lui n. Ca să afișezi 3, 2, 1, folosește un bloc în care scazi n după fiecare afișare, de exemplu while (n > 0) { cout << n << ' '; --n; }.","int n = 3;\nwhile (n > 0) cout << n;",["Testul trebuie să includă și zero.","Instrucțiunea cout se execută după buclă."]),
+l("prima","output","De câte ori intri în corpul buclei?","1","La do…while verifici condiția după prima trecere. Un while cu aceeași condiție inițială ar sări peste corp.","int k = 0;\ndo { ++k; } while (k < 0);\ncout << k;"),
+l("produs","fill","De unde pornești ca să obții produsul 1 · 2 · 3 · 4?","1","Înmulțirea cu 1 lasă numărul neschimbat. Dacă pornești de la 0, orice factor ar da tot 0.","int p = ___;\nfor (int i=1; i<=4; ++i) p *= i;",["0","4"]),
+l("salt","output","Ce cifre apar, fără spații?","13","La 2, continue sare peste afișare. Bucla execută totuși pasul ++i și ajunge la 3.","for (int i=1; i<=3; ++i) {\n  if (i==2) continue;\n  cout << i;\n}"),
+d("unitati","output","Ce valoare afișează expresia 347 % 10?","7","În 347 încap 34 de zeci întregi și rămân 7 unități.","cout << 347 % 10;"),
+d("zeci","fill","Cum extragi cifra zecilor dintr-un număr natural n de cel puțin două cifre?","n / 10 % 10","Elimini unitățile prin împărțire întreagă. Ultima cifră a rezultatului este tocmai cifra zecilor.","int n = 583;\ncout << ___;",["n % 100","n % 10 / 10"]),
+d("suma-cifre","output","Ce sumă obții din cifrele lui 402?","6","Adaugi 2, apoi 0, apoi 4. Chiar și când ultima cifră este zero, împărțirea la 10 te duce la cifra următoare.","int n=402, s=0;\nwhile (n) { s += n%10; n /= 10; }\ncout << s;"),
+d("zero","bug","Pentru ce valoare a lui n calculează greșit bucla numărul de cifre?","0","Numărul 0 se scrie cu o cifră, dar corpul nu se execută deloc. O buclă do…while ar număra și prima cifră.","int k = 0;\nwhile (n > 0) { ++k; n /= 10; }",["10","101"]),
+d("invers","trace","Ce valoare numerică are r la final?","21","Construiești pe rând 0, 2 și 21. Zeroul din dreapta lui 120 ar deveni un zero la început și nu schimbă valoarea.","int n=120, r=0;\nwhile (n) {\n  r = r*10 + n%10;\n  n /= 10;\n}"),
+p("multiplu","fill","Cum verifici dacă 6 îl divide pe n?","n % 6 == 0","Dacă n este multiplu de 6, restul împărțirii lui n la 6 este zero. Pentru 42, câtul este 7 și restul este 0.","int n = 42;\nif (___) cout << n;",["6 % n == 0","n / 6 == 0"]),
+p("prim","choice","Care este cel mai mic număr prim?","2","Un număr prim are exact doi divizori pozitivi distincți. Numărul 1 are doar unul, iar 2 se divide cu 1 și cu 2.","",["1","3"]),
+p("divizori","trace","Câți divizori pozitivi găsește bucla?","6","Pentru 12 obții perechile 1 și 12, 2 și 6, 3 și 4. Bucla numără fiecare divizor separat.","int k=0;\nfor(int d=1; d<=12; ++d)\n  if(12%d==0) ++k;"),
+p("par","reason","Un număr întreg este par, iar altul impar. Ce paritate are suma lor?","Impară","Grupează unitățile în perechi. De la numărul impar rămâne o singură unitate fără pereche.","",["Pară","Depinde de semnele numerelor"]),
+a("indice","output","Ce element se află la indicele 2?","9","Numerotarea începe cu 0. La indicele 2 găsești al treilea element.","int a[] = {4, 6, 9};\ncout << a[2];"),
+a("capt","bug","Care dintre accesările tabloului depășește limitele lui?","a[3]","Indicii valizi sunt 0, 1 și 2. La i = 3, citirea lui a[3] are comportament nedefinit. Condiția i < 3 oprește bucla înainte de acest acces.","int a[3] = {8,5,1};\nfor(int i=0; i<=3; ++i) cout << a[i];",["a[0]","a[2]"]),
+a("partial","output","Ce valoare are ultimul element?","0","Lista de inițializare dă explicit prima valoare. Pentru celelalte elemente de tip int se folosește zero.","int v[4] = {7};\ncout << v[3];"),
+f("apel","choice","Pentru funcția de mai jos, ce obții din dublu(3 + 2)?","10","Mai întâi calculezi argumentul, deci x primește 5. Funcția întoarce de două ori această valoare.","int dublu(int x) { return 2*x; }",["8","5"]),
+f("return","fill","Cum trimiți pătratul lui x înapoi celui care a apelat funcția?","return x*x","Afișarea scrie pe ecran. Cu return poți folosi rezultatul în alt calcul, de exemplu 1 + patrat(3).","int patrat(int x) { ___; }",["cout << x*x","return x+x"]),
+f("local","recall","De ce poți avea câte o variabilă i în două funcții diferite?","Fiecare nume local are propriul domeniu de vizibilitate.","Când citești i în corpul unei funcții, compilatorul caută declarația din acel context. Variabila locală din cealaltă funcție nu intră în această căutare.")
+]

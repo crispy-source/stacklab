@@ -1,17 +1,26 @@
-# STACKLAB · Starea proiectului după etapa 2.4B
+# STACKLAB · Starea proiectului după etapa 2.5D.2
 
 [Istoricul](ISTORIC.md) descrie prototipul și redenumirea depozitului.
 
-Etapa 2.4B separă sursele native, ecranele, conținutul și testele. Motorul, datele v1 și cheile de stocare rămân compatibile. Vezi [arhitectura](ARHITECTURA.md) și [planul de dezvoltare](PLAN_DE_DEZVOLTARE.md). Etapa 2.5A este planificată.
+[Catalogul](../content/samples.ts) cuprinde 141 de carduri în patru pachete (86, 10, 35 și 10), dintre care 138 de exerciții evaluabile (48 ușoare, 50 medii și 40 grele) și 3 carduri de recapitulare. Cele 33 de concepte acoperă exemple de la C++98 la C++20. Vezi [arhitectura](ARHITECTURA.md) și [planul](PLAN_DE_DEZVOLTARE.md).
+
+## Evaluare și competențe
+
+- „Verifică și întoarce” salvează o singură evaluare pe poziție și deschide verso-ul cu verdictul, răspunsul și explicația. Pe față poți schimba răspunsul până la confirmare. „Arată soluția cu ajutor” din bara de studiu marchează încercarea drept asistată. Recapitulările și practica asistată nu acordă competențe.
+- Pentru fiecare concept contează ultima încercare independentă la fiecare exercițiu. Două exerciții distincte rezolvate corect demonstrează competența. Consolidarea cere trei, inclusiv unul mediu sau greu dacă există, și repetarea cu succes a unuia după cel puțin 24 de ore.
+- Jurnalul web păstrează răspunsurile și identificatorii evenimentelor. [Calculul progresului](../web/src/services/knowledge.ts) verifică răspunsurile după versiunea exercițiului și elimină duplicatele dintre sesiuni și arhivă. O greșeală poate coborî nivelul curent, dar pragurile atinse rămân în istoric.
 
 ## Ecrane și utilizare
 
-Vezi [capturile la cinci rezoluții](screenshots/README.md).
+Vezi [capturile etapei 2.4B la cinci rezoluții](screenshots/README.md).
 
-- **Observator** deschide ultima sesiune prin „Continuă sesiunea”. Săgețile schimbă pachetul. Clicul pe stiva SVG deschide lista cardurilor. Indicatorul zilnic însumează cardurile noi și cele scadente acum. „Învățate” indică aici cardurile deja evaluate cu o scadență viitoare, inclusiv intervalul de zece minute după „Din nou”. Graficul folosește ultimele șapte zile calendaristice locale.
-- **Bibliotecă** permite crearea, editarea, căutarea, sortarea și filtrarea după etichete și stare. Ștergerea unui pachet cere confirmare. Cele [32 de carduri](../content/samples.ts) din patru pachete demonstrative se pot elimina individual sau în bloc. Eliminarea include modificările făcute în acele pachete.
-- **Studiu** selectează cardurile noi și scadente, iar pentru un pachet fără scadențe permite repetarea liberă. Atinge cardul sau apasă Spațiu, apoi folosește 1–4 pentru Din nou, Greu, Bine sau Ușor. Esc întrerupe sesiunea. Rezumatul arată evaluările și următoarea scadență a ultimului card. Regulile din [ghid](ghid.md) sunt didactice, fără validare științifică.
-- **Editor** include explicații, etichete, cod cu evidențiere pentru șase limbaje și previzualizarea ambelor fețe. Editarea păstrează ID-ul și istoricul. Doar modificările confirmate cu Salvează sunt persistente.
+- **Observator** deschide ultima sesiune prin „Continuă sesiunea”. Săgețile schimbă pachetul. Clicul pe stiva SVG deschide lista cardurilor. Observatorul arată cardurile parcurse, rămase și salvate, progresul pe concepte și încercările independente din ultimele șapte zile calendaristice locale.
+- **Bibliotecă** permite gestionarea pachetelor și filtrarea după temă, dificultate, format și standard C++. Cele patru pachete demonstrative se pot elimina individual sau în bloc. Eliminarea include modificările făcute în acele pachete.
+- **Studiu** permite alegerea pachetului, a temei, a lungimii și a nivelului inițial. Poți alege 5, 10, 20, o lungime de la 1 la 999 sau studiu continuu. Preferințele se păstrează în browser. Dacă pachetul are o sesiune în curs, „Continuă sesiunea” deschide direct cardul.
+- **Cardul clasic** se întoarce în ambele sensuri prin clic, atingere, Spațiu sau Enter. La exercițiile interactive, Spațiu confirmă răspunsul completat. În câmpul de text, Spațiu inserează un spațiu și Enter confirmă. Poți selecta și copia codul. După răspuns, tastele 1, 2 și 3 aleg următoarea întrebare la nivelul Ușor, Mediu sau Greu. Cardurile nevăzute au prioritate. Un nivel cu un singur card poate repeta imediat întrebarea. Nivelurile fără carduri sunt dezactivate.
+- **Bara de studiu** permite revizitarea întrebărilor, salvarea unui card, întoarcerea, pauza, ieșirea și consultarea comenzilor rapide. Pauza și Esc păstrează sesiunea. Ieșirea confirmată o închide. Filtrul „Cu întrebări salvate” din Bibliotecă identifică pachetele relevante.
+- **Rezumatul** arată numărul de întrebări parcurse, timpul activ, nivelurile, temele și cardurile salvate. Întoarcerea și avansarea nu modifică istoricul de autoevaluare sau scadențele din motorul C++. Repetarea unei întrebări într-o poziție nouă se numără separat. Revizitarea aceleiași poziții nu se numără din nou.
+- **Editor** include nivelul de dificultate, explicații, etichete, cod cu evidențiere pentru șase limbaje și previzualizarea ambelor fețe. Editarea păstrează ID-ul și istoricul. Doar modificările confirmate cu Salvează sunt persistente.
 - **Terminal** acceptă `help`, `deck list`, `deck create Titlu`, `card add 1 Întrebare | Răspuns`, `card list 1`, `study start 1`, `stats` și `clear`. Înlocuiește 1 cu ID-ul pachetului. Comenzile sunt interpretate local prin reguli explicite. Nu există acces la shell sau execuție de cod introdus.
 - Ctrl K sau ⌘ K deschide căutarea globală. Semnul întrebării din antet explică comenzile rapide. Interfața respectă preferința pentru mișcare redusă și livrează local fonturile Space Grotesk, Inter și IBM Plex Mono.
 
@@ -21,7 +30,7 @@ Vezi [capturile la cinci rezoluții](screenshots/README.md).
 
 Lipsa unei colecții declanșează inițializarea cu exemple și, dacă există la aceeași origine, importul salvării `stacklab.example.v1` din pagina veche. O colecție golită manual rămâne goală. Pagina veche este disponibilă separat la `/demo.html`. După migrare cele două aplicații nu sincronizează datele.
 
-Exportul web adaugă metadate documentului v1. CLI-ul poate citi întrebările, răspunsurile și istoricul. O resalvare în CLI elimină extensiile web, inclusiv codul, etichetele și sesiunile. Păstrează un export web separat. Importul din Bibliotecă înlocuiește colecția după confirmare și validare, cu o limită de 8 MiB per fișier.
+Exportul web adaugă metadate documentului v1. CLI-ul poate citi întrebările, răspunsurile și istoricul. O resalvare în CLI elimină extensiile web, inclusiv codul, etichetele, sesiunile și progresul pe concepte. Păstrează un export web separat. Importul din Bibliotecă înlocuiește colecția după confirmare și validare, cu o limită de 8 MiB per fișier.
 
 ## Mediu și comenzi
 
@@ -91,6 +100,30 @@ cmake --build build/sanitize -j 3
 ctest --test-dir build/sanitize --output-on-failure
 ```
 
+## Revizia curriculumului 2.5D.2
+
+Am analizat toate cele 141 de carduri. La 88 am revizuit enunțuri, explicații sau variante, iar la alte 8 s-a schimbat doar ordinea variantelor. Nivelurile, identificatorii și legăturile cu cele 33 de concepte au rămas neschimbate.
+
+Migrarea la `web.curriculum: 3` compară exemplele cu [formulările anterioare](../content/revision.ts). Păstrează editările, ștergerile și istoricul. Selecțiile care folosesc variante retrase se evaluează cu cheia originală.
+
+Build TypeScript și Vite reușit. Au trecut 31 de teste selectate, inclusiv migrare, reîncărcare, competențe și cele șase formate în Chromium. După ultimele ajustări au trecut din nou cele 8 teste vizate. GCC a verificat 32 de afișări, 19 completări și exemple de corectare din explicații.
+
+## Verificări pentru 2.5D.1
+
+Build TypeScript și Vite reușit. Au trecut 18 teste distincte în Chromium, inclusiv răspunsuri corecte și greșite în toate cele șase formate, rotație, mișcare redusă, reluarea evaluărilor vechi, prevenirea dublurilor și migrarea la 141 de carduri. Am inspectat ambele fețe la 1366 × 768 și 390 × 844.
+
+## Verificări pentru 2.5B și 2.5C
+
+Build TypeScript și Vite reușit. Au trecut 35/35 teste Playwright, inclusiv integrarea WASM în Chromium, evaluarea, pragurile de competență, migrarea, reluarea și deduplicarea după reimport JSON. GCC a compilat cele 19 completări și a confirmat prin execuție rezultatele celor 32 de exerciții de afișare.
+
+Inițializarea și migrarea integrală din 2.5A produc 141 de carduri. Observatorul numără cardurile din colecția locală. Migrarea la `web.curriculum: 2` adaugă `interval-inchis` și `if-vid` doar când identifică ordinea veche din Fundamente C++ și nu există goluri în ID-uri. Recunoaște șapte formulări anterioare. Cele patru verificări țintite au confirmat inclusiv trecerea de la 139 la 141 pe o copie a exportului, cu sesiunile și istoricul intacte după reîncărcare.
+
+## Verificări efectuate în etapa 2.5A
+
+- Compilare nativă, 11 teste CTest, compilare WebAssembly și build de producție.
+- Playwright în Chromium la 390 × 844, 768 × 1024, 1366 × 768, 1440 × 900 și 1920 × 1080. Testele includ întoarceri repetate, selectare și copiere, comenzi rapide, atingere simulată, reducerea mișcării, migrare, filtre și reîncărcare în timpul tranziției.
+- În Firefox s-au verificat separat ambele fețe, avansarea și păstrarea marcajului la reluare.
+
 ## Verificări efectuate în etapa 2.4B
 
 - Compilare nativă, WebAssembly, TypeScript și Vite dintr-o copie curată a surselor. Cele patru pachete demonstrative păstrează aceleași carduri în aceeași ordine. Prototipul din `legacy/` are același conținut ca înaintea mutării.
@@ -102,7 +135,7 @@ ctest --test-dir build/sanitize --output-on-failure
 
 ## Limite și etapa următoare
 
-- Verificările automate nu acoperă toate criteriile de accesibilitate. Rămân de verificat cititoarele de ecran, dispozitivele fizice, Firefox și WebKit.
+- Verificările automate nu acoperă toate criteriile de accesibilitate. Rămân de verificat cititoarele de ecran, dispozitivele fizice, suita completă în Firefox și WebKit.
 - Performanța pe Intel UHD rămâne de măsurat pe hardware fizic.
 - Datele sunt locale, fără cont sau sincronizare. Ștergerea datelor site-ului poate elimina colecția. Exportă periodic copii.
 - Salvarea rescrie documentul complet. Pentru colecții ample, măsoară latența și evaluează scrierile incrementale. Importurile nu au limite separate de adâncime sau număr de evenimente. Limita la import poate împiedica reimportul unui export mai mare de 8 MiB.

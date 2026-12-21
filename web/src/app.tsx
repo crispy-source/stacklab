@@ -162,8 +162,10 @@ function Dialog({ item }: { item: Overlay }) {
               <kbd>Ctrl K</kbd> sau <kbd>⌘ K</kbd> deschide căutarea.
             </p>
             <p>
-              În studiu, apasă <kbd>Spațiu</kbd> pentru răspuns și <kbd>1</kbd> – <kbd>4</kbd> pentru
-              evaluare. Cu <kbd>Esc</kbd> revii în Observator.
+              În studiu, <kbd>Spațiu</kbd> sau <kbd>Enter</kbd> întoarce cardul și verifică răspunsul completat.
+              În câmpul de text, folosește <kbd>Enter</kbd> pentru confirmare. După răspuns, alege
+              nivelul următor cu <kbd>1</kbd> Ușor, <kbd>2</kbd> Mediu sau <kbd>3</kbd> Greu. Cu{" "}
+              <kbd>Esc</kbd> întrerupi sesiunea și revii în Observator.
             </p>
             <p>
               Fiecare pachet își păstrează sesiunea. Datele se salvează în acest browser. Din Bibliotecă
@@ -188,6 +190,7 @@ function App({ lab }: { lab: Lab }) {
   const [card, edit] = useState<Card>()
   const [item, modal] = useState<Overlay>()
   const [toast, setToast] = useState("")
+  const [setup, setSetup] = useState(false)
   const [view, setView] = useState(0)
   const heading = useRef<HTMLElement>(null)
   const timer = useRef(0)
@@ -223,7 +226,8 @@ function App({ lab }: { lab: Lab }) {
   }
   function start(d: Deck, all = false) {
     try {
-      lab.start(d, all)
+      setSetup(all || !lab.runs[d.id])
+      if (!all && lab.runs[d.id]) lab.resume(d)
       go("study", d)
     } catch (e) {
       notify(message(e))
@@ -324,7 +328,7 @@ function App({ lab }: { lab: Lab }) {
           ) : page === "editor" ? (
             <Editor />
           ) : page === "study" ? (
-            <Study />
+            <Study setup={setup} />
           ) : (
             <Terminal />
           )}

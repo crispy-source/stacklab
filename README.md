@@ -2,15 +2,15 @@
 
 **Învață C++. Explorează memoria. Construiește propriul univers digital.**
 
-STACKLAB este o platformă educațională în limba română pentru studiul C++. Același motor C++20 gestionează cardurile și programează repetările în aplicația de consolă și în browser, prin WebAssembly.
+STACKLAB este o platformă educațională în limba română pentru studiul C++. Același motor C++20 gestionează cardurile în consolă și în browser, prin WebAssembly. În browser alegi dificultatea următoarei întrebări. În consolă poți programa repetările.
 
 ![Observatorul STACKLAB după opt evaluări, cu pachetul Containere STL și activitatea săptămânală](docs/images/dashboard.webp)
 
 ## Ce poți face acum
 
-- Începe cu 32 de carduri în patru pachete sau creează-ți colecția în [editor](docs/images/editor.webp). Adaugă explicații, etichete și cod cu evidențiere sintactică.
-- Găsește un concept în [bibliotecă](docs/images/library.webp). În [sesiunea de studiu](docs/images/study.webp), anticipează răspunsul, apasă **Spațiu** pentru verificare și **1–4** pentru autoevaluare.
-- Reia o sesiune întreruptă, urmărește scadențele și consultă activitatea ultimelor șapte zile.
+- Începe cu 138 de exerciții interactive și 3 carduri de recapitulare în patru pachete sau creează-ți colecția în [editor](docs/images/editor.webp). Adaugă explicații, etichete și cod cu evidențiere sintactică.
+- Găsește un concept în [bibliotecă](docs/images/library.webp). În [sesiunea de studiu](docs/STAREA_PROIECTULUI.md), întoarce cardul cu **Spațiu** sau **Enter** și alege nivelul următor cu **1–3**.
+- Reia o sesiune întreruptă, urmărește progresul pe concepte și consultă activitatea ultimelor șapte zile.
 - În [terminalul interactiv](docs/images/terminal.webp), încearcă `deck list` și `stats`. Comenzile predefinite folosesc aceeași colecție ca interfața grafică.
 
 Datele rămân în browser. Exportă o copie JSON înainte de a schimba dispozitivul sau de a șterge datele site-ului.
@@ -78,7 +78,7 @@ npm test
 
 [Arhitectură](docs/ARHITECTURA.md) · [Starea proiectului](docs/STAREA_PROIECTULUI.md) · [Ghid C++](docs/ghid.md) · [Contract WebAssembly](docs/wasm.md)
 
-[Planul de dezvoltare](docs/PLAN_DE_DEZVOLTARE.md) începe cu rafinarea interacțiunilor și exerciții cu răspuns verificabil. [Viziunea](docs/VIZIUNE.md) include explorarea hardware în RECALL OS, planeta procedurală Silicon World din MEMORY FORGE și laboratoarele MEMORY LAB și DEBUG ARENA. Aceste module sunt planificate.
+[Planul de dezvoltare](docs/PLAN_DE_DEZVOLTARE.md) documentează etapele finalizate și modulele planificate. [Viziunea](docs/VIZIUNE.md) include explorarea hardware în RECALL OS, planeta procedurală Silicon World din MEMORY FORGE și laboratoarele MEMORY LAB și DEBUG ARENA. Aceste module sunt planificate.
 
 ## Autor
 

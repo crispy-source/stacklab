@@ -1,51 +1,12 @@
-import type { SampleDeck } from "../samples"
-
-export const complexity: SampleDeck = {
-  title: "Complexitate și dispatch",
-  tags: ["Big O", "Funcții"],
-  cards: [
-    [
-      "Ce exprimă notația O(n)?",
-      "O limită superioară asimptotică liniară.",
-      "Pentru n suficient de mare, costul este cel mult o constantă înmulțită cu n.",
-    ],
-    [
-      "Ce cost are push_back pe un vector?",
-      "O(1) amortizat.",
-      "O realocare individuală poate cere O(n) mutări sau copii.",
-    ],
-    [
-      "Cât costă ștergerea primului element dintr-un vector?",
-      "O(n) pentru deplasarea celorlalte elemente.",
-      "Ștergerea ultimului element cu pop_back are cost constant.",
-    ],
-    [
-      "Cât costă o căutare în std::map?",
-      "O(log n) comparații de chei.",
-      "Costul unei comparații depinde de tipul cheii.",
-    ],
-    [
-      "Cât costă căutarea în std::unordered_map?",
-      "O(1) în medie și O(n) în cel mai rău caz.",
-      "Multe coliziuni pot obliga căutarea să examineze numeroase chei.",
-    ],
-    [
-      "Ce înseamnă function dispatch într-un meniu?",
-      "Selectarea și apelarea funcției asociate unei comenzi.",
-      "O hartă poate asocia o comandă numerică unei funcții.",
-      "if (auto it = menu.find(cmd); it != menu.end())\n    it->second();",
-    ],
-    [
-      "Ce poate stoca std::function<void()>?",
-      "Un obiect apelabil compatibil cu un apel fără argumente și rezultat ignorat.",
-      "În C++20 ținta trebuie să poată fi copiată. Poți folosi o funcție sau o lambda cu capturi.",
-      "std::function<void()> action = [&] { ++count; };",
-    ],
-    [
-      "De ce scriem meniu[1] = adaugaCard fără paranteze?",
-      "Pentru a păstra funcția în meniu pentru un apel ulterior.",
-      "Cu paranteze, funcția s-ar executa imediat. O funcție void nu produce o valoare de atribuit.",
-      "meniu[1] = adaugaCard;\nmeniu.at(1)();",
-    ],
-  ],
-}
+import {unit} from "../exercise"
+const m=unit("medium","cost"),h=unit("hard","cost"),f=unit("medium","functions")
+export const complexity=[
+m("limita","choice","Ce înseamnă că timpul de rulare T(n) este O(n)?","De la un prag încolo, timpul e cel mult o constantă ori n.","O limită superioară nu spune câte secunde durează algoritmul. Chiar și un timp constant respectă această limită.","",["De la un prag încolo, T(2n) este exact 2 · T(n).","Pentru orice n, timpul este de cel puțin n pași."]),
+h("amortizat","reason","Inserezi n întregi cu push_back într-un vector inițial gol. Care este cea mai strânsă limită superioară pentru costul amortizat al unei inserări?","O(1)","O singură inserare poate costa Θ(n) dacă vectorul trebuie realocat. Pe întreaga serie, cele n inserări costă în total Θ(n). Împărțind costul total la n obții un cost amortizat constant.","",["O(n)","O(log n)"]),
+m("deplasari","trace","Câte elemente rămase își schimbă indicele când ștergi primul element dintr-un vector cu 9 valori?","8","Fiecare dintre celelalte opt valori avansează cu o poziție. De aici vine costul liniar al ștergerii de la început."),
+m("log-map","reason","Ce limită superioară garantează map pentru numărul de comparații la o căutare între n chei? Alege-o pe cea mai strânsă.","O(log n)","Într-o implementare cu arbore echilibrat cobori pe un drum de lungime logaritmică. Compararea a două chei lungi poate costa separat.","",["O(1)","O(n)"]),
+unit("hard","hash","11")("coliziuni","reason","Toate cele n chei dintr-un unordered_map au același cod hash. Cât poate costa, în cel mai rău caz, căutarea unei chei absente cu același cod?","Liniar","Toate cheile ajung în același compartiment. Pentru a stabili că valoarea căutată lipsește, poate fi necesară compararea cu fiecare dintre cele n chei. Presupunem că evaluarea funcției hash și fiecare comparație costă O(1).","",["Constant","Logaritmic"]),
+f("comanda","recall","Într-un meniu care asociază fiecărei comenzi o funcție, cum eviți apelul unei funcții inexistente când cmd nu este o cheie validă?","Cauți comanda cu find și apelezi it->second() numai dacă it diferă de meniu.end().","Dacă find întoarce meniu.end(), condiția este falsă și apelul nu se execută. În schimb, meniu[cmd] ar insera o intrare pentru cheia lipsă.","if (auto it = meniu.find(cmd); it != meniu.end())\n  it->second();",undefined,"17"),
+unit("hard","functions","11")("apelabil","choice","Vrei să înregistrezi acțiuni de meniu în std::function<void()>. Ce tipuri de acțiuni poți stoca în C++11?","O funcție sau o lambda copiabilă, apelabilă fără argumente","Semnătura permite apelul fără argumente. Obiectul stocat trebuie să poată fi copiat. O lambda care capturează prin referință poate fi copiabilă, dar obiectul referit trebuie să existe când îl folosești.","",["Numai funcții libere sau expresii lambda fără capturi","Orice obiect apelabil fără argumente, chiar dacă se poate doar muta"]),
+f("paranteze","choice","Funcția adaugaCard are tipul void(). De ce îi scrii numele fără paranteze într-un meniu de pointeri la funcții?","Vrei să o apelezi abia când e aleasă opțiunea.","În această atribuire, numele funcției se convertește la un pointer. Expresia adaugaCard() ar executa funcția imediat, iar rezultatul void nu poate fi atribuit pointerului.","meniu[1] = adaugaCard;",["Parantezele ar salva adresa rezultatului în meniu.","Fără paranteze, funcția se execută la inițializarea meniului."])
+]

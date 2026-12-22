@@ -23,7 +23,7 @@ export async function lesson(page: Page, key: string) {
   await expect(page.locator(".front h2")).toHaveText(e.question)
   return e
 }
-const check = (page: Page) => page.getByRole("button", { name: /Verifică și întoarce/ })
+const check = (page: Page) => page.getByRole("button", { name: /Verifică răspunsul/ })
 
 test("toate cele șase formate acceptă corectarea ciornei și arată verdictul doar pe verso", async ({
   page,
@@ -220,7 +220,7 @@ test("o evaluare veche salvată pe față se reia blocată și păstrează verdi
   await expect(field).toBeDisabled()
   await expect(field).toHaveValue("9")
   await expect(page.locator(".front .verdict")).toHaveCount(0)
-  await page.getByRole("button", { name: /Vezi soluția/ }).click()
+  await page.getByRole("button", { name: /Revezi soluția/ }).click()
   await expect(page.locator(".object")).toHaveClass(/rest/)
   await expect(page.locator(".reverse .verdict")).toHaveText("Greșit")
   await expect(page.locator(".answerDetail strong")).toHaveText("9")

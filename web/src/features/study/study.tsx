@@ -9,18 +9,28 @@ import {
   Pause,
   Check,
 } from "lucide-react"
+import type { Presentation } from "./artifact"
 import { Faces } from "../../components/faces"
 import { useLab, number, message } from "../../context"
-import { assessmentFor, completeAnswer, type Card } from "../../services/model"
-import { completed, eligible, levels, names, type Difficulty, type Run, type Visit } from "../../services/session"
-import {knowledge} from "../../services/knowledge"
+import { assessmentFor, type Card, type Lab } from "../../services/model"
+import {
+  completed,
+  eligible,
+  levels,
+  names,
+  type Difficulty,
+  type Run,
+  type Visit,
+} from "../../services/session"
+import { catalog } from "../../../../content/samples"
+import { knowledge, overview } from "../../services/knowledge"
 import { Setup } from "./setup"
 import "./study.css"
 
 function Summary({ run }: { run: Run }) {
   const { lab, deck, go, start } = useLab()
   const d = deck!
-  const report=knowledge([run])
+  const report = knowledge([run])
   const saved = d.cards.filter((c) => c.bookmarked && run.steps.some((s) => s.id === c.id))
   const topics = [...new Set(run.steps.flatMap((s) => s.topics))]
   const seconds = Math.floor(run.elapsed / 1000)
@@ -32,7 +42,11 @@ function Summary({ run }: { run: Run }) {
         {d.title} · {Math.floor(seconds / 60)} min {number(seconds % 60)} s
       </p>
       <h2>Întrebări studiate · {run.steps.length + run.ratings.length}</h2>
-      {report.attempts.length>0&&<p>Răspunsuri corecte fără ajutor · {report.correct} din {report.attempts.length}</p>}
+      {report.attempts.length > 0 && (
+        <p>
+          Răspunsuri corecte fără ajutor · {report.correct} din {report.attempts.length}
+        </p>
+      )}
       <div className="distribution">
         {levels.map((l) => (
           <span key={l}>
@@ -80,13 +94,40 @@ export function Study({ setup }: { setup: boolean }) {
   return <Session finish={finish} />
 }
 
+// Recalculăm doar la vizită sau confirmare, niciodată la fiecare tastă.
+function achievement(lab: Lab, step: Visit, prior?: Presentation): Presentation {
+  const item = step.exercise && catalog.get(step.exercise)
+  const node = item && overview(lab).nodes.find((n) => n.id === item.topic)
+  const peak = node ? node.highestStage : 0
+  const current = node ? node.stage : 0
+  const known = node && step.event && item && item.version === step.version
+  const attempts = node ? node.attempts : []
+  const index = attempts.findIndex((a) => a.id === step.event + "/answer")
+  // Vizita validă înseamnă deja „În explorare”. Fără identificator nu deducem o promovare.
+  let before = known ? 1 : peak
+  if (known) {
+    for (const [i, a] of attempts.entries()) {
+      if (i === index || a.at > step.viewed) break
+      before = a.highestStage
+    }
+  }
+  before = prior?.before ?? before
+  const after = index >= 0 ? attempts[index].highestStage : before
+  const earned = index >= 0 && after > (attempts[index - 1]?.highestStage ?? 1) && after > before
+  const firstView = lab.newVisit === step && node && node.views === 1 && peak === 1
+  const activate =
+    !!(prior ? earned && peak > prior.peak : firstView) &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  return { before, after, current, peak, earned, activate }
+}
+
 type Motion = "rest" | "turn" | "advance"
 function Session({ finish }: { finish: (run: Run) => void }) {
   const { lab, deck, go, notify, modal } = useLab()
   const d = deck!
   const r = lab.runs[d.id]
   const [motion, setMotion] = useState<Motion>("rest")
-  const [old, leave] = useState<{card: Card; step: Visit}>()
+  const [old, leave] = useState<{ card: Card; step: Visit; visual: Presentation }>()
   const cursor = r.review?.index
   const back = !!r.review?.back
   const region = useRef<HTMLDivElement>(null)
@@ -96,6 +137,13 @@ function Session({ finish }: { finish: (run: Run) => void }) {
   const live = cursor === undefined
   const index = cursor ?? r.steps.length - 1
   const step = r.steps[index]
+  const [visual, setVisual] = useState(() => achievement(lab, step))
+  useEffect(() => {
+    lab.newVisit = undefined
+    if (!visual.activate) return
+    const id = window.setTimeout(() => setVisual({ ...visual, activate: false }), 1250)
+    return () => clearTimeout(id)
+  }, [visual])
   const card = d.cards.find((c) => c.id === step.id)!
   const revealed = live ? r.revealed : back
   const pending = live && !revealed && !step.submission ? assessmentFor(card, step) : undefined
@@ -132,7 +180,22 @@ function Session({ finish }: { finish: (run: Run) => void }) {
     if (motion === "rest" && !document.querySelector("dialog[open]")) {
       region.current?.focus({ preventScroll: true })
     }
-  }, [motion, index])
+  }, [motion, index, revealed])
+  const choices = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (motion !== "rest" || !matchMedia("(max-width: 800px)").matches) return
+    const meta = region.current?.querySelector(".face:not([inert]) .lessonMeta")
+    if (!meta) return
+    // Păstrăm începutul explicației la vedere chiar dacă soluția depășește ecranul.
+    const top = meta.getBoundingClientRect().top - 78
+    const bottom = choices.current?.getBoundingClientRect().bottom
+    const delta = Math.min(top, bottom ? Math.max(0, bottom + 88 - innerHeight) : 0)
+    if (delta)
+      window.scrollBy({
+        top: delta,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      })
+  }, [motion, revealed, index])
   function neutral() {
     const el = region.current
     if (el) {
@@ -160,7 +223,10 @@ function Session({ finish }: { finish: (run: Run) => void }) {
     if (lock.current) return
     try {
       tick()
-      if (lab.submitAndFlip(d, step)) animate("turn")
+      if (lab.submitAndFlip(d, step)) {
+        setVisual(achievement(lab, step, visual))
+        animate("turn")
+      }
     } catch (e) {
       notify(message(e))
     }
@@ -169,6 +235,7 @@ function Session({ finish }: { finish: (run: Run) => void }) {
     if (lock.current) return
     try {
       tick()
+      if (visual.activate) setVisual({ ...visual, activate: false })
       if (live) lab.flip(d)
       else {
         r.review!.back = !back
@@ -194,7 +261,8 @@ function Session({ finish }: { finish: (run: Run) => void }) {
         finish(updated)
         return
       }
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) leave({card, step})
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) leave({ card, step, visual })
+      setVisual(achievement(lab, updated.steps.at(-1)!))
       animate("advance")
       window.scrollTo(0, 0)
     } catch (e) {
@@ -211,6 +279,7 @@ function Session({ finish }: { finish: (run: Run) => void }) {
     const i = neighbor(direction)
     if (!r.steps[i]) return
     neutral()
+    setVisual(achievement(lab, r.steps[i]))
     r.steps[i].revisited = Date.now()
     r.review = i === r.steps.length - 1 ? undefined : { index: i, back: false }
     tick()
@@ -314,16 +383,17 @@ function Session({ finish }: { finish: (run: Run) => void }) {
         aria-label="Card de studiu"
         aria-live="polite"
         ref={region}
+        onFocusCapture={neutral}
         onPointerLeave={neutral}
         onPointerDown={neutral}
         onPointerMove={(e) => {
           if (
             e.pointerType !== "mouse" ||
             e.buttons ||
+            e.currentTarget.querySelector("input:focus,textarea:focus,[contenteditable]:focus") ||
             lock.current ||
             window.getSelection()?.toString() ||
-            !matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)")
-              .matches
+            !matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches
           )
             return
           const el = e.currentTarget,
@@ -335,7 +405,8 @@ function Session({ finish }: { finish: (run: Run) => void }) {
         }}
         onClick={(e) => {
           if (
-            pending || (e.target as Element).closest("form,a,button,input,textarea,select,pre,[contenteditable]") ||
+            pending ||
+            (e.target as Element).closest("form,a,button,input,textarea,select,pre,[contenteditable]") ||
             window.getSelection()?.toString()
           )
             return
@@ -343,14 +414,34 @@ function Session({ finish }: { finish: (run: Run) => void }) {
           flip()
         }}
       >
-        <div className="tilt" key={index} onAnimationEnd={e => {
-          if (e.target === e.currentTarget && lock.current) settled()
-        }}>
-          <Faces card={card} reverse={revealed} id={card.id} step={step} confirm={primary} live={live&&!revealed&&motion==="rest"} />
+        <div
+          className="tilt"
+          key={index}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && lock.current) settled()
+          }}
+        >
+          <Faces
+            card={card}
+            reverse={revealed}
+            id={card.id}
+            step={step}
+            visual={visual}
+            review={!live}
+            turn={flip}
+            confirm={primary}
+            live={live && !revealed && motion === "rest"}
+          />
         </div>
         {old && (
           <div className="leaving" inert>
-            <Faces card={old.card} reverse id={old.card.id} step={old.step} />
+            <Faces
+              card={old.card}
+              reverse
+              id={old.card.id}
+              step={old.step}
+              visual={{ ...old.visual, activate: false }}
+            />
           </div>
         )}
       </div>
@@ -359,12 +450,7 @@ function Session({ finish }: { finish: (run: Run) => void }) {
           <button onClick={() => move(1)}>
             Înainte <ArrowRight />
           </button>
-        ) : !revealed ? (
-          <button className="primary" disabled={motion !== "rest" || (!!pending && !completeAnswer(pending, step.draft))} onClick={primary}>
-            <FlipHorizontal2 />
-            {pending ? "Verifică și întoarce" : step.submission ? "Vezi soluția" : "Arată răspunsul"} <kbd>Spațiu</kbd>
-          </button>
-        ) : last ? (
+        ) : !revealed ? null : last ? (
           <button className="primary" disabled={motion === "turn"} onClick={() => advance()}>
             <Check />
             Încheie sesiunea
@@ -372,7 +458,7 @@ function Session({ finish }: { finish: (run: Run) => void }) {
         ) : (
           <>
             <h2>Ce dificultate alegi pentru următoarea întrebare?</h2>
-            <div className="choices">
+            <div className="choices" ref={choices}>
               {levels.map((l, i) => (
                 <button
                   key={l}

@@ -63,3 +63,4 @@ Thumbs.db
 # Published gallery linked from the README
 !/docs/screenshots/*.png
 AGENTS.md
+!web/public/assets/families/*.webp

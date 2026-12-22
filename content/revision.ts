@@ -93,9 +93,46 @@ export const beforeReview = new Map<string, Revision>([
   ["geometric", {"question": "Pentru n putere a lui 2, câte apeluri face codul în total, ca ordin de creștere?"}],
 ])
 
+// Textele dinaintea pilotului identifică exemplarele originale din colecțiile salvate.
+export const beforePilot = new Map<string, Pick<Exercise, "question" | "explanation">>([
+  ["constructor", {"question": "Creezi un obiect de tip Cont cu soldul inițial 100. Ce rol are constructorul?", "explanation": "La crearea unui cont poți stabili soldul inițial în constructor. Astfel obiectul este gata de folosit chiar de la primul apel."}],
+  ["local", {"question": "De ce poți avea câte o variabilă i în două funcții diferite?", "explanation": "Când citești i în corpul unei funcții, compilatorul caută declarația din acel context. Variabila locală din cealaltă funcție nu intră în această căutare."}],
+  ["comanda", {"question": "Într-un meniu care asociază fiecărei comenzi o funcție, cum eviți apelul unei funcții inexistente când cmd nu este o cheie validă?", "explanation": "Dacă find întoarce meniu.end(), condiția este falsă și apelul nu se execută. În schimb, meniu[cmd] ar insera o intrare pentru cheia lipsă."}],
+  ["asociere", {"question": "Ce rezultat se afișează pentru cele două scăderi consecutive?", "explanation": "Scăderile au aceeași prioritate și se grupează de la stânga la dreapta. Obții mai întâi 8, apoi 5."}],
+  ["interval-inchis", {"question": "Cum evaluează C++ expresia 1 <= x <= 10 pentru x = 20?", "explanation": "Rezultatul lui 1 <= x este true, adică 1 în a doua comparație. Scrie 1 <= x && x <= 10 ca să verifici ambele limite."}],
+  ["if-vid", {"question": "De ce se afișează „negativ” chiar dacă x este pozitiv?", "explanation": "După condiție ai pus o instrucțiune vidă. Scoate semnul de după paranteză pentru ca afișarea să depindă de condiție."}],
+  ["limita", {"question": "Ce înseamnă că timpul de rulare T(n) este O(n)?", "explanation": "O limită superioară nu spune câte secunde durează algoritmul. Chiar și un timp constant respectă această limită."}],
+  ["amortizat", {"question": "Inserezi n întregi cu push_back într-un vector inițial gol. Care este cea mai strânsă limită superioară pentru costul amortizat al unei inserări?", "explanation": "O singură inserare poate costa Θ(n) dacă vectorul trebuie realocat. Pe întreaga serie, cele n inserări costă în total Θ(n). Împărțind costul total la n obții un cost amortizat constant."}],
+  ["log-map", {"question": "Ce limită superioară garantează map pentru numărul de comparații la o căutare între n chei? Alege-o pe cea mai strânsă.", "explanation": "Într-o implementare cu arbore echilibrat cobori pe un drum de lungime logaritmică. Compararea a două chei lungi poate costa separat."}],
+  ["mijloc", {"question": "Cauți într-un tablou sortat crescător. În ce situație se repetă la nesfârșit același interval [st, dr]?", "explanation": "Pentru doi indici consecutivi, împărțirea întreagă dă m = st. Dacă a[m] < x, atribuirea st = m nu schimbă intervalul. Folosește st = m + 1, deoarece ai exclus deja poziția m."}],
+  ["arbore-apel", {"question": "Câte apeluri se fac în total pentru f(3), inclusiv cel inițial?", "explanation": "Apelul f(3) generează două apeluri f(2), fiecare cu două apeluri f(1). În total ai 1 + 2 + 4 = 7 apeluri, dar cel mult 3 sunt active simultan. Pentru n ≥ 1, timpul este Θ(2ⁿ), iar stiva ocupă Θ(n)."}],
+  ["simplu-prim", {"question": "Verifici dacă n ≥ 2 este prim. De ce este suficient să cauți divizori de la 2 până la √n inclusiv?", "explanation": "Dacă n = a · b și ambii factori pozitivi ar depăși √n, produsul ar depăși n. Pentru 49 trebuie să testezi și 7. Cu împărțire întreagă, condiția d <= n / d evită o posibilă depășire la d * d."}],
+  ["capt", {"question": "Care dintre accesările tabloului depășește limitele lui?", "explanation": "Indicii valizi sunt 0, 1 și 2. La i = 3, citirea lui a[3] are comportament nedefinit. Condiția i < 3 oprește bucla înainte de acest acces."}],
+  ["locale", {"question": "Apelezi f(3). Câte apeluri ale funcției f sunt active când începe f(0)?", "explanation": "Sunt active f(3), f(2), f(1) și f(0). Fiecare are propriul parametru n."}],
+  ["revenire", {"question": "Ce afișează f(3)? Scrie cifrele în ordinea afișării, fără spații.", "explanation": "Afișarea e după apelul recursiv. Prima valoare tipărită la revenire este 1, apoi se reiau apelurile pentru 2 și 3."}],
+  ["cast", {"question": "Pentru un obiect x de tip T, ce efect are expresia std::move(x) folosită singură?", "explanation": "Pentru un obiect neconstant, rezultatul este o expresie de tip T cu categoria xvalue. Un constructor de mutare poate prelua resursele dacă folosești expresia pentru a inițializa alt obiect."}],
+  ["const-move", {"question": "De ce se apelează constructorul de copiere la inițializarea lui b?", "explanation": "Constructorul de mutare al șirului cere o referință rvalue neconstantă. Constructorul de copiere poate primi însă o referință constantă."}],
+  ["concat", {"question": "Ce afișează expresia s + \"3\"?", "explanation": "Deoarece s este de tip string, operatorul + concatenează șirurile. Textul „3” se adaugă după „12”, fără conversie la număr."}],
+  ["capacitate", {"question": "După reserve, câte elemente poți citi din vector?", "explanation": "reserve pregătește loc pentru cel puțin zece elemente. Numărul celor deja construite rămâne 2. Pentru a-l schimba ai nevoie, de exemplu, de resize."}],
+  ["ordine-map", {"question": "Ce cheie vizitezi prima în acest map?", "explanation": "Ordinea inserării nu decide ordinea parcurgerii. Comparatorul implicit pune cheile întregi în ordine crescătoare."}],
+  ["compartiment", {"question": "Două chei distincte dintr-un unordered_map au același cod hash. Cum identifică find elementul cerut?", "explanation": "Codul hash indică un compartiment, în care pot exista mai multe chei. Containerul folosește predicatul de egalitate pentru a distinge cheile. În cel mai rău caz poate verifica toate cele n chei."}],
+  ["realocare", {"question": "Iteratorul it indică primul element al unui vector nevid. Ce se întâmplă cu el dacă push_back provoacă realocarea?", "explanation": "La realocare, toate elementele trec într-o altă zonă de memorie. Toți iteratorii vechi devin invalizi. Pentru primul element folosește din nou v.begin(). Fără realocare, iteratorul la primul element ar rămâne valid."}],
+  ["bfs", {"question": "Într-un graf neponderat, ce parcurgere garantează că la prima descoperire a destinației ai găsit un drum cu număr minim de muchii?", "explanation": "În BFS, coada păstrează ordinea nivelurilor. Înainte de a prelucra un vârf de la distanța 2, le prelucrezi pe toate cele de la distanța 1. Cu liste de adiacență, timpul este O(V + E), iar spațiul auxiliar O(V)."}],
+  ["coliziuni", {"question": "Toate cele n chei dintr-un unordered_map au același cod hash. Cât poate costa, în cel mai rău caz, căutarea unei chei absente cu același cod?", "explanation": "Toate cheile ajung în același compartiment. Pentru a stabili că valoarea căutată lipsește, poate fi necesară compararea cu fiecare dintre cele n chei. Presupunem că evaluarea funcției hash și fiecare comparație costă O(1)."}],
+])
+
+// Diferențele din 2.5D.1 se aplică peste textul din 2.5D.2.
+for (const [id, text] of beforePilot) {
+  const prior = beforeReview.get(id)
+  if (prior) beforeReview.set(id, { ...text, ...prior })
+}
+
 // O selecție veche trebuie evaluată cu cheia și variantele de atunci.
 export function forSelection(item: Exercise, value?: string): Exercise {
   if (!value || !item.options || item.options.includes(value)) return item
   const old = beforeReview.get(item.id)
   return old?.options?.includes(value) ? { ...item, ...old } : item
 }
+
+// Textul publicat în pilotul 3.0B.1, înaintea extinderii catalogului.
+export const pilotAmortizat = {"question": "Pornind de la un std::vector<int> gol, adăugăm n elemente la sfârșit prin apeluri push_back. Care dintre limitele date descrie cel mai precis costul amortizat al unui apel?", "explanation": "Când se umple spațiul rezervat, vectorul poate muta toate elementele. De exemplu, dacă spațiul crește de la 1 la 2, apoi la 4 și la 8 locuri, se mută 1 + 2 + 4 = 7 elemente. În general, costul total al celor n inserări crește liniar. Costul amortizat se obține împărțind acest total la n. Un apel izolat poate avea cost liniar."}

@@ -16,8 +16,8 @@ import {
   type Run,
   type Visit,
 } from "./session"
-import {catalog,material,samples} from "../../../content/samples"
-import {beforeReview, forSelection} from "../../../content/revision"
+import {basePacks,catalog,expansion,material,samples} from "../../../content/samples"
+import {beforePilot, beforeReview, forSelection, pilotAmortizat} from "../../../content/revision"
 import {earlierText, previous} from "../../../content/previous"
 import {accepts, type Exercise} from "../../../content/exercise"
 
@@ -118,6 +118,8 @@ export class Lab {
   status = "Salvat local"
   error = ""
   refresh = () => {}
+  // Semnal tranzitoriu pentru prima afișare, exclus din arhivă.
+  newVisit?: Visit
   beforeClose?: () => void
   private pending = 0
   constructor(
@@ -151,7 +153,7 @@ export class Lab {
     return JSON.stringify({
       ...source,
       decks,
-      web: { curriculum:3,records: this.records, last: this.last, runs: this.runs },
+      web: { curriculum:4,records: this.records, last: this.last, runs: this.runs },
     })
   }
   load(data: string) {
@@ -163,19 +165,24 @@ export class Lab {
       const runs: Record<number, Run> = {}
       const early = earlyFundamentals(doc)
       const review = (doc.web?.curriculum ?? 0) < 3
+      let updatedText = false
       const decks = doc.decks.map((d, i) => {
         const due = new Map(this.engine.call("search", { deck: d.id }).map((c) => [c.id, c.due]))
         const cards = d.cards.map((c) => {
           // Actualizăm doar exemplarele originale. O editare din editor elimină ID-ul.
           const matchesOriginal = (item: Exercise) => {
+            const pilot = beforePilot.get(item.id)
             const old = beforeReview.get(item.id)
             const first = earlierText.get(item.id)
-            if (item.version !== 1 || (!old && !first)) return false
+            if (item.version !== 1) return false
             const prior = { ...item, ...old }
-            const sameText = (source: Exercise) =>
+            const sameText = (source: Pick<Exercise, "question" | "explanation">) =>
               c.question === source.question && c.explanation === source.explanation
-            return ((c.exercise === item.id && sameText(prior)) || (first && sameText({ ...prior, ...first }))) &&
-              c.answer === prior.answer && c.code === item.code && c.difficulty === item.difficulty &&
+            const matchesPilot = c.exercise === item.id && c.answer === item.answer &&
+              ((pilot && sameText(pilot)) || (item.id === "amortizat" && sameText(pilotAmortizat)))
+            const matchesReview = review && c.answer === prior.answer &&
+              ((old && c.exercise === item.id && sameText(prior)) || (first && sameText({ ...prior, ...first })))
+            return (matchesPilot || matchesReview) && c.code === item.code && c.difficulty === item.difficulty &&
               c.language === "cpp" && JSON.stringify(c.tags) === JSON.stringify(material(item).tags)
           }
           let e = c.exercise ? catalog.get(c.exercise) : undefined
@@ -184,10 +191,11 @@ export class Lab {
             e = samples.find(s => s.title === d.title)?.cards.find(item =>
               earlierText.has(item.id) && matchesOriginal(item))
           }
-          if (review && d.sample && e && (c.version === e.version || c.exercise === undefined) &&
+          if (d.sample && e && (c.version === e.version || c.exercise === undefined) &&
               matchesOriginal(e)) {
             this.engine.call("edit", { id:c.id, question:e.question, answer:e.answer })
             Object.assign(c, material(e))
+            updatedText = true
           }
           const canonical = e && e.version === c.version && e.answer === c.answer &&
             e.code === c.code && e.difficulty === c.difficulty &&
@@ -241,7 +249,7 @@ export class Lab {
       }
       if(migrate){
        for(const d of decks){
-        const pack=samples.find(s=>s.title===d.title)
+        const pack=basePacks.find(s=>s.title===d.title)
         if(!d.sample||!pack)continue
         // Fixăm selecția veche înainte de redenumirea temelor.
         const active=runs[d.id]
@@ -273,11 +281,24 @@ export class Lab {
         }
        }
       }
+      // Nu reintroducem pachetele demonstrative eliminate sau cardurile șterse după actualizare.
+      const expand = (doc.web?.curriculum ?? 0) < 4 && decks.some(d => d.sample)
+      if (expand) {
+        const existing = new Set(decks.flatMap(d => d.cards.map(c => c.exercise)))
+        for (const pack of expansion) {
+          const missing = pack.cards.filter(e => !existing.has(e.id))
+          if (!missing.length) continue
+          const ids = new Set(pack.cards.map(e => e.id))
+          const deck = decks.find(d => d.sample && d.cards.some(c => c.exercise && ids.has(c.exercise)))
+            ?? this.appendDeck(decks, pack.title, pack.tags, true)
+          for (const item of missing) this.addExercise(deck, item.id)
+        }
+      }
       this.records = records
       this.decks = decks
       this.runs = runs
       this.last = decks.find((d) => d.id === doc.web?.last)?.id ?? decks[0]?.id ?? 0
-      return review
+      return expand || review || updatedText
     } catch (e) {
       this.engine.call("import", { data: backup })
       throw e
@@ -285,11 +306,15 @@ export class Lab {
       this.engine.call("stop", {})
     }
   }
-  create(title: string, tags: string[], sample = false) {
+  private appendDeck(decks: Deck[], title: string, tags: string[], sample: boolean) {
     const id = this.engine.call("addDeck", { title: titleOf(title) })
-    const deck: Deck = { id, title: title.trim(), tags, sample, color: this.decks.length % 4, cards: [] }
-    this.decks.push(deck)
-    if (!this.last) this.last = id
+    const deck: Deck = { id, title: title.trim(), tags: [...tags], sample, color: decks.length % 4, cards: [] }
+    decks.push(deck)
+    return deck
+  }
+  create(title: string, tags: string[], sample = false) {
+    const deck = this.appendDeck(this.decks, title, tags, sample)
+    if (!this.last) this.last = deck.id
     return deck
   }
   rename(d: Deck, title: string, tags: string[]) {
@@ -366,6 +391,7 @@ export class Lab {
       ratings: [],
       revealed: false,
     }
+    this.newVisit = this.runs[d.id].steps[0]
     this.last = d.id
     this.save()
   }
@@ -398,7 +424,8 @@ export class Lab {
       this.engine.call("restore", { deck: d.id, order, revealed: false })
       r.order = order
       r.revealed = false
-      r.steps.push(visit(next))
+      this.newVisit = visit(next)
+      r.steps.push(this.newVisit)
     } else {
       this.engine.call("stop", {})
       this.archive(d)

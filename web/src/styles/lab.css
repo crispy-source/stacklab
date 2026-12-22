@@ -138,6 +138,7 @@ nav button,
 .rowMain,
 .folderName,
 .cardLine > button,
+.cardEntry > button,
 .commands button,
 .matches button,
 .recent button {
@@ -1013,7 +1014,7 @@ form label > * {
     background: transparent;
   }
 }
-.cardLine > button:first-child {
+.cardEntry > button {
   flex: 1;
   justify-content: start;
   text-align: left;
@@ -1489,7 +1490,7 @@ code,
   .cardLine {
     gap: 4px;
   }
-  .cardLine > button:first-child {
+  .cardEntry > button {
     gap: 10px;
   }
   .cardLine > span {
@@ -1712,7 +1713,7 @@ code,
   .eyebrow {
     font-size: 11px;
   }
-  .cardLine > button:first-child {
+  .cardEntry > button {
     font-size: 14px;
   }
   .cardLine .mono {
@@ -1917,3 +1918,32 @@ code,
 }
 .concepts p {margin:0 0 12px;max-width:70ch}
 .concepts details[open] {padding-bottom:4px}
+
+
+.cardEntry { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.cardEntry > button { width: 100% }
+.cardEntry .mono { flex: none; white-space: nowrap; min-width: 4ch }
+@media (min-width: 661px) {
+  .cardEntry > .cardSource { margin-left: calc(4ch + 20px) }
+}
+.cardSource {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cyan);
+  margin: 4px 0;
+}
+.cardSource a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.cardSource a:hover { color: var(--lime) }
+.cardSource a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+.faceBody > .cardSource { margin: 0 0 10px }
+@media (pointer: coarse) { .cardSource a { min-height: 44px } }

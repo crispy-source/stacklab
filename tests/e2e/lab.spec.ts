@@ -23,7 +23,7 @@ test("sesiune, reluare pe verso, tastatură și protecție la avansarea dublă",
     if (r.status() >= 400) errors.push(r.url())
   })
   await open(page)
-  await expect(page.locator(".dial strong")).toHaveText("141")
+  await expect(page.locator(".dial strong")).toHaveText("201")
   await button(page, "Pachetul următor").click()
   await expect(page.locator(".pitch h2")).toHaveText("Containere STL")
   await button(page, "Începe studiul").click()
@@ -43,7 +43,7 @@ test("sesiune, reluare pe verso, tastatură și protecție la avansarea dublă",
   await expect(page.locator(".front h2")).not.toHaveText(front)
   await page.keyboard.press("Escape")
   await expect(page.locator(".weekTop strong")).toHaveText("0")
-  await expect(page.locator(".dial strong")).toHaveText("141")
+  await expect(page.locator(".dial strong")).toHaveText("201")
   await button(page, "Terminal").click()
   await command(page, "stats")
   await expect(page.getByRole("log")).toContainText("0 evalu")
@@ -151,7 +151,7 @@ test("salvarea veche este migrată și sesiunile invalide nu înlocuiesc datele"
   )
   await open(page)
   await button(page, "Bibliotecă").click()
-  await expect(page.locator(".folder")).toHaveCount(5)
+  await expect(page.locator(".folder")).toHaveCount(8)
   const data = JSON.parse(readFileSync("tests/integration/v1.json", "utf8"))
   data.web = { runs: { 1: { ratings: [], order: [3, 3], revealed: false } } }
   await page.locator('input[type="file"]').setInputFiles({
@@ -162,7 +162,7 @@ test("salvarea veche este migrată și sesiunile invalide nu înlocuiesc datele"
   await button(page, "Importă JSON").click()
   await expect(page.getByRole("alert")).toContainText("repetat")
   await page.reload()
-  await expect(page.locator(".deckRow")).toHaveCount(5)
+  await expect(page.locator(".deckRow")).toHaveCount(8)
 })
 
 test("conflict între file și export pentru recuperare", async ({ page, context }) => {

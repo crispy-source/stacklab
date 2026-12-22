@@ -10,12 +10,22 @@ import {algorithms} from "./algorithms/advanced"
 import {sequences} from "./algorithms/sequences"
 import {topics,type Exercise} from "./exercise"
 
-export const samples=[
+import {bacCards} from "./exams/bac"
+import {admissionCards} from "./exams/admission"
+import {originalCards} from "./exams/advanced"
+
+export const basePacks=[
  {title:"Fundamente C++",tags:["Bazele limbajului","Clase","Referințe"],cards:[...basics,...iteration,...functions,...classes,...advanced]},
  {title:"Containere STL",tags:["STL","Vectori","Mapări"],cards:[...containers,...algorithms.filter(e=>e.topic==="hash")]},
  {title:"Iteratori și algoritmi",tags:["STL","Algoritmi"],cards:[...sequences,...iterators,...algorithms.filter(e=>e.topic!=="hash"&&e.topic!=="cost")]},
  {title:"Complexitate și dispatch",tags:["Complexitate","Funcții"],cards:[...complexity,...algorithms.filter(e=>e.topic==="cost")]}
 ]
+export const expansion=[
+ {title:"BAC · Informatică", tags:["BAC 2025","Mate-info","Științe ale naturii"],cards:bacCards},
+ {title:"Admitere · Informatică",tags:["UBB","UniBuc","UAIC","UVT"],cards:admissionCards},
+ {title:"Aprofundare C++",tags:["Original STACKLAB","C++ modern"],cards:originalCards},
+]
+export const samples=[...basePacks,...expansion]
 export const exercises=samples.flatMap(s=>s.cards)
 export const catalog=new Map(exercises.map(e=>[e.id,e]))
 export function material(e:Exercise){

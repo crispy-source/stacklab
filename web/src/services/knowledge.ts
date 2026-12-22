@@ -14,7 +14,8 @@ function progress(topic:Topic,views:Visit[]){
  const [name,family]=topics[topic]
  const pool=exercises.filter(e=>e.topic===topic&&e.validation!=="none")
  const advanced=pool.some(e=>e.difficulty!=="easy")
- const attempts:Attempt[]=[]
+ const pending:Attempt[]=[]
+ const attempts:(Attempt & {highestStage:number})[]=[]
  let assisted=0
  for(const step of views){
   const s=step.submission
@@ -22,20 +23,23 @@ function progress(topic:Topic,views:Visit[]){
   if(e.validation==="none")continue
   if(s?.assisted||step.revealed!==undefined&&(!s||step.revealed<s.at)){assisted++;continue}
   if(!s||s.at<step.viewed||!s.answer.trim()||s.answer.length>160||e.options&&!e.options.includes(s.answer))continue
-  attempts.push({id:step.event+"/answer",exercise:e.id,at:s.at,correct:accepts(e,s.answer)})
+  pending.push({id:step.event+"/answer",exercise:e.id,at:s.at,correct:accepts(e,s.answer)})
  }
- attempts.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id,"en"))
+ pending.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id,"en"))
  const latest=new Map<string,Attempt>(), firstSuccess=new Map<string,Attempt>()
  const milestones:Milestone[]=[]
  let stage=views.length?1:0
+ let highestStage=stage
  let solved:Attempt[]=[]
- for(const a of attempts){
+ for(const a of pending){
   latest.set(a.exercise,a)
   if(a.correct&&!firstSuccess.has(a.exercise))firstSuccess.set(a.exercise,a)
   solved=[...latest.values()].filter(x=>x.correct)
   const repeated=solved.find(x=>x.at-firstSuccess.get(x.exercise)!.at>=day)
   const varied=!advanced||solved.some(x=>catalog.get(x.exercise)!.difficulty!=="easy")
   stage=solved.length<2?2:solved.length>=3&&varied&&repeated?4:3
+  highestStage=Math.max(highestStage,stage)
+  attempts.push({...a,highestStage})
   // Pragurile istorice rămân câștigate chiar dacă o greșeală schimbă starea curentă.
   for(const n of [3,4]){
    if(stage<n||milestones.length>=n-2)continue
@@ -44,7 +48,7 @@ function progress(topic:Topic,views:Visit[]){
    milestones.push({id:"v1/"+topic+"/"+(n===3?"demonstrat":"consolidat"),at:a.at,proof})
   }
  }
- return {id:topic,name,family,stage,state:stages[stage],views:views.length,assisted,attempts,
+ return {id:topic,name,family,stage,highestStage,state:stages[stage],views:views.length,assisted,attempts,
   assessed:latest.size,available:pool.length,solved:solved.length,prerequisites:prerequisites[topic],milestones}
 }
 

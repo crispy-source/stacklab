@@ -212,9 +212,9 @@ test("preferințe, ieșire confirmată și revenire în Observator", async ({ pa
   expect(data.web.runs).toEqual({})
 })
 
-import { beforeReview } from "../../content/revision"
+import { beforePilot, beforeReview, pilotAmortizat } from "../../content/revision"
 import { previous, earlierText } from "../../content/previous"
-import { exercises, samples, material } from "../../content/samples"
+import { exercises, basePacks as samples, material, expansion } from "../../content/samples"
 
 test("actualizare 2.5A o singură dată, inclusiv într-o sesiune în curs",async({page})=>{
  const history=[{rating:"Good",at:1200}]
@@ -232,7 +232,7 @@ test("actualizare 2.5A o singură dată, inclusiv într-o sesiune în curs",asyn
  for(let n=0;n<3;n++){
  await expect(page.locator(".launch")).toContainText("Continuă sesiunea")
  const a=await archive(page)
- expect(a.decks.map((d:{title:string})=>d.title)).toEqual(["Fundamente C++","Pachetul meu"])
+ expect(a.decks.map((d:{title:string})=>d.title)).toEqual(["Fundamente C++","Pachetul meu",...expansion.map(p=>p.title)])
  const cards=a.decks[0].cards
  expect(cards[0]).toMatchObject({exercise:"clasa",id:2,bookmarked:true,history})
  expect(cards[1]).toMatchObject(personal)
@@ -329,16 +329,16 @@ test("migrarea catalogului complet păstrează evaluarea poziției active", asyn
   const data = {version:1, nextId, decks, web:{last:1, runs:{1:run}}}
   await page.addInitScript(s => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("141")
+  await expect(page.locator(".dial strong")).toHaveText("201")
   const migrated = await archive(page)
-  expect(migrated.decks.map((d: {cards: unknown[]}) => d.cards.length)).toEqual([86,10,35,10])
+  expect(migrated.decks.map((d: {cards: unknown[]}) => d.cards.length)).toEqual([86,10,35,10,20,30,10])
   expect(migrated.decks.flatMap((d: {cards: {exercise:string}[]}) => d.cards.map(c=>c.exercise)).sort())
     .toEqual(exercises.map(e=>e.id).sort())
   expect(migrated.web.runs[1].steps[0]).toMatchObject({...step, exercise:"constructor", version:1, event:expect.any(String)})
   await page.reload()
   await page.locator(".launch").click()
   await page.getByRole("radio").first().check()
-  await page.getByRole("button",{name:/Verifică și întoarce/}).click()
+  await page.getByRole("button",{name:/Verifică răspunsul/}).click()
   expect((await archive(page)).web.runs[1].steps[0].submission.assisted).toBe(false)
 })
 
@@ -357,10 +357,10 @@ test("colecția salvată cu 139 de carduri păstrează selecția și editările 
   await page.goto("/")
   for (let i=0; i<2; i++) {
     if (i) await page.reload()
-    await expect(page.locator(".dial strong")).toHaveText("139")
+    await expect(page.locator(".dial strong")).toHaveText("199")
     const saved = await archive(page)
     const cards = saved.decks.flatMap((d: typeof decks[number]) => d.cards)
-    expect(cards.map((c:{id:number})=>c.id)).toEqual(decks.flatMap(d=>d.cards.map(c=>c.id)))
+    expect(cards.slice(0,139).map((c:{id:number})=>c.id)).toEqual(decks.flatMap(d=>d.cards.map(c=>c.id)))
     expect(cards.find((c:{id:number})=>c.id===personal.id)).toMatchObject({
       question:personal.question, explanation:personal.explanation, bookmarked:true,
     })
@@ -392,7 +392,7 @@ test("catalogul inițial cu 139 primește doar cele două exerciții noi, o sing
   const data = {version:1, nextId, decks, web:{curriculum:1,last:1,runs:{}}}
   await page.addInitScript(s => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("141")
+  await expect(page.locator(".dial strong")).toHaveText("201")
   const saved = await archive(page)
   expect(saved.decks[0].cards.slice(-2).map((c:{exercise:string})=>c.exercise))
     .toEqual(["interval-inchis", "if-vid"])
@@ -415,7 +415,7 @@ test("catalogul inițial cu 139 primește doar cele două exerciții noi, o sing
   await button(page,"Importă JSON").click()
   await expect(page.locator(".sync")).toHaveText("Salvat local")
   await page.reload()
-  await expect(page.locator(".dial strong")).toHaveText("140")
+  await expect(page.locator(".dial strong")).toHaveText("200")
 })
 
 test("revizia 2.5D.2 păstrează colecția, selecția și istoricul la reîncărcare", async ({page}) => {
@@ -444,10 +444,10 @@ test("revizia 2.5D.2 păstrează colecția, selecția și istoricul la reîncăr
     req.onsuccess = () => req.result.close()
   },data)
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("141")
+  await expect(page.locator(".dial strong")).toHaveText("201")
   const saved = await archive(page)
-  expect(saved.web).toEqual({...data.web,curriculum:3})
-  expect(saved.nextId).toBe(nextId)
+  expect(saved.web).toEqual({...data.web,curriculum:4})
+  expect(saved.nextId).toBe(nextId+63)
   for(const [i,d] of decks.entries()){
     expect(saved.decks[i].title).toBe(d.title)
     expect(saved.decks[i].cards).toEqual(d.cards.map((c,j)=>({...c,...material(samples[i].cards[j])})))
@@ -457,7 +457,7 @@ test("revizia 2.5D.2 păstrează colecția, selecția și istoricul la reîncăr
   await page.locator(".launch").click()
   await expect(page.locator(".front h2")).toHaveText(active.question)
   await expect(page.getByRole("radio",{checked:true})).toHaveCount(1)
-  await page.getByRole("button",{name:/Verifică și întoarce/}).click()
+  await page.getByRole("button",{name:/Verifică răspunsul/}).click()
   await expect(page.locator(".verdict")).toContainText("Corect")
   await expect(page.locator(".reverse h2")).toHaveText(active.answer)
 })
@@ -475,10 +475,97 @@ test("revizia nu reface ștergerile și nu înlocuiește textele personale", asy
     web:{curriculum:2,last:1,runs:{}}}
   await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("3")
+  await expect(page.locator(".dial strong")).toHaveText("63")
   const saved = await archive(page)
   expect(saved.decks[0].cards).toEqual(cards.map(({id,...c})=>({...c,id,bookmarked:false,
     exercise:undefined,version:undefined})))
   await page.reload()
   expect(await archive(page)).toEqual(saved)
+})
+
+test("pilotul editorial păstrează istoricul, răspunsul în curs și editările personale", async ({page}) => {
+  const items = exercises.filter(e => beforePilot.has(e.id))
+  expect(items).toHaveLength(24)
+  const cards = items.map((item, i) => ({
+    ...material(item), ...beforePilot.get(item.id), id:i+2,
+    history:[{rating:"Good", at:1200}], bookmarked:true,
+  }))
+  const active = cards.find(c => c.exercise === "amortizat")!
+  const personal = {...active, id:26, explanation:"Exemplul meu"}
+  const step = {id:active.id, exercise:active.exercise, version:1, event:"draft", viewed:100,
+    draft:active.answer, topics:active.tags, difficulty:active.difficulty}
+  const run = {steps:[step], order:[active.id], ratings:[], elapsed:20, topic:"", revealed:false, limit:1}
+  const data = {version:1,nextId:27,decks:[{id:1,title:"Pilot",sample:true,cards:[...cards,personal]}],
+    web:{curriculum:3,last:1,runs:{1:run}, records:[]}}
+  await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
+  await page.goto("/")
+  const saved = await archive(page)
+  expect(saved.decks[0].cards.slice(0,24)).toEqual(cards.map((c,i)=>({...c,...material(items[i])})))
+  expect(saved.decks[0].cards[24]).toMatchObject({explanation:personal.explanation, question:personal.question})
+  expect(saved.web).toEqual({...data.web,curriculum:4})
+  await page.reload()
+  expect(await archive(page)).toEqual(saved)
+  await page.locator(".launch").click()
+  await expect(page.getByRole("radio",{checked:true})).toHaveCount(1)
+})
+
+test("3.0B.2A actualizează o colecție de 141 din IndexedDB o singură dată", async ({page}) => {
+  let nextId = 1
+  const decks = samples.map(pack => ({
+    id: nextId++, title: pack.title, sample:true, tags:pack.tags,
+    cards:pack.cards.map(item => ({
+      ...material(item), ...(item.id==="amortizat" ? pilotAmortizat : {}),
+      id:nextId++, history:[{rating:"Good",at:1200}], bookmarked:true,
+    })),
+  }))
+  decks[0].title = "Bazele mele"
+  const first = decks[0].cards[0]
+  const personal = {...first, exercise:undefined, version:undefined, question:"Întrebarea mea despre clase"}
+  Object.assign(first,personal)
+  const active = decks[3].cards.find(c=>c.exercise==="amortizat")!
+  const step = {id:active.id,exercise:active.exercise,version:1,event:"pilot",viewed:100,
+    draft:"O(1)",topics:active.tags,difficulty:active.difficulty}
+  const run = {steps:[step],order:[active.id],ratings:[],elapsed:20,topic:"",revealed:false,limit:1}
+  const records = [{elapsed:10,steps:[{...step,event:"old",completed:110,
+    submission:{answer:"O(1)",at:105,result:"correct",assisted:false}}]}]
+  const web = {curriculum:3,last:decks[3].id,runs:{[decks[3].id]:run},records}
+  await page.addInitScript(input=>{
+    const req=indexedDB.open("stacklab",1)
+    req.onupgradeneeded=()=>req.result.createObjectStore("collection").put({data:JSON.stringify(input),revision:1},"current")
+    req.onsuccess=()=>req.result.close()
+  },{version:1,nextId,decks,web})
+  await page.goto("/")
+  await expect(page.locator(".dial strong")).toHaveText("201")
+  const saved = await archive(page)
+  expect(saved.web).toEqual({...web,curriculum:4})
+  expect(saved.decks[0].title).toBe(decks[0].title)
+  expect(saved.decks[0].cards[0]).toEqual(personal)
+  expect(saved.decks[3].cards.find((c:typeof active)=>c.id===active.id)).toEqual({
+    ...active,...material(exercises.find(e=>e.id==="amortizat")!),
+  })
+  expect(saved.decks.slice(4).map((d:{cards:{exercise:string}[]})=>d.cards.map(c=>c.exercise)))
+    .toEqual(expansion.map(d=>d.cards.map(e=>e.id)))
+  await page.reload()
+  expect(await archive(page)).toEqual(saved)
+  await page.locator(".launch").click()
+  await expect(page.getByRole("radio",{checked:true})).toHaveCount(1)
+})
+
+test("3.0B.2A respectă ștergerile după migrare și nu dublează sursele existente", async ({page})=>{
+  const card = {...material(expansion[0].cards[0]),id:2,history:[]}
+  const data = {version:1,nextId:3,decks:[{id:1,title:"Pregătire",sample:true,cards:[card]}],
+    web:{curriculum:3,last:1,runs:{}}}
+  await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
+  await page.goto("/")
+  await expect(page.locator(".dial strong")).toHaveText("60")
+  await button(page,"Bibliotecă").click()
+  await page.locator(".folderName").filter({hasText:"Pregătire"}).click()
+  await expect(page.locator(".cardLine")).toHaveCount(20)
+  await button(page,"Șterge cardul 2").click()
+  await page.getByRole("dialog").getByRole("button",{name:"Șterge",exact:true}).click()
+  await expect(page.locator(".cardLine")).toHaveCount(19)
+  await expect(page.locator(".sync")).toHaveText("Salvat local")
+  await page.reload()
+  await expect(page.locator(".dial strong")).toHaveText("59")
+  expect((await archive(page)).decks[0].cards.some((c:typeof card)=>c.exercise===card.exercise)).toBe(false)
 })

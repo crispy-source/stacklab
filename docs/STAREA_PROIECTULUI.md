@@ -1,23 +1,31 @@
-# STACKLAB · Starea proiectului după etapa 2.5D.2
+# STACKLAB · Starea proiectului după etapa 3.0B.2A
 
 [Istoricul](ISTORIC.md) descrie prototipul și redenumirea depozitului.
 
-[Catalogul](../content/samples.ts) cuprinde 141 de carduri în patru pachete (86, 10, 35 și 10), dintre care 138 de exerciții evaluabile (48 ușoare, 50 medii și 40 grele) și 3 carduri de recapitulare. Cele 33 de concepte acoperă exemple de la C++98 la C++20. Vezi [arhitectura](ARHITECTURA.md) și [planul](PLAN_DE_DEZVOLTARE.md).
+[Catalogul](../content/samples.ts) cuprinde 201 carduri în șapte pachete (86, 10, 35, 10, 20, 30 și 10), dintre care 197 de exerciții evaluabile (58 ușoare, 82 medii și 57 grele) și 4 carduri de recapitulare. [Integrarea examenelor](EXAMENE_3.0B.2A.md) adaugă 50 de adaptări cu surse și 10 carduri originale C++. Cele 33 de concepte acoperă exemple de la C++98 la C++20. Vezi [arhitectura](ARHITECTURA.md) și [planul](PLAN_DE_DEZVOLTARE.md).
 
 ## Evaluare și competențe
 
-- „Verifică și întoarce” salvează o singură evaluare pe poziție și deschide verso-ul cu verdictul, răspunsul și explicația. Pe față poți schimba răspunsul până la confirmare. „Arată soluția cu ajutor” din bara de studiu marchează încercarea drept asistată. Recapitulările și practica asistată nu acordă competențe.
+- „Verifică răspunsul” salvează o singură evaluare pe poziție și deschide verso-ul cu verdictul, răspunsul și explicația. Pe față poți schimba răspunsul până la confirmare. „Arată soluția cu ajutor” din bara de studiu marchează încercarea drept asistată. Recapitulările și practica asistată nu acordă competențe.
 - Pentru fiecare concept contează ultima încercare independentă la fiecare exercițiu. Două exerciții distincte rezolvate corect demonstrează competența. Consolidarea cere trei, inclusiv unul mediu sau greu dacă există, și repetarea cu succes a unuia după cel puțin 24 de ore.
 - Jurnalul web păstrează răspunsurile și identificatorii evenimentelor. [Calculul progresului](../web/src/services/knowledge.ts) verifică răspunsurile după versiunea exercițiului și elimină duplicatele dintre sesiuni și arhivă. O greșeală poate coborî nivelul curent, dar pragurile atinse rămân în istoric.
+
+## Cardurile de studiu 3.0A
+
+- Ambele fețe păstrează capitolul, dificultatea, standardul C++ și poziția artefactului. Pe mobil, artefactul apare deasupra conținutului. „Înapoi la întrebare” păstrează răspunsul confirmat. „Revezi soluția” redeschide explicația fără o nouă evaluare.
+- Fața arată nivelul de la începutul exercițiului, iar verso-ul pe cel de după evaluare. Jurnalul permite reconstruirea lor la reluare. În lipsa identificatorului vizitei se afișează maximul cunoscut. Sub imagine apare competența actuală. Apasă indicatorul cu cinci segmente pentru explicația pragurilor.
+- [Identificatorul conceptului](../content/exercise.ts) stabilește familia CORE, MEMORY, LOGIC sau NEXUS, independent de pachet. Cardurile personale folosesc o carcasă neutră, fără nivel.
+- Nivelurile vizuale I–V corespund maximului istoric al stadiilor 0–4 din jurnal. Prima vizită înregistrată duce deja la II. Nivelurile II și IV combină imaginile vecine. O greșeală poate reduce competența curentă, iar artefactul păstrează nivelul atins. Reîncărcarea și întoarcerea cardului nu repetă activarea.
+- Verificările în Chromium acoperă cele patru familii și cinci niveluri, întoarcerea, răspunsurile asistate și independente, reluarea, tastatura și mișcarea redusă. [Testele artefactelor](../tests/e2e/artifact.spec.ts) generează capturi în `build/30a/`.
 
 ## Ecrane și utilizare
 
 Vezi [capturile etapei 2.4B la cinci rezoluții](screenshots/README.md).
 
 - **Observator** deschide ultima sesiune prin „Continuă sesiunea”. Săgețile schimbă pachetul. Clicul pe stiva SVG deschide lista cardurilor. Observatorul arată cardurile parcurse, rămase și salvate, progresul pe concepte și încercările independente din ultimele șapte zile calendaristice locale.
-- **Bibliotecă** permite gestionarea pachetelor și filtrarea după temă, dificultate, format și standard C++. Cele patru pachete demonstrative se pot elimina individual sau în bloc. Eliminarea include modificările făcute în acele pachete.
+- **Bibliotecă** permite gestionarea pachetelor și filtrarea după temă, dificultate, format și standard C++. Cele șapte pachete demonstrative se pot elimina individual sau în bloc. Eliminarea include modificările făcute în acele pachete.
 - **Studiu** permite alegerea pachetului, a temei, a lungimii și a nivelului inițial. Poți alege 5, 10, 20, o lungime de la 1 la 999 sau studiu continuu. Preferințele se păstrează în browser. Dacă pachetul are o sesiune în curs, „Continuă sesiunea” deschide direct cardul.
-- **Cardul clasic** se întoarce în ambele sensuri prin clic, atingere, Spațiu sau Enter. La exercițiile interactive, Spațiu confirmă răspunsul completat. În câmpul de text, Spațiu inserează un spațiu și Enter confirmă. Poți selecta și copia codul. După răspuns, tastele 1, 2 și 3 aleg următoarea întrebare la nivelul Ușor, Mediu sau Greu. Cardurile nevăzute au prioritate. Un nivel cu un singur card poate repeta imediat întrebarea. Nivelurile fără carduri sunt dezactivate.
+- **Cardul de studiu** se întoarce în ambele sensuri prin clic, atingere, Spațiu sau Enter. La exercițiile interactive, Spațiu confirmă răspunsul completat. În câmpul de text, Spațiu inserează un spațiu și Enter confirmă. Poți selecta și copia codul. După răspuns, tastele 1, 2 și 3 aleg următoarea întrebare la nivelul Ușor, Mediu sau Greu. Cardurile nevăzute au prioritate. Un nivel cu un singur card poate repeta imediat întrebarea. Nivelurile fără carduri sunt dezactivate.
 - **Bara de studiu** permite revizitarea întrebărilor, salvarea unui card, întoarcerea, pauza, ieșirea și consultarea comenzilor rapide. Pauza și Esc păstrează sesiunea. Ieșirea confirmată o închide. Filtrul „Cu întrebări salvate” din Bibliotecă identifică pachetele relevante.
 - **Rezumatul** arată numărul de întrebări parcurse, timpul activ, nivelurile, temele și cardurile salvate. Întoarcerea și avansarea nu modifică istoricul de autoevaluare sau scadențele din motorul C++. Repetarea unei întrebări într-o poziție nouă se numără separat. Revizitarea aceleiași poziții nu se numără din nou.
 - **Editor** include nivelul de dificultate, explicații, etichete, cod cu evidențiere pentru șase limbaje și previzualizarea ambelor fețe. Editarea păstrează ID-ul și istoricul. Doar modificările confirmate cu Salvează sunt persistente.

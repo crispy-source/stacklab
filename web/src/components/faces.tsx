@@ -1,3 +1,4 @@
+import { Provenance } from "./source"
 import { catalog } from "../../../content/samples"
 import { topics, formats } from "../../../content/exercise"
 import type { Visit } from "../services/session"
@@ -11,7 +12,9 @@ import typescript from "highlight.js/lib/languages/typescript"
 import java from "highlight.js/lib/languages/java"
 import rust from "highlight.js/lib/languages/rust"
 import "highlight.js/styles/github-dark.css"
-import { assessmentFor, type Draft } from "../services/model"
+import { Artifact, Chassis, type Presentation } from "../features/study/artifact"
+import { CornerUpLeft } from "lucide-react"
+import { assessmentFor, completeAnswer, type Draft } from "../services/model"
 
 export const langs = {
   cpp: "C++",
@@ -27,18 +30,22 @@ for (const [id, language] of Object.entries({ cpp, python, javascript, typescrip
 
 function Answer({ card, step }: { card: Draft; step?: Visit }) {
   const submission = step?.submission
+  const value = submission?.answer ?? step?.draft
   const same = submission?.answer === card.answer
   return (
     <>
       {step && (
-        <div className="answerDetail">
-          {submission && !same && (
-            <div tabIndex={0}>
-              Ai răspuns <strong>{submission.answer}</strong>
-            </div>
-          )}
-          <span>{same ? "Răspunsul tău" : "Răspuns corect"}</span>
-        </div>
+        <>
+          <Feedback step={step} />
+          <div className="answerDetail">
+            <span>{same ? "Răspunsul tău" : "Răspuns corect"}</span>
+            {value && (
+              <div className={same ? "matched" : undefined} aria-hidden={same}>
+                {submission || !step.revealed ? "Ai răspuns" : "Ciornă"} <strong>{value}</strong>
+              </div>
+            )}
+          </div>
+        </>
       )}
       <h2>{card.answer || "Răspunsul va apărea aici."}</h2>
       {card.explanation && <p>{card.explanation}</p>}
@@ -47,23 +54,19 @@ function Answer({ card, step }: { card: Draft; step?: Visit }) {
   )
 }
 function Code({ card }: { card: Draft }) {
+  if (!card.code) return null
   return (
-    <>
-      {" "}
-      {card.code && (
-        <pre tabIndex={0}>
-          {hljs.getLanguage(card.language) ? (
-            <code
-              dangerouslySetInnerHTML={{
-                __html: hljs.highlight(card.code, { language: card.language }).value,
-              }}
-            />
-          ) : (
-            <code>{card.code}</code>
-          )}
-        </pre>
+    <pre tabIndex={0}>
+      {hljs.getLanguage(card.language) ? (
+        <code
+          dangerouslySetInnerHTML={{
+            __html: hljs.highlight(card.code, { language: card.language }).value,
+          }}
+        />
+      ) : (
+        <code>{card.code}</code>
       )}
-    </>
+    </pre>
   )
 }
 export function Faces({
@@ -73,16 +76,22 @@ export function Faces({
   step,
   confirm,
   live = false,
+  visual,
+  review = false,
+  turn,
 }: {
   card: Draft
   reverse: boolean
   id?: number
   step?: Visit
   live?: boolean
+  visual?: Presentation
+  review?: boolean
+  turn?: () => void
   confirm?: () => void
 }) {
   const item = id && card.exercise ? catalog.get(card.exercise) : undefined
-  const family = item ? topics[item.topic][1] : undefined
+  const family = item ? topics[item.topic]?.[1] : undefined
   const assess = step && assessmentFor(card, step)
   // O selecție istorică păstrează enunțul și cheia aferente variantelor sale.
   if (assess && assess !== item) {
@@ -90,49 +99,101 @@ export function Faces({
     card = { ...card, question, answer, explanation }
   }
   return (
-    <div data-family={family} className={"faces" + (reverse ? " flipped" : "")}>
-      {[false, true].map((back) => (
-        <div key={String(back)} className={"face " + (back ? "reverse" : "front")} inert={back !== reverse}>
-          <div className="line">
-            {family ? <Stamp family={family} /> : null}
-            <span className="eyebrow">
-              {assess && step && back ? (
-                <Feedback step={step} />
-              ) : back ? (
-                "Explicație"
-              ) : item ? (
-                formats[item.format]
-              ) : (
-                "Întrebare"
-              )}
-            </span>
-            <span className="mono">{id ? "#" + String(id).padStart(4, "0") : "PREVIZUALIZARE"}</span>
-          </div>
-          <div className="faceBody">
-            {back ? (
-              <Answer
-                step={assess ? step : undefined}
-                card={
-                  item?.format === "fill" ? { ...card, code: card.code.replace("___", card.answer) } : card
-                }
-              />
+    <div
+      data-family={family}
+      data-tier={family && visual ? (reverse ? visual.after : visual.before) + 1 : undefined}
+      className={"faces" + (reverse ? " flipped" : "")}
+    >
+      {[false, true].map((back) => {
+        const stage = visual ? (back ? visual.after : visual.before) : 0
+        const activate = !!visual?.activate && back === reverse
+        return (
+          <div
+            key={String(back)}
+            data-tier={family && visual ? stage + 1 : undefined}
+            className={"face " + (back ? "reverse" : "front")}
+            inert={back !== reverse}
+          >
+            {step ? (
+              <Chassis family={family} stage={stage} topic={item && topics[item.topic]?.[0]} />
             ) : (
-              <>
-                <h2>{card.question || "Întrebarea va apărea aici."}</h2>
-                {item && <Code card={card} />}
-                {assess && step && <Assessment item={assess} step={step} confirm={confirm} live={live} />}
-              </>
+              <div className="line">
+                {family ? <Stamp family={family} /> : null}
+                <span className="eyebrow">
+                  {back ? "Explicație" : item ? formats[item.format] : "Întrebare"}
+                </span>
+                <span className="mono">{id ? "#" + String(id).padStart(4, "0") : "PREVIZUALIZARE"}</span>
+              </div>
+            )}
+            <div className={step ? "moduleBody" : "previewBody"} data-activate={activate || undefined}>
+              {step && family && item && visual && (
+                <Artifact visual={visual} back={back} family={family} stage={stage} activate={activate} />
+              )}
+              <div className="faceBody">
+                {step && (
+                  <div className="lessonMeta">
+                    {item && family ? (
+                      <span>{topics[item.topic][0]}</span>
+                    ) : (
+                      card.tags.map((t, i) => <span key={i}>{t}</span>)
+                    )}
+                    <span>{names[card.difficulty]}</span>
+                    {item && <span>C++{item.standard}</span>}
+                  </div>
+                )}
+                <Provenance source={item?.source} />
+                {back ? (
+                  <Answer
+                    step={assess ? step : undefined}
+                    card={
+                      item?.format === "fill"
+                        ? { ...card, code: card.code.replace("___", card.answer) }
+                        : card
+                    }
+                  />
+                ) : (
+                  <>
+                    <h2>{card.question || "Întrebarea va apărea aici."}</h2>
+                    {item && <Code card={card} />}
+                    {step && (
+                      <div className="responseRow">
+                        {assess && <Assessment item={assess} step={step} confirm={confirm} live={live} />}
+                        {assess && !step.submission && !review ? (
+                          <button
+                            className="primary"
+                            disabled={!live || !completeAnswer(assess, step.draft)}
+                            onClick={confirm}
+                          >
+                            Verifică răspunsul
+                          </button>
+                        ) : (
+                          <button className="primary" onClick={turn}>
+                            {step.submission ? "Revezi soluția" : "Arată răspunsul"} <kbd>Spațiu</kbd>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+                {step && back && (
+                  <button className="returnQuestion" onClick={turn}>
+                    <CornerUpLeft /> Înapoi la întrebare
+                  </button>
+                )}
+              </div>
+            </div>
+            {!step && (
+              <div className="tags">
+                {id && <strong>{names[card.difficulty]}</strong>}
+                {item && <span>C++{item.standard}</span>}
+                {card.tags.map((t, i) => (
+                  <span key={i}>{t}</span>
+                ))}
+              </div>
             )}
           </div>
-          <div className="tags">
-            {id && <strong>{names[card.difficulty]}</strong>}
-            {item && <span>C++{item.standard}</span>}
-            {card.tags.map((t, i) => (
-              <span key={i}>{t}</span>
-            ))}
-          </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }

@@ -11,7 +11,6 @@ const paths: Record<Family, string> = {
   MEMORY: "M5 6h28v6H5z M5 15h28v6H5z M5 24h28v6H5z M10 8v2m4-2v2m-4 7v2m4-2v2m-4 7v2m4-2v2",
   LOGIC: "M4 17h8l10-10h11m-21 10 11 11h10M17 17h16m-3-3 3 3-3 3m0-16 3 3-3 3m0 15 3 3-3 3",
   NEXUS: "M16 7h6v6h-6zM5 23h6v6H5zM27 23h6v6h-6zM17 13l-8 10m12-10 8 10m-18 3h16M16 10H6v7m16-7h10v7",
-  ARCHITECT: "M3 11 19 3l16 8-16 8zM3 17l16 8 16-8M3 23l16 9 16-9M19 19v13",
 }
 export function Stamp({ family }: { family: Family }) {
   return (
@@ -68,7 +67,11 @@ export function Assessment({
       }}
     >
       {item.options ? (
-        <fieldset disabled={disabled} aria-label="Variante de răspuns">
+        <fieldset
+          className={item.options.some((o) => o.length > 18) ? "longOptions" : undefined}
+          disabled={disabled}
+          aria-label="Variante de răspuns"
+        >
           {item.options.map((o, i) => (
             <label key={o}>
               <input

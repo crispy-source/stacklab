@@ -12,7 +12,7 @@ function validate(list:Exercise[]){
  const min=/contains\(|std::integral\b/.test(code+" "+answer)?20:/if constexpr|if \(auto .*;/.test(code+" "+answer)?17:/make_unique/.test(code+" "+answer)?14:/\bauto\b|nullptr|std::move|std::mt19937|\[\]\(/.test(code+" "+answer)?11:0
  if(min&&(standard==="98"||standard==="03"||Number(standard)<min))throw Error(id)
  if(["choice","fill","bug","reason"].includes(format)){
- if(!options||options.length<3||new Set(options).size!==options.length||options.some(o=>!o.trim())||!options.includes(answer)||e.validation!=="option")throw Error(id)
+ if(!options||options.length<2||options.length>5||new Set(options).size!==options.length||options.some(o=>!o.trim())||!options.includes(answer)||e.validation!=="option")throw Error(id)
  }else if(options|| (format==="recall"?e.validation!=="none":!["integer","exact"].includes(e.validation)))throw Error(id)
  if(format==="output"&&!code||format==="fill"&&!code.includes("___")||e.validation==="integer"&&!/^-?\d+$/.test(answer))throw Error(id)
  if(accepts(e,answer)!==(format!=="recall")||accepts(e,"?"))throw Error(id)
@@ -20,12 +20,12 @@ function validate(list:Exercise[]){
 }
 test("catalog unic, cu niveluri, formate și chei de răspuns valide",()=>{
  validate(exercises)
- expect(samples.map(pack=>pack.cards.length)).toEqual([86,10,35,10])
+ expect(samples.map(pack=>pack.cards.length)).toEqual([86,10,35,10,20,30,10])
  expect(new Set(exercises.map(e=>e.topic)).size).toBe(33)
- expect(exercises.filter(e=>e.format==="recall")).toHaveLength(3)
+ expect(exercises.filter(e=>e.format==="recall")).toHaveLength(4)
  for(const e of exercises)for(const option of e.options??[])
    expect(accepts(e,option),e.id).toBe(option===e.answer)
- for(const [difficulty,n] of Object.entries({easy:48,medium:50,hard:40}))expect(exercises.filter(e=>e.difficulty===difficulty&&e.validation!=="none").length).toBe(n)
+ for(const [difficulty,n] of Object.entries({easy:58,medium:82,hard:57}))expect(exercises.filter(e=>e.difficulty===difficulty&&e.validation!=="none").length).toBe(n)
  for(const format of Object.keys(formats))expect(exercises.some(e=>e.format===format)).toBeTruthy()
  const choice=exercises.find(e=>e.id==="contains")!
  for(const patch of [{explanation:""},{standard:"98"},{difficulty:"?"},{topic:"?"},{answer:"?"},{validation:"none"}])expect(()=>validate([{...choice,...patch} as Exercise])).toThrow()
@@ -67,4 +67,54 @@ test("afișarea este exactă, iar o valoare numerică poate avea semn",()=>{
  expect(accepts(item("prag"),"Admis")).toBe(false)
  expect(accepts(item("litri")," +04 ")).toBe(true)
  expect(accepts(item("litri"),"4e0")).toBe(false)
+})
+
+test("3.0B.2A are 50 de referințe distincte și 10 originale fără atribuire",()=>{
+  expect(exercises).toHaveLength(201)
+  const sources = new Set<string>()
+  const hosts = new Set(["subiecte2025.edu.ro","www.cs.ubbcluj.ro","drive.google.com","profs.info.uaic.ro","admitere.uvt.ro"])
+  for(const item of exercises.slice(141)){
+    expect(item.format).not.toBe("fill")
+    const s=item.source!
+    if(item.id.startsWith("cpp-")){
+      expect(s).toEqual({kind:"original"})
+      continue
+    }
+    if(s.kind!=="adapted")throw Error(item.id)
+    expect(hosts.has(new URL(s.url).hostname)).toBe(true)
+    if("key" in s)expect(new URL(s.key).hostname).toBe(new URL(s.url).hostname)
+    expect([s.institution,s.session,s.exam,s.number].every(v=>v.trim())).toBe(true)
+    expect(s.short.startsWith("BAC")).toBe(item.id.startsWith("bac-"))
+    sources.add([s.short,s.year,s.number].join(" "))
+  }
+  expect(sources.size).toBe(50)
+})
+
+test("3.0B.2A verifică numeric rezultatele prin enumerare și execuție C++",({},info)=>{
+ const item=(id:string)=>exercises.find(e=>e.id===id)!
+ const check=(id:string,n:number)=>expect(item(id).answer,id).toBe(String(n))
+ const range=(n:number)=>Array.from({length:n},(_,i)=>i+1)
+ const distinct=(n:number)=>new Set(String(n)).size===String(n).length
+ check("bac-coduri",range(9999).filter(n=>distinct(n)&&/^[13579]{2}[02468]{2}$/.test(String(n))).length)
+ check("bac-limite",range(60).filter(m=>range(60).find(x=>x>=m&&Number.isInteger(Math.sqrt(x)))===49).length)
+ check("bac-prag",range(99).filter(n=>n>=10&&n%10>=8&&Math.floor(n/10)>=8).length)
+ check("vest-divizibil",range(999).filter(n=>distinct(n)&&n%4===0&&/^[1234]{3}$/.test(String(n))).length)
+ check("vest-comutari",range(25).filter(n=>range(25).filter(k=>n%k===0).length%2===1).length)
+ check("iasi-simetrie",range(512).map(n=>(n-1).toString(2).padStart(9,"0"))
+   .filter(bits=>bits[1]===bits[3]&&bits[2]===bits[6]&&bits[5]===bits[7]).length)
+ check("ub-distinct",range(9).filter(x=>1<x&&x<7&&new Set([1,x,7,2,5,9]).size===6).length)
+ const cases=[
+   ["bac-ordine","f(4);"],["ubb-cifre","cout << f(2032);"],
+   ["ubb-putere","cout << count;"],["ubb-insertie","cout << st;"],["cpp-unique","cout << v.size();"]
+ ]
+ const blocks=cases.map(([id,print],i)=>{
+   const code=item(id).code.replace("int b=2","int count=0; int b=2").replace("while(e>0){","while(e>0){ ++count;")
+   const fn=id==="bac-ordine"||id==="ubb-cifre"
+   return 'namespace t'+i+'{'+(fn?code:"")+' void run(){'+(fn?"":code)+print+" cout << endl;}}"
+ })
+ const program=["#include <iostream>","#include <algorithm>","#include <vector>","using namespace std;",...blocks,
+   "int main(){"+cases.map((_,i)=>"t"+i+"::run();").join("")+"}"].join("\n")
+ const binary=info.outputPath("traces")
+ execFileSync("g++",["-pedantic-errors","-std=c++98","-x","c++","-","-o",binary],{input:program})
+ expect(execFileSync(binary,[],{encoding:"utf8",timeout:2000}).trim().split("\n")).toEqual(cases.map(([id])=>item(id).answer))
 })

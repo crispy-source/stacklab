@@ -54,7 +54,7 @@ function Dialog({ item }: { item: Overlay }) {
         ? "Caută în colecție"
         : item.type === "confirm"
           ? item.title
-          : "Comenzi rapide"
+          : item.type === "tiers" ? "Nivelul artefactului · " + item.topic : "Comenzi rapide"
   const matches = (...s: string[]) => normalize(s.join(" ")).includes(normalize(query))
   return (
     <dialog
@@ -72,6 +72,20 @@ function Dialog({ item }: { item: Overlay }) {
             <X />
           </button>
         </div>
+        {item.type === "tiers" && (
+          <>
+            <p>Artefactul păstrează cel mai înalt nivel atins la acest concept. Dificultatea întrebării, pachetul și celelalte concepte din familie nu îi determină nivelul.</p>
+            <p>Pe față vezi nivelul de la începutul exercițiului, iar pe verso pe cel de după răspuns. Sub imagine vezi competența actuală.</p>
+            <ol type="I">
+              <li>Neexplorat.</li>
+              <li>În explorare după prima vizită.</li>
+              <li>În exersare după prima încercare fără ajutor.</li>
+              <li>Competență demonstrată prin două exerciții distincte rezolvate corect.</li>
+              <li>Competență consolidată prin trei exerciții distincte rezolvate corect, inclusiv unul mediu sau greu dacă există, și repetarea cu succes a unuia după cel puțin 24 de ore.</li>
+            </ol>
+            <p>Contează ultima încercare fără ajutor la fiecare exercițiu. O greșeală poate reduce competența actuală, dar păstrezi nivelul câștigat.</p>
+          </>
+        )}
         {item.type === "confirm" && (
           <>
             <p>{item.body}</p>

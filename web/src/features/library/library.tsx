@@ -1,3 +1,4 @@
+import { Provenance, sourceLabel } from "../../components/source"
 import { useLayoutEffect, useRef, useState } from "react"
 import {
   ArrowLeft,
@@ -22,7 +23,7 @@ import {names,levels} from "../../services/session"
 
 function details(c:Card){
  const e=c.exercise?catalog.get(c.exercise):undefined
- return {format:e?.format??"recall",standard:e?.standard}
+ return {source:e?.source,format:e?.format??"recall",standard:e?.standard}
 }
 function useFilters(cards:Card[]){
  const initial={topic:"",level:"",format:"",standard:""}
@@ -93,7 +94,7 @@ export function Library() {
           [
             d.title,
             ...d.tags,
-            ...d.cards.filter(matches).flatMap((c) => [c.question, c.answer, c.code, c.explanation, ...c.tags]),
+            ...d.cards.filter(matches).flatMap((c) => [c.question, c.answer, c.code, c.explanation, sourceLabel(details(c).source), ...c.tags]),
           ].join(" "),
         ).includes(key),
     )
@@ -239,7 +240,7 @@ export function Library() {
                     </button>
                   ))}
                 </div>
-                {criteria.active&&<details className="matches"><summary>Vezi rezultatele</summary>{d.cards.filter(matches).map(c=><button key={c.id} onClick={()=>go("editor",d,c)}>{c.question}</button>)}</details>}
+                {criteria.active&&<details className="matches"><summary>Vezi rezultatele</summary>{d.cards.filter(matches).map(c=><div key={c.id}><button onClick={()=>go("editor",d,c)}>{c.question}</button><Provenance source={details(c).source}/></div>)}</details>}
                 <div className="line stats">
                   <span>
                     {count(d.cards.length)}{(criteria.active||state==="saved")&&" · Rezultate "+d.cards.filter(matches).length}
@@ -316,7 +317,7 @@ export function DeckView() {
   const list = d.cards.filter(
     (c) =>
       criteria.matches(c)&&(!saved || c.bookmarked) &&
-      normalize([c.question, c.answer, c.code, c.explanation, ...c.tags].join(" ")).includes(
+      normalize([c.question, c.answer, c.code, c.explanation, sourceLabel(details(c).source), ...c.tags].join(" ")).includes(
         normalize(q),
       ),
   )
@@ -376,6 +377,7 @@ export function DeckView() {
       <div ref={rows} className="cardList">
         {list.map((c) => (
           <div className={"line cardLine" + (card?.id === c.id ? " updated" : "")} key={c.id}>
+            <div className="cardEntry">
             <button onClick={() => go("editor", d, c)}>
               <span className="mono">#{c.id}</span>
               <span>
@@ -386,6 +388,8 @@ export function DeckView() {
                 </small>
               </span>
             </button>
+            <Provenance source={details(c).source} />
+            </div>
             <span className={c.difficulty==="easy"?"lime":c.difficulty==="hard"?"orange":"cyan"}>{names[c.difficulty]}</span>
             <button
               className="icon"

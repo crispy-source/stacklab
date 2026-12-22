@@ -41,6 +41,7 @@ test("expunere, ajutor, deduplicare și dovezi recente",()=>{
  steps.push(response("litera",86400013,false),response("schimb",86400014,false))
  expect(variables().stage).toBe(2)
  expect(variables().milestones).toEqual(earned)
+ expect(variables().highestStage).toBe(4)
  expect(project().correct).toBe(6)
 })
 

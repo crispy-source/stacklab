@@ -14,7 +14,7 @@ export function Editor() {
   const [error, warn] = useState("")
   const d = lab.deck(selected)
   function change(field: keyof Draft, s: string) {
-    set({ ...data, [field]: s })
+    set({ ...data, exercise: undefined, [field]: s })
     if (field !== "language") flip(field !== "question")
   }
   return (

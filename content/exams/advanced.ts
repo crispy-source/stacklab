@@ -12,12 +12,12 @@ const cards = [
   unit("medium", "functions", "11")(
     "cpp-captura",
     "output",
-    "Ce sumă afișează apelul funcției anonime după schimbarea lui x și y?",
+    "Ce valoare se afișează la apelul expresiei lambda suma după atribuirile x = 7 și y = 8?",
     "11",
     "Lista [x, &y] păstrează o copie a lui x la crearea funcției și o referință la y. Calculul folosește valoarea veche 3 și valoarea curentă 8.",
     "int x=3, y=4;\nauto suma=[x,&y](){ return x+y; };\nx=7; y=8;\ncout << suma();",
   ),
-  unit("hard", "sort")(
+  unit("medium", "sort")(
     "cpp-stabil",
     "choice",
     "Sortăm stabil după notă, în ordine crescătoare, înregistrările Ana 9, Dan 8, Mia 9, Eva 8. În ce ordine apar numele?",
@@ -55,15 +55,15 @@ const cards = [
   unit("hard", "templates", "11")(
     "cpp-forward",
     "recall",
-    "De ce folosește o funcție generică std::forward<T>(x) când transmite mai departe un argument primit prin T&&, cu T dedus?",
+    "Ce rol are std::forward<T>(x) în funcția trimite, dacă tipul T se deduce la apel?",
     "Pentru a păstra categoria argumentului primit la apel.",
-    "Numele x desemnează un obiect și se comportă ca o expresie lvalue, chiar dacă am primit un temporar. Pentru un apel cu o variabilă, forward păstrează referința la ea. Pentru un temporar, permite alegerea unei suprasarcini care îi poate prelua resursele.",
+    "Presupunem că foloseste are variantele int& și int&&. Numele x este o expresie lvalue chiar și când primește un temporar. Fără forward, ambele apeluri ar alege int&. Cu forward, trimite(i) pentru o variabilă int i alege int&, iar trimite(7) alege int&&.",
     "template<class T> void trimite(T&& x){\n  foloseste(std::forward<T>(x));\n}",
   ),
   unit("medium", "classes", "11")(
     "cpp-virtual",
     "choice",
-    "Clasa B declară metoda virtuală nume(). Clasa D derivă public din B și redefinește metoda cu override. Dacă r este o referință de tip B& la un obiect D deja construit, ce metodă execută r.nume()?",
+    "Clasa B declară metoda publică virtuală nume(). Clasa D derivă public din B și redefinește metoda cu override. Dacă referința B& r desemnează un obiect D complet construit, ce implementare se execută la apelul r.nume()?",
     "Metoda din D",
     "Pentru un apel virtual obișnuit, implementarea se alege după tipul real al obiectului. Tipul referinței stabilește ce operații sunt accesibile.",
     "",
@@ -72,7 +72,7 @@ const cards = [
   unit("hard", "dynamic", "11")(
     "cpp-weak",
     "choice",
-    "Un std::weak_ptr observă un obiect deținut de un singur std::shared_ptr. Ce întoarce lock() după distrugerea ultimului proprietar, dacă între timp nu s-au creat alți proprietari?",
+    "Un std::weak_ptr observă un obiect gestionat prin std::shared_ptr. Ce returnează lock() după dispariția ultimului proprietar al obiectului?",
     "Un std::shared_ptr gol",
     "Referința slabă nu prelungește viața obiectului. Când dispare ultimul proprietar, obiectul este distrus. lock() verifică dacă mai poate obține dreptul de proprietate. Dacă nu, rezultatul se evaluează ca fals.",
     "",

@@ -18,7 +18,8 @@ for (const width of [390, 1440])
     await row.scrollIntoViewIfNeeded()
     if (width === 1440) expect(await row.locator(".mono").evaluate((el) => el.clientHeight)).toBeLessThan(30)
     await page.screenshot({ path: info.outputPath("library.png") })
-    await expect(page.locator(".cardLine .cardSource")).toHaveCount(30)
+    await expect(page.locator(".cardLine .cardSource")).toHaveCount(45)
+    await expect(page.locator(".cardLine .cardSource").filter({hasText:"Original STACKLAB"})).toHaveCount(15)
     await page.getByLabel("Căutare", { exact: true }).fill("UniBuc")
     await expect(page.locator(".cardLine")).toHaveCount(7)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -57,4 +58,30 @@ for (const width of [390, 1440])
       }
     }
     expect(errors).toEqual([])
+  })
+
+for (const width of [390, 1440])
+  test("3.0B.3 afișează originalul fără link pe ambele fețe la " + width, async ({page},info)=>{
+    const item=catalog.get("cpp-destructor")!
+    await page.setViewportSize({width,height:900})
+    await page.emulateMedia({reducedMotion:"reduce"})
+    const data={version:1,nextId:3,decks:[{id:1,title:"Aprofundare C++",cards:[{...material(item),id:2,history:[]}]}],
+      web:{curriculum:5,last:1,runs:{}}}
+    await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
+    await page.goto("/")
+    await page.locator(".launch").click()
+    await page.getByText("Pornește sesiunea").click()
+    for(const face of ["front","reverse"]){
+      const label=page.locator("."+face+" .cardSource")
+      await expect(label).toBeVisible()
+      await expect(label).toHaveText("Original STACKLAB")
+      await expect(label.locator("a")).toHaveCount(0)
+      await page.locator(".object").screenshot({path:info.outputPath(face+".png")})
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+      if(face==="front"){
+        await page.getByRole("radio",{name:new RegExp(item.answer)}).check()
+        await page.getByRole("button",{name:/Verifică răspunsul/}).press("Enter")
+        await expect(page.locator(".verdict")).toContainText("Corect")
+      }
+    }
   })

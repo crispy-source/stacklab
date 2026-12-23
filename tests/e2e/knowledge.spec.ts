@@ -1,3 +1,4 @@
+import {curriculum5} from "../../content/curriculum5"
 import {test,expect} from "@playwright/test"
 import {prerequisites,validateGraph,concepts} from "../../content/concepts"
 import {catalog,exercises} from "../../content/samples"
@@ -48,9 +49,9 @@ test("expunere, ajutor, deduplicare și dovezi recente",()=>{
 import {beforeReview} from "../../content/revision"
 
 test("competențele recunosc toate variantele istorice fără să se bazeze pe verdictul salvat",()=>{
- for(const [id,old] of beforeReview){
+ for(const [id,old] of [...beforeReview,...curriculum5]){
   if(!old.options)continue
-  const key=old.answer??catalog.get(id)!.answer
+  const key=old.answer??curriculum5.get(id)?.answer??catalog.get(id)!.answer
   for(const answer of old.options){
    const step=response(id,10)
    step.submission!.answer=answer
@@ -59,4 +60,15 @@ test("competențele recunosc toate variantele istorice fără să se bazeze pe v
    expect(result.correct,id).toBe(Number(answer===key))
   }
  }
+})
+
+test("reclasificarea matricei nu retrage consolidarea câștigată la dificultatea veche",()=>{
+ const steps=[response("cost-matrice",2),response("pas-constant",3),response("dublari",4),response("dublari",86400004)]
+ const cost=()=>knowledge([{steps,elapsed:0}]).nodes.find(n=>n.id==="cost")!
+ expect(cost().stage).toBe(3)
+ steps[0].difficulty="hard"
+ expect(cost().stage).toBe(4)
+ steps.push(response("cost-matrice",86400005))
+ expect(cost().highestStage).toBe(4)
+ expect(cost().milestones).toHaveLength(2)
 })

@@ -14,6 +14,7 @@ function progress(topic:Topic,views:Visit[]){
  const [name,family]=topics[topic]
  const pool=exercises.filter(e=>e.topic===topic&&e.validation!=="none")
  const advanced=pool.some(e=>e.difficulty!=="easy")
+ const advancedEvents=new Set<string>()
  const pending:Attempt[]=[]
  const attempts:(Attempt & {highestStage:number})[]=[]
  let assisted=0
@@ -23,6 +24,7 @@ function progress(topic:Topic,views:Visit[]){
   if(e.validation==="none")continue
   if(s?.assisted||step.revealed!==undefined&&(!s||step.revealed<s.at)){assisted++;continue}
   if(!s||s.at<step.viewed||!s.answer.trim()||s.answer.length>160||e.options&&!e.options.includes(s.answer))continue
+  if(step.difficulty!=="easy")advancedEvents.add(step.event+"/answer")
   pending.push({id:step.event+"/answer",exercise:e.id,at:s.at,correct:accepts(e,s.answer)})
  }
  pending.sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id,"en"))
@@ -36,7 +38,7 @@ function progress(topic:Topic,views:Visit[]){
   if(a.correct&&!firstSuccess.has(a.exercise))firstSuccess.set(a.exercise,a)
   solved=[...latest.values()].filter(x=>x.correct)
   const repeated=solved.find(x=>x.at-firstSuccess.get(x.exercise)!.at>=day)
-  const varied=!advanced||solved.some(x=>catalog.get(x.exercise)!.difficulty!=="easy")
+  const varied=!advanced||solved.some(x=>advancedEvents.has(x.id))
   stage=solved.length<2?2:solved.length>=3&&varied&&repeated?4:3
   highestStage=Math.max(highestStage,stage)
   attempts.push({...a,highestStage})

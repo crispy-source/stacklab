@@ -227,3 +227,27 @@ test("o evaluare veche salvată pe față se reia blocată și păstrează verdi
   await page.getByLabel("Pauză").click()
   await expect(page.locator(".weekTop strong")).toHaveText("1")
 })
+
+for(const width of [390,1440])test("3.0C.1 grile de complexitate la "+width,async({page},info)=>{
+  const errors:string[]=[]
+  page.on("pageerror",error=>errors.push(error.message))
+  page.on("requestfailed",req=>errors.push(req.url()))
+  page.on("console",msg=>{if(msg.type()==="error")errors.push(msg.text())})
+  await page.setViewportSize({width,height:900})
+  await page.emulateMedia({reducedMotion:"reduce"})
+  await page.goto("/")
+  const e=await lesson(page,width===390?"cost-matrice":"pereche-sortata")
+  const option=width===390?"Θ(n)":e.answer
+  const radio=page.getByRole("radio").nth(e.options!.indexOf(option))
+  await radio.focus()
+  await expect(radio).toBeFocused()
+  await radio.press("Space")
+  await expect(radio).toBeChecked()
+  await page.locator(".object").screenshot({path:info.outputPath("question.png")})
+  await page.getByRole("button",{name:/Verifică răspunsul/}).press("Enter")
+  await expect(page.locator(".verdict")).toContainText(width===390?"Greșit":"Corect")
+  await expect(page.locator(".reverse")).toContainText(e.explanation)
+  await page.locator(".object").screenshot({path:info.outputPath("solution.png")})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+  expect(errors).toEqual([])
+})

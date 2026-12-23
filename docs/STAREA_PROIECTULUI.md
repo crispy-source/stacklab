@@ -1,10 +1,14 @@
-# STACKLAB · Starea proiectului după etapa 3.0C.2A
+# STACKLAB · Starea proiectului după etapa 3.0C.3B.2
 
 [Istoricul](ISTORIC.md) descrie prototipul și redenumirea depozitului.
 
 [Catalogul](../content/samples.ts) cuprinde 340 de carduri în șapte pachete (90, 25, 40, 55, 35, 45 și 50). Sunt 334 de exerciții evaluabile (77 ușoare, 146 medii și 111 grele) și 6 recapitulări pentru 33 de concepte. [Revizia 3.0C.1](CURRICULUM_3.0C.1.md) acoperă cele 300 de carduri anterioare, modifică 172 și adaugă 40 în Complexitate și dispatch. Versiunea 6 păstrează selecțiile și dificultatea vizitelor istorice. Pragurile rămân neschimbate.
 
-TypeScript, build-ul și cele 64 de teste Playwright au trecut, inclusiv migrarea 300 → 340, reluarea sesiunii și păstrarea realizărilor. Vite avertizează că fișierul JavaScript principal depășește 500 kB. Etapa 3.0C.2A documentează [selecția Interactive Learning](INTERACTIVE_LEARNING_3.0C.2A.md) și [inventarul complet](INVENTAR_3.0C.2A.md). Cele 39 de propuneri prioritare și 49 opționale așteaptă aprobarea selecției. Motorul nu este implementat. [Raportul precedent](CURRICULUM_3.0B.3.md) păstrează istoricul extinderii la 300.
+În pilot au trecut TypeScript, build-ul și cele 73 de teste Playwright, inclusiv migrarea 300 → 340, reluarea sesiunii și păstrarea realizărilor. Vite avertizează că fișierul JavaScript principal depășește 500 kB. Etapa 3.0C.2A documentează [selecția Interactive Learning](INTERACTIVE_LEARNING_3.0C.2A.md) și [inventarul complet](INVENTAR_3.0C.2A.md). [Pilotul 3.0C.2B](INTERACTIVE_LEARNING_3.0C.2B.md) conectează 11 dintre cei 39 de candidați A la patru simulatoare încărcate la cerere. Explorarea este disponibilă pe verso după evaluare independentă, fără evenimente de progres. Etapa 3.0C.3A adaugă cele două trasee pe vectori și cele șapte pe arbori clasificate „Algoritm”. Acoperirea a ajuns atunci la 20/39. Au trecut TypeScript, build-ul, verificarea celor nouă fragmente în C++98 și 40 de teste Playwright pentru simulatoare, studiu, evaluare și progres. [Raportul precedent](CURRICULUM_3.0B.3.md) păstrează istoricul extinderii la 300.
+
+Etapa 3.0C.3B.1 conectează încă zece exerciții prin benzi reutilizabile pentru comparații, compactare, intervale, liste, memorie și stive. Acoperirea a ajuns la 30/39. Au trecut TypeScript, build-ul, cele patru fragmente din carduri în C++98 sau C++11 și 40 de teste Playwright selectate.
+
+Etapa 3.0C.3B.2 încheie lotul A cu **39/39** de identificatori unici în registru, conform inventarului 3.0C.2A. Graph Explorer acoperă drumul minim, marcarea și scanarea matricei. SequenceView afișează becurile, permutările cu stiva de apeluri, interclasarea, pivotul extrem, coada pe niveluri și costul alternant. Au trecut TypeScript, build-ul, verificările C++98 și 48 de teste Playwright distincte, inclusiv reverificarea accesibilității după corectarea focusului pe explicație.
 
 ## Evaluare și competențe
 

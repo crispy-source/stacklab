@@ -1,3 +1,4 @@
+import { Explore } from "../features/interactive/Explore"
 import { Provenance } from "./source"
 import { catalog } from "../../../content/samples"
 import { topics, formats } from "../../../content/exercise"
@@ -174,6 +175,9 @@ export function Faces({
                       </div>
                     )}
                   </>
+                )}
+                {back && reverse && item && assess === item && step?.submission?.result && step.submission.assisted === false && (
+                  <Explore item={item} card={card} />
                 )}
                 {step && back && (
                   <button className="returnQuestion" onClick={turn}>

@@ -363,3 +363,8 @@
   .hardwareBar strong { padding-inline:9px; font-size:12px }
   .hardwareBar b { font-size:12px }
 }
+
+.study .exploreAction { align-self:flex-start; margin:14px 0 4px; color:var(--lime); border-color:#647f3c }
+dialog.explorer { width:min(1040px,96vw); max-width:100vw; max-height:96dvh; overflow:hidden; background:#101419; border:1px solid #444d58; border-radius:14px }
+.explorer .exitExplorer { position:absolute; right:12px; top:12px; width:44px; padding:0; z-index:2 }
+.explorer > p { padding:32px 72px 32px 24px }

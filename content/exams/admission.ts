@@ -22,7 +22,7 @@ export const admissionCards = [
     unit("hard", "cost")(
       "ubb-putere",
       "trace",
-      "De câte ori se execută în total operația de înmulțire în secvența dată?",
+      "În calculul puterii 2¹³, de câte ori se execută în total instrucțiunile r *= b și b *= b?",
       "6",
       "Exponentul trece prin 13, 12, 6, 3, 2, 1 și 0. Pentru cele trei valori impare înmulțim rezultatul cu baza. Pentru cele trei valori pare ridicăm baza la pătrat. Numărăm și aceste trei înmulțiri.",
       "int b=2, e=13, r=1;\nwhile(e>0){\n  if(e%2){ r*=b; --e; }\n  else { b*=b; e/=2; }\n}",
@@ -46,7 +46,7 @@ export const admissionCards = [
       "choice",
       "Pentru x întreg, care expresie este adevărată exact când x nu aparține mulțimii {−5} ∪ [1, 4]?",
       "x != -5 && (x < 1 || x > 4)",
-      "Trebuie excluse simultan valoarea −5 și intervalul închis. De exemplu, 2 diferă de −5, dar aparține intervalului. O disjuncție între cele două teste l-ar accepta.",
+      "Pentru a fi în afara reuniunii, x trebuie să difere de −5 și să se afle în afara intervalului, adică x < 1 sau x > 4. Testează 2 pentru a vedea de ce primul operator trebuie să fie &&. Valorile 1 și 4 aparțin intervalului, deci comparațiile sunt stricte.",
       "",
       ["x != -5 || x < 1 || x > 4", "x != -5 && x < 1 && x > 4", "x != -5 && (x <= 1 || x >= 4)"],
     ),
@@ -56,7 +56,7 @@ export const admissionCards = [
     unit("hard", "search")(
       "ubb-insertie",
       "trace",
-      "Tabloul (2, 4, 4, 8, 11) are indicii 0…4. Căutăm prin înjumătățiri primul indice la care putem insera 6 fără să stricăm ordinea. Ce valoare are st la final?",
+      "Căutăm poziția la care putem insera 6 în tabloul ordonat a. Ce valoare are st când se încheie căutarea binară?",
       "3",
       "Intervalul de căutare exclude limita dr. La început, m = 2 și a[2] = 4, deci st devine 3. Urmează m = 4 și apoi m = 3. Ambele valori sunt mai mari decât 6, astfel că dr coboară la 4, apoi la 3. Poziția de inserare este înaintea lui 8.",
       "int a[]={2,4,4,8,11}, st=0, dr=5;\nwhile(st<dr){\n  int m=(st+dr)/2;\n  if(a[m]<6) st=m+1; else dr=m;\n}",
@@ -67,7 +67,7 @@ export const admissionCards = [
     unit("medium", "traversal")(
       "ubb-perechi",
       "choice",
-      "Parcurgem un tablou cu n ≥ 2 elemente, indexat de la 0, adunând perechile de poziții (0, 1), (2, 3) și așa mai departe. Când rămâne un element neadunat dacă folosim doar perechi complete?",
+      "Grupăm cele n elemente ale unui tablou în perechi de la stânga la dreapta (n ≥ 2). Adunăm elementele de pe pozițiile 0 și 1, apoi 2 și 3 și așa mai departe. Când rămâne un element fără pereche?",
       "Când n este impar",
       "Fiecare pereche consumă două elemente. Pentru n = 5 rămâne poziția 4, iar pentru n = 6 toate pozițiile intră în perechi.",
       "",
@@ -91,16 +91,16 @@ export const admissionCards = [
       "output",
       "Ce valoare se afișează după încheierea buclei exterioare?",
       "180",
-      "La fiecare pas suma pornește de la zero, însă produsul se păstrează. Sumele sunt 1, 3, 6 și 10. Înmulțindu-le obținem 1 · 3 · 6 · 10 = 180, nu suma lor.",
+      "Pentru i de la 1 la 4, s se calculează de fiecare dată de la zero și ia la sfârșitul buclei interioare valorile 1, 3, 6 și 10. În schimb, p se păstrează de la un pas la altul și devine pe rând 1, 3, 18 și 180.",
       "int p=1;\nfor(int i=1;i<=4;++i){\n  int s=0;\n  for(int j=1;j<=i;++j) s+=j;\n  p*=s;\n}\ncout << p;",
     ),
   ),
   cluj(
     "16",
-    unit("hard", "arrays")(
+    unit("medium", "arrays")(
       "ubb-prefix",
       "trace",
-      "Pentru un tablou indexat de la 1, P[i] este suma primelor i elemente. Se dă P = (0, 3, 1, 6, 10, 9), începând cu P[0]. Cât este suma elementelor de pe pozițiile 3…5 inclusiv?",
+      "Pentru tabloul a cu indici de la 1 la 5, P[i] este suma primelor i elemente, iar P[0] = 0. Dacă P = (0, 3, 1, 6, 10, 9), cât este a[3] + a[4] + a[5]?",
       "8",
       "P[5] include primele cinci elemente. Ca să păstrăm și poziția 3, eliminăm doar primele două. Calculăm P[5] − P[2] = 9 − 1 = 8. Dacă am scădea P[3], am elimina și primul termen cerut.",
     ),
@@ -111,7 +111,7 @@ export const admissionCards = [
     unit("medium", "sort")(
       "ub-distinct",
       "trace",
-      "Interclasăm (1, x, 7) și (2, 5, 9), păstrând toate elementele. Pentru câte valori întregi ale lui x sunt ambele tablouri și rezultatul strict crescătoare?",
+      "Interclasăm tablourile (1, x, 7) și (2, 5, 9), păstrând toate elementele. Pentru câte valori întregi ale lui x sunt strict crescătoare atât cele două tablouri inițiale, cât și tabloul rezultat?",
       "3",
       "Între 1 și 7 putem pune 2, 3, 4, 5 sau 6. Eliminăm 2 și 5, deoarece apar în al doilea tablou și ar produce egalități. Rămân 3, 4 și 6.",
     ),
@@ -143,7 +143,7 @@ export const admissionCards = [
     unit("hard", "traversal")(
       "ub-balans",
       "reason",
-      "Parcurgem un șir de la stânga la dreapta. La fiecare pas comparăm suma termenilor pari din stânga cu suma celor impari din dreapta. Când scădem un termen impar din suma din dreapta pentru a exclude poziția curentă?",
+      "Parcurgem un șir de întregi de la stânga la dreapta. Inițial, suma din dreapta include toate valorile impare. La fiecare poziție comparăm suma valorilor pare din stânga cu suma celor impare din dreapta, excluzând poziția curentă. Când scădem valoarea curentă din suma din dreapta dacă este impară?",
       "Înainte de comparație",
       "În (4, 7, 1, 3), la poziția lui 7 suma din stânga este 4. Din totalul impar 11 scoatem întâi 7. Rămâne 4, deci poziția se califică. Dacă am scădea după test, am compara 4 cu 11.",
       "",
@@ -155,9 +155,9 @@ export const admissionCards = [
     unit("medium", "matrix")(
       "ub-contur",
       "trace",
-      "Câte elemente se află pe conturul unei matrice cu 5 linii și 7 coloane? Numără fiecare colț o singură dată.",
+      "O matrice are 5 linii și 7 coloane. Câte poziții distincte vizităm dacă parcurgem prima și ultima linie, apoi prima și ultima coloană?",
       "20",
-      "Prima și ultima linie dau 14 poziții. Pe fiecare dintre celelalte 3 linii mai luăm cele două capete. Obținem 14 + 6 = 20, fără să numărăm colțurile de două ori.",
+      "Cele două linii și cele două coloane au în total 2 · 7 + 2 · 5 = 24 de poziții numărate cu repetiții. Fiecare colț apare o dată pe o linie și o dată pe o coloană. Scădem cele patru repetări și obținem 20.",
     ),
   ),
   buc(
@@ -165,7 +165,7 @@ export const admissionCards = [
     unit("medium", "graph")(
       "ub-arce",
       "trace",
-      "Nodurile au etichetele „ar”, „arc”, „par”, „carte”, „rac”. Există arc de la x la y dacă x ≠ y și textul lui x apare pe poziții consecutive în textul lui y. Care este gradul exterior al nodului „ar”?",
+      "Vârfurile unui graf orientat sunt etichetate cu „ar”, „arc”, „par”, „carte” și „rac”. Există arc de la x la y exact când x și y sunt distincte și eticheta lui x apare ca subșir de caractere consecutive în eticheta lui y. Care este gradul exterior al vârfului „ar”?",
       "3",
       "Gradul exterior numără arcele care pleacă din nod. Grupul „ar” apare în „arc”, „par” și „carte”. În „rac” literele sunt în ordine inversă.",
     ),
@@ -190,7 +190,7 @@ export const admissionCards = [
       "choice",
       "Numărul natural n are exact două cifre. Ce condiție arată că cifra zecilor este cu 2 mai mare decât cifra unităților?",
       "n/10 == n%10 + 2",
-      "Pentru 64, câtul împărțirii la 10 este 6, iar restul este 4. Verificăm egalitatea 6 = 4 + 2.",
+      "Pentru n = 64 obținem n/10 = 6 și n%10 = 4. Verificăm egalitatea 6 = 4 + 2. Dacă inversăm cifrele în expresie, am accepta în schimb numărul 46.",
       "",
       ["n%10 == n/10 + 2", "n/10 == 2*(n%10)"],
     ),
@@ -220,7 +220,7 @@ export const admissionCards = [
     unit("medium", "graph")(
       "iasi-grup",
       "choice",
-      "Într-un grup de 5 persoane, fiecare pereche de persoane se cunoaște. Dacă relația este reciprocă, câte muchii are graful care descrie grupul?",
+      "Cinci persoane se cunosc între ele. Reprezentăm fiecare persoană printr-un nod și fiecare relație de cunoștință printr-o muchie neorientată. Câte muchii obținem?",
       "10",
       "Fiecare dintre cele 5 persoane are 4 vecini. Suma gradelor este 20. Fiecare muchie a fost numărată la ambele capete, deci împărțim la 2.",
       "",
@@ -256,7 +256,7 @@ export const admissionCards = [
     unit("medium", "sort")(
       "iasi-perechi",
       "choice",
-      "Din șirul (3, 1, 3, 1, 2) extragem perechile de termeni consecutivi. Eliminăm duplicatele și ordonăm perechile după prima componentă, apoi după a doua. Care este a doua pereche?",
+      "Din șirul (3, 1, 3, 1, 2) extragem perechile de termeni consecutivi. Păstrăm o singură dată fiecare pereche și ordonăm crescător după prima valoare, iar la egalitate după a doua. Care este a doua pereche în această ordine?",
       "(1, 3)",
       "Perechea (3, 1) apare de două ori și se păstrează o singură dată. Ordinea lexicografică este (1, 2), (1, 3), (3, 1).",
       "",
@@ -281,7 +281,7 @@ export const admissionCards = [
       "trace",
       "Cele 25 de becuri numerotate de la 1 la 25 sunt stinse. La pasul k inversăm starea fiecărui bec al cărui număr este multiplu de k, pentru k de la 1 la 25. Câte becuri rămân aprinse?",
       "5",
-      "Becul 12 este comutat pentru perechile de divizori (1, 12), (2, 6), (3, 4), deci se stinge. La un pătrat perfect, rădăcina se numără o singură dată. Numai 1, 4, 9, 16 și 25 au un număr impar de divizori.",
+      "Becul cu numărul n își schimbă starea o dată pentru fiecare divizor al lui n. Divizorii se grupează în perechi d și n/d. Doar la pătrate perfecte cei doi coincid pentru d = √n, deci rămâne un divizor fără pereche. Se aprind becurile 1, 4, 9, 16 și 25.",
     ),
   ),
   vest(
@@ -312,7 +312,7 @@ export const admissionCards = [
       "trace",
       "Stocăm într-un vector doar elementele strict de sub diagonala principală a unei matrice de ordin 6, linie cu linie, de la stânga la dreapta. Toți indicii încep de la 0. La ce indice ajunge a[4][2]?",
       "8",
-      "Liniile 0, 1, 2 și 3 contribuie cu 0 + 1 + 2 + 3 = 6 elemente. Pe linia 4, coloanele 0 și 1 mai adaugă două. Sunt 8 elemente înaintea celui căutat, deci indicele este 8.",
+      "Înaintea liniei i se memorează 0 + 1 + … + (i−1) = i(i−1)/2 elemente. Pe linia i mai sunt j elemente înaintea coloanei j. Pentru i = 4 și j = 2 obținem indicele 4 · 3/2 + 2 = 8.",
     ),
   ),
   vest(

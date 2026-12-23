@@ -1,8 +1,10 @@
-# STACKLAB · Starea proiectului după etapa 3.0B.2A
+# STACKLAB · Starea proiectului după etapa 3.0C.2A
 
 [Istoricul](ISTORIC.md) descrie prototipul și redenumirea depozitului.
 
-[Catalogul](../content/samples.ts) cuprinde 201 carduri în șapte pachete (86, 10, 35, 10, 20, 30 și 10), dintre care 197 de exerciții evaluabile (58 ușoare, 82 medii și 57 grele) și 4 carduri de recapitulare. [Integrarea examenelor](EXAMENE_3.0B.2A.md) adaugă 50 de adaptări cu surse și 10 carduri originale C++. Cele 33 de concepte acoperă exemple de la C++98 la C++20. Vezi [arhitectura](ARHITECTURA.md) și [planul](PLAN_DE_DEZVOLTARE.md).
+[Catalogul](../content/samples.ts) cuprinde 340 de carduri în șapte pachete (90, 25, 40, 55, 35, 45 și 50). Sunt 334 de exerciții evaluabile (77 ușoare, 146 medii și 111 grele) și 6 recapitulări pentru 33 de concepte. [Revizia 3.0C.1](CURRICULUM_3.0C.1.md) acoperă cele 300 de carduri anterioare, modifică 172 și adaugă 40 în Complexitate și dispatch. Versiunea 6 păstrează selecțiile și dificultatea vizitelor istorice. Pragurile rămân neschimbate.
+
+TypeScript, build-ul și cele 64 de teste Playwright au trecut, inclusiv migrarea 300 → 340, reluarea sesiunii și păstrarea realizărilor. Vite avertizează că fișierul JavaScript principal depășește 500 kB. Etapa 3.0C.2A documentează [selecția Interactive Learning](INTERACTIVE_LEARNING_3.0C.2A.md) și [inventarul complet](INVENTAR_3.0C.2A.md). Cele 39 de propuneri prioritare și 49 opționale așteaptă aprobarea selecției. Motorul nu este implementat. [Raportul precedent](CURRICULUM_3.0B.3.md) păstrează istoricul extinderii la 300.
 
 ## Evaluare și competențe
 

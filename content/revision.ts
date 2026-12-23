@@ -1,3 +1,4 @@
+import {curriculum5} from "./curriculum5"
 import type {Exercise} from "./exercise"
 
 // Doar câmpurile schimbate față de 2.5D.1. Răspunsurile salvate sunt texte, nu indici.
@@ -130,8 +131,10 @@ for (const [id, text] of beforePilot) {
 // O selecție veche trebuie evaluată cu cheia și variantele de atunci.
 export function forSelection(item: Exercise, value?: string): Exercise {
   if (!value || !item.options || item.options.includes(value)) return item
+  const recent = curriculum5.get(item.id)
+  if (recent?.options?.includes(value)) return {...item, ...recent}
   const old = beforeReview.get(item.id)
-  return old?.options?.includes(value) ? { ...item, ...old } : item
+  return old?.options?.includes(value) ? { ...item, ...recent, ...old } : item
 }
 
 // Textul publicat în pilotul 3.0B.1, înaintea extinderii catalogului.

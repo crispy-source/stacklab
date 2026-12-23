@@ -17,6 +17,7 @@ import {
   type Visit,
 } from "./session"
 import {basePacks,catalog,expansion,material,samples} from "../../../content/samples"
+import {curriculum5} from "../../../content/curriculum5"
 import {beforePilot, beforeReview, forSelection, pilotAmortizat} from "../../../content/revision"
 import {earlierText, previous} from "../../../content/previous"
 import {accepts, type Exercise} from "../../../content/exercise"
@@ -153,7 +154,7 @@ export class Lab {
     return JSON.stringify({
       ...source,
       decks,
-      web: { curriculum:4,records: this.records, last: this.last, runs: this.runs },
+      web: { curriculum:6,records: this.records, last: this.last, runs: this.runs },
     })
   }
   load(data: string) {
@@ -175,14 +176,20 @@ export class Lab {
             const old = beforeReview.get(item.id)
             const first = earlierText.get(item.id)
             if (item.version !== 1) return false
-            const prior = { ...item, ...old }
+            const change = curriculum5.get(item.id)
+            const last = { ...item, ...change }
+            const prior = { ...last, ...old }
             const sameText = (source: Pick<Exercise, "question" | "explanation">) =>
               c.question === source.question && c.explanation === source.explanation
-            const matchesPilot = c.exercise === item.id && c.answer === item.answer &&
+            const matchesLast = change && (change.question || change.explanation || change.answer || change.difficulty) &&
+              c.exercise === item.id && c.answer === last.answer &&
+              sameText(last) && c.difficulty === last.difficulty
+            const matchesPilot = c.exercise === item.id && c.answer === last.answer &&
               ((pilot && sameText(pilot)) || (item.id === "amortizat" && sameText(pilotAmortizat)))
             const matchesReview = review && c.answer === prior.answer &&
               ((old && c.exercise === item.id && sameText(prior)) || (first && sameText({ ...prior, ...first })))
-            return (matchesPilot || matchesReview) && c.code === item.code && c.difficulty === item.difficulty &&
+            return (matchesLast || ((matchesPilot || matchesReview) && c.difficulty === last.difficulty)) &&
+              c.code === item.code &&
               c.language === "cpp" && JSON.stringify(c.tags) === JSON.stringify(material(item).tags)
           }
           let e = c.exercise ? catalog.get(c.exercise) : undefined
@@ -282,16 +289,21 @@ export class Lab {
        }
       }
       // Nu reintroducem pachetele demonstrative eliminate sau cardurile șterse după actualizare.
-      const expand = (doc.web?.curriculum ?? 0) < 4 && decks.some(d => d.sample)
+      const expand = (doc.web?.curriculum ?? 0) < 6 && decks.some(d => d.sample)
       if (expand) {
         const existing = new Set(decks.flatMap(d => d.cards.map(c => c.exercise)))
-        for (const pack of expansion) {
-          const missing = pack.cards.filter(e => !existing.has(e.id))
-          if (!missing.length) continue
+        for (const pack of samples) {
+          const introduce = (doc.web?.curriculum ?? 0) < 4 && expansion.some(p => p.title === pack.title)
           const ids = new Set(pack.cards.map(e => e.id))
           const deck = decks.find(d => d.sample && d.cards.some(c => c.exercise && ids.has(c.exercise)))
-            ?? this.appendDeck(decks, pack.title, pack.tags, true)
-          for (const item of missing) this.addExercise(deck, item.id)
+            ?? decks.find(d => d.sample && d.title === pack.title)
+            ?? (introduce ? this.appendDeck(decks, pack.title, pack.tags, true) : undefined)
+          if (!deck) continue
+          const additions = (doc.web?.curriculum ?? 0) < 5 ? [...pack.added, ...pack.newest] : pack.newest
+          for (const item of introduce ? pack.cards : additions) {
+            if (!existing.has(item.id) && !deck.cards.some(c => c.question === item.question))
+              this.addExercise(deck, item.id)
+          }
         }
       }
       this.records = records

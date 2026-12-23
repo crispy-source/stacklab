@@ -212,9 +212,10 @@ test("preferințe, ieșire confirmată și revenire în Observator", async ({ pa
   expect(data.web.runs).toEqual({})
 })
 
+import {curriculum5} from "../../content/curriculum5"
 import { beforePilot, beforeReview, pilotAmortizat } from "../../content/revision"
 import { previous, earlierText } from "../../content/previous"
-import { exercises, basePacks as samples, material, expansion } from "../../content/samples"
+import { exercises, basePacks as samples, samples as current, material, expansion } from "../../content/samples"
 
 test("actualizare 2.5A o singură dată, inclusiv într-o sesiune în curs",async({page})=>{
  const history=[{rating:"Good",at:1200}]
@@ -329,9 +330,9 @@ test("migrarea catalogului complet păstrează evaluarea poziției active", asyn
   const data = {version:1, nextId, decks, web:{last:1, runs:{1:run}}}
   await page.addInitScript(s => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("201")
+  await expect(page.locator(".dial strong")).toHaveText("340")
   const migrated = await archive(page)
-  expect(migrated.decks.map((d: {cards: unknown[]}) => d.cards.length)).toEqual([86,10,35,10,20,30,10])
+  expect(migrated.decks.map((d: {cards: unknown[]}) => d.cards.length)).toEqual([90,25,40,55,35,45,50])
   expect(migrated.decks.flatMap((d: {cards: {exercise:string}[]}) => d.cards.map(c=>c.exercise)).sort())
     .toEqual(exercises.map(e=>e.id).sort())
   expect(migrated.web.runs[1].steps[0]).toMatchObject({...step, exercise:"constructor", version:1, event:expect.any(String)})
@@ -347,7 +348,7 @@ test("colecția salvată cu 139 de carduri păstrează selecția și editările 
   const decks = samples.map(pack => ({
     id: nextId++, title: pack.title, sample: true,
     cards: pack.cards.filter(e => !["constructor","alias"].includes(e.id)).map(e => ({
-      ...material({...e,...beforeReview.get(e.id)}), ...earlierText.get(e.id), id: nextId++, history: [], bookmarked:true,
+      ...material({...e,...curriculum5.get(e.id),...beforeReview.get(e.id)}), ...earlierText.get(e.id), id: nextId++, history: [], bookmarked:true,
     })),
   }))
   const personal = decks[0].cards.find(c => c.exercise === "litri")!
@@ -357,10 +358,10 @@ test("colecția salvată cu 139 de carduri păstrează selecția și editările 
   await page.goto("/")
   for (let i=0; i<2; i++) {
     if (i) await page.reload()
-    await expect(page.locator(".dial strong")).toHaveText("199")
+    await expect(page.locator(".dial strong")).toHaveText("338")
     const saved = await archive(page)
     const cards = saved.decks.flatMap((d: typeof decks[number]) => d.cards)
-    expect(cards.slice(0,139).map((c:{id:number})=>c.id)).toEqual(decks.flatMap(d=>d.cards.map(c=>c.id)))
+    expect(cards.filter((c:{id:number})=>c.id<nextId).map((c:{id:number})=>c.id)).toEqual(decks.flatMap(d=>d.cards.map(c=>c.id)))
     expect(cards.find((c:{id:number})=>c.id===personal.id)).toMatchObject({
       question:personal.question, explanation:personal.explanation, bookmarked:true,
     })
@@ -370,7 +371,7 @@ test("colecția salvată cu 139 de carduri păstrează selecția și editările 
   }
 })
 
-test("catalogul inițial cu 139 primește doar cele două exerciții noi, o singură dată", async ({ page }) => {
+test("catalogul inițial cu 139 primește și cele două exerciții omise, o singură dată", async ({ page }) => {
   let nextId = 1
   const decks = samples.map(pack => {
     const list = pack.cards.filter(e => !["interval-inchis", "if-vid", "punct"].includes(e.id))
@@ -379,7 +380,7 @@ test("catalogul inițial cu 139 primește doar cele două exerciții noi, o sing
     return {
       id: nextId++, title: pack.title, sample: true,
       cards: list.map(e => {
-        const { exercise, version, ...fields } = material({...e,...beforeReview.get(e.id)})
+        const { exercise, version, ...fields } = material({...e,...curriculum5.get(e.id),...beforeReview.get(e.id)})
         const old = earlierText.get(e.id)
         return {
           ...fields, ...(old ?? {exercise, version}), id: nextId++, history: [], bookmarked: true,
@@ -392,9 +393,9 @@ test("catalogul inițial cu 139 primește doar cele două exerciții noi, o sing
   const data = {version:1, nextId, decks, web:{curriculum:1,last:1,runs:{}}}
   await page.addInitScript(s => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("201")
+  await expect(page.locator(".dial strong")).toHaveText("340")
   const saved = await archive(page)
-  expect(saved.decks[0].cards.slice(-2).map((c:{exercise:string})=>c.exercise))
+  expect(saved.decks[0].cards.slice(84,86).map((c:{exercise:string})=>c.exercise))
     .toEqual(["interval-inchis", "if-vid"])
   expect(saved.decks[0].cards[0]).toMatchObject(personal)
   expect(saved.decks[0].cards[0].exercise).toBeUndefined()
@@ -407,7 +408,7 @@ test("catalogul inițial cu 139 primește doar cele două exerciții noi, o sing
 
   // O ștergere păstrează contorul nextId, inclusiv în salvările vechi.
   saved.web.curriculum = 1
-  saved.decks[0].cards.pop()
+  saved.decks[0].cards.splice(85,1)
   await button(page,"Bibliotecă").click()
   await page.locator('input[type="file"]').setInputFiles({
     name:"selectie.json", mimeType:"application/json", buffer:Buffer.from(JSON.stringify(saved)),
@@ -415,7 +416,7 @@ test("catalogul inițial cu 139 primește doar cele două exerciții noi, o sing
   await button(page,"Importă JSON").click()
   await expect(page.locator(".sync")).toHaveText("Salvat local")
   await page.reload()
-  await expect(page.locator(".dial strong")).toHaveText("200")
+  await expect(page.locator(".dial strong")).toHaveText("339")
 })
 
 test("revizia 2.5D.2 păstrează colecția, selecția și istoricul la reîncărcare", async ({page}) => {
@@ -423,7 +424,7 @@ test("revizia 2.5D.2 păstrează colecția, selecția și istoricul la reîncăr
   const decks = samples.map(pack => ({
     id: nextId++, title: pack.title, sample: true,
     cards: pack.cards.map(item => ({
-      ...material({...item, ...beforeReview.get(item.id)}), id: nextId++,
+      ...material({...item,...curriculum5.get(item.id), ...beforeReview.get(item.id)}), id: nextId++,
       history: [{rating:"Good", at:1200}], bookmarked:true,
     })),
   }))
@@ -444,13 +445,13 @@ test("revizia 2.5D.2 păstrează colecția, selecția și istoricul la reîncăr
     req.onsuccess = () => req.result.close()
   },data)
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("201")
+  await expect(page.locator(".dial strong")).toHaveText("340")
   const saved = await archive(page)
-  expect(saved.web).toEqual({...data.web,curriculum:4})
-  expect(saved.nextId).toBe(nextId+63)
+  expect(saved.web).toEqual({...data.web,curriculum:6})
+  expect(saved.nextId).toBe(nextId+202)
   for(const [i,d] of decks.entries()){
     expect(saved.decks[i].title).toBe(d.title)
-    expect(saved.decks[i].cards).toEqual(d.cards.map((c,j)=>({...c,...material(samples[i].cards[j])})))
+    expect(saved.decks[i].cards.slice(0,d.cards.length)).toEqual(d.cards.map((c,j)=>({...c,...material(samples[i].cards[j])})))
   }
   await page.reload()
   expect(await archive(page)).toEqual(saved)
@@ -475,9 +476,9 @@ test("revizia nu reface ștergerile și nu înlocuiește textele personale", asy
     web:{curriculum:2,last:1,runs:{}}}
   await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("63")
+  await expect(page.locator(".dial strong")).toHaveText("138")
   const saved = await archive(page)
-  expect(saved.decks[0].cards).toEqual(cards.map(({id,...c})=>({...c,id,bookmarked:false,
+  expect(saved.decks[0].cards.slice(0,3)).toEqual(cards.map(({id,...c})=>({...c,id,bookmarked:false,
     exercise:undefined,version:undefined})))
   await page.reload()
   expect(await archive(page)).toEqual(saved)
@@ -487,7 +488,7 @@ test("pilotul editorial păstrează istoricul, răspunsul în curs și edităril
   const items = exercises.filter(e => beforePilot.has(e.id))
   expect(items).toHaveLength(24)
   const cards = items.map((item, i) => ({
-    ...material(item), ...beforePilot.get(item.id), id:i+2,
+    ...material({...item,...curriculum5.get(item.id)}), ...beforePilot.get(item.id), id:i+2,
     history:[{rating:"Good", at:1200}], bookmarked:true,
   }))
   const active = cards.find(c => c.exercise === "amortizat")!
@@ -502,7 +503,7 @@ test("pilotul editorial păstrează istoricul, răspunsul în curs și edităril
   const saved = await archive(page)
   expect(saved.decks[0].cards.slice(0,24)).toEqual(cards.map((c,i)=>({...c,...material(items[i])})))
   expect(saved.decks[0].cards[24]).toMatchObject({explanation:personal.explanation, question:personal.question})
-  expect(saved.web).toEqual({...data.web,curriculum:4})
+  expect(saved.web).toEqual({...data.web,curriculum:6})
   await page.reload()
   expect(await archive(page)).toEqual(saved)
   await page.locator(".launch").click()
@@ -535,16 +536,16 @@ test("3.0B.2A actualizează o colecție de 141 din IndexedDB o singură dată", 
     req.onsuccess=()=>req.result.close()
   },{version:1,nextId,decks,web})
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("201")
+  await expect(page.locator(".dial strong")).toHaveText("340")
   const saved = await archive(page)
-  expect(saved.web).toEqual({...web,curriculum:4})
+  expect(saved.web).toEqual({...web,curriculum:6})
   expect(saved.decks[0].title).toBe(decks[0].title)
   expect(saved.decks[0].cards[0]).toEqual(personal)
   expect(saved.decks[3].cards.find((c:typeof active)=>c.id===active.id)).toEqual({
     ...active,...material(exercises.find(e=>e.id==="amortizat")!),
   })
   expect(saved.decks.slice(4).map((d:{cards:{exercise:string}[]})=>d.cards.map(c=>c.exercise)))
-    .toEqual(expansion.map(d=>d.cards.map(e=>e.id)))
+    .toEqual(current.slice(4).map(d=>d.cards.map(e=>e.id)))
   await page.reload()
   expect(await archive(page)).toEqual(saved)
   await page.locator(".launch").click()
@@ -557,15 +558,121 @@ test("3.0B.2A respectă ștergerile după migrare și nu dublează sursele exist
     web:{curriculum:3,last:1,runs:{}}}
   await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
   await page.goto("/")
-  await expect(page.locator(".dial strong")).toHaveText("60")
+  await expect(page.locator(".dial strong")).toHaveText("130")
   await button(page,"Bibliotecă").click()
   await page.locator(".folderName").filter({hasText:"Pregătire"}).click()
-  await expect(page.locator(".cardLine")).toHaveCount(20)
+  await expect(page.locator(".cardLine")).toHaveCount(35)
   await button(page,"Șterge cardul 2").click()
   await page.getByRole("dialog").getByRole("button",{name:"Șterge",exact:true}).click()
-  await expect(page.locator(".cardLine")).toHaveCount(19)
+  await expect(page.locator(".cardLine")).toHaveCount(34)
   await expect(page.locator(".sync")).toHaveText("Salvat local")
   await page.reload()
-  await expect(page.locator(".dial strong")).toHaveText("59")
+  await expect(page.locator(".dial strong")).toHaveText("129")
   expect((await archive(page)).decks[0].cards.some((c:typeof card)=>c.exercise===card.exercise)).toBe(false)
+})
+
+test("3.0B.3 migrează 201 → 340 o singură dată și păstrează sesiunea și istoricul", async ({page})=>{
+  let nextId=1
+  const decks=[...samples,...expansion].map(pack=>({
+    id:nextId++,title:pack.title,tags:pack.tags,sample:true,
+    cards:pack.cards.map(e=>({...material(e),id:nextId++,history:[{rating:"Good",at:1200}],bookmarked:true}))
+  }))
+  expect(nextId).toBe(209)
+  decks[6].title="C++ în profunzime"
+  decks[6].tags=["Semestrul II"]
+  const active=decks[6].cards[0]
+  const step={id:active.id,exercise:active.exercise,version:1,event:"activ",viewed:200,
+    draft:active.answer,topics:active.tags,difficulty:active.difficulty}
+  const run={steps:[step],order:[active.id],ratings:[],elapsed:20,topic:"",revealed:false,limit:1}
+  const records=[{elapsed:10,steps:[{...step,event:"trecut",viewed:100,completed:110,
+    submission:{answer:active.answer,at:105,result:"correct",assisted:false}}]}]
+  const web={curriculum:4,last:decks[6].id,runs:{[decks[6].id]:run},records}
+  await page.addInitScript(input=>{
+    const req=indexedDB.open("stacklab",1)
+    req.onupgradeneeded=()=>req.result.createObjectStore("collection").put({data:JSON.stringify(input),revision:1},"current")
+    req.onsuccess=()=>req.result.close()
+  },{version:1,nextId,decks,web})
+  await page.goto("/")
+  await expect(page.locator(".dial strong")).toHaveText("340")
+  const saved=await archive(page)
+  expect(saved.nextId).toBe(nextId+139)
+  expect(saved.web).toEqual({...web,curriculum:6})
+  expect(saved.decks).toHaveLength(7)
+  for(const [i,d] of decks.entries()){
+    const updated=saved.decks[i]
+    expect({...updated,cards:updated.cards.slice(0,d.cards.length)}).toMatchObject(d)
+    expect(updated.cards.map((c:{exercise:string})=>c.exercise)).toEqual(current[i].cards.map(e=>e.id))
+  }
+  await page.reload()
+  expect(await archive(page)).toEqual(saved)
+  await page.locator(".launch").click()
+  await expect(page.getByLabel("Răspunsul tău")).toHaveValue(active.answer)
+})
+
+test("3.0B.3 respectă pachetele eliminate și ID-urile deja importate",async({page})=>{
+  const cards=[samples[1].cards[0],current[1].added[0]].map((e,i)=>({
+    ...material(e),id:i+2,history:[],
+  }))
+  const data={version:1,nextId:4,decks:[{id:1,title:"Doar STL",sample:true,cards}],
+    web:{curriculum:4,last:1,runs:{}}}
+  await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
+  await page.goto("/")
+  await expect(page.locator(".dial strong")).toHaveText("16")
+  const saved=await archive(page)
+  expect(saved.decks).toHaveLength(1)
+  expect(saved.decks[0].cards.map((c:{exercise:string})=>c.exercise)).toEqual([
+    cards[0].exercise,...current[1].added.map(e=>e.id),
+  ])
+  await page.reload()
+  expect(await archive(page)).toEqual(saved)
+})
+
+test("3.0C.1 migrează 300 → 340 o singură dată, inclusiv grila activă cu textul anterior",async({page})=>{
+  let nextId=1
+  const decks=current.map(pack=>({
+    id:nextId++,title:pack.title,tags:pack.tags,sample:true,
+    cards:pack.cards.filter(e=>!pack.newest.some(x=>x.id===e.id)).map(e=>({
+      ...material({...e,...curriculum5.get(e.id)}),id:nextId++,history:[{rating:"Good",at:1200}],bookmarked:true
+    }))
+  }))
+  expect(nextId).toBe(308)
+  const deck=decks[3]
+  deck.title="Analiza mea"
+  const active=deck.cards.find(c=>c.exercise==="limita")!
+  const personal=decks[0].cards[0]
+  personal.explanation="Nota mea"
+  const step={id:active.id,exercise:active.exercise,version:1,event:"activ",viewed:200,
+    draft:active.answer,topics:active.tags,difficulty:active.difficulty}
+  const run={steps:[step],order:[active.id],ratings:[],elapsed:20,topic:"",revealed:false,limit:1}
+  const records=[{elapsed:10,steps:[{...step,event:"trecut",viewed:100,completed:110,
+    submission:{answer:active.answer,at:105,result:"correct",assisted:false}}]}]
+  const web={curriculum:5,last:deck.id,runs:{[deck.id]:run},records}
+  await page.addInitScript(input=>{
+    const req=indexedDB.open("stacklab",1)
+    req.onupgradeneeded=()=>req.result.createObjectStore("collection").put({data:JSON.stringify(input),revision:1},"current")
+    req.onsuccess=()=>req.result.close()
+  },{version:1,nextId,decks,web})
+  await page.goto("/")
+  await expect(page.locator(".dial strong")).toHaveText("340")
+  const saved=await archive(page)
+  expect(saved.nextId).toBe(nextId+40)
+  expect(saved.web).toEqual({...web,curriculum:6})
+  expect(saved.decks[3].title).toBe(deck.title)
+  for(const [i,d] of decks.entries()){
+    const updated=saved.decks[i].cards
+    expect(updated).toHaveLength(current[i].cards.length)
+    for(const [j,c] of d.cards.entries()){
+      if(c===personal){
+        expect(updated[j].explanation).toBe(personal.explanation)
+        expect(updated[j].exercise).toBeUndefined()
+      }else expect(updated[j]).toEqual({...c,...material(current[i].cards[j])})
+    }
+  }
+  expect(saved.decks[3].cards.slice(15).map((c:typeof active)=>c.exercise)).toEqual(current[3].newest.map(e=>e.id))
+  await page.reload()
+  expect(await archive(page)).toEqual(saved)
+  await page.locator(".launch").click()
+  await expect(page.getByRole("radio",{checked:true})).toHaveCount(1)
+  await page.getByRole("button",{name:/Verifică răspunsul/}).click()
+  await expect(page.locator(".verdict")).toContainText("Corect")
 })

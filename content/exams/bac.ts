@@ -22,7 +22,7 @@ export const bacCards = [
       "trace",
       "Ce cifre afișează apelul f(4), fără spații?",
       "4213",
-      "La coborâre se afișează valorile pare, 4 și 2. La revenire se afișează valorile impare, întâi 1, apoi 3. Apelul f(0) nu afișează nimic.",
+      "La intrarea în apelurile f(4), f(3), f(2), f(1) se afișează doar argumentele pare, în ordinea 4, 2. După f(0), apelurile se încheie în ordine inversă. Acum se afișează doar 1 și 3, deci pe ecran apare 4213.",
       "void f(int n) {\n  if (n == 0) return;\n  if(n%2==0) cout << n;\n  f(n-1);\n  if(n%2==1) cout << n;\n}",
     ),
   ),
@@ -31,7 +31,7 @@ export const bacCards = [
     unit("easy", "matrix")(
       "bac-dimensiuni",
       "choice",
-      "Într-un tablou t, primul indice indică ziua, iar al doilea ora. Ce declarație permite memorarea a câte 8 temperaturi cu zecimale pentru fiecare dintre cele 6 zile?",
+      "În tabloul t, fiecare linie corespunde unei zile, iar fiecare coloană unei ore de măsurare. Cum declarăm tabloul pentru a memora câte 8 temperaturi cu zecimale în fiecare dintre cele 6 zile?",
       "double t[6][8];",
       "Primul indice identifică rândul, iar al doilea coloana. Tipul int ar pierde partea fracționară.",
       "",
@@ -86,7 +86,7 @@ export const bacCards = [
     unit("medium", "graph")(
       "bac-euler",
       "choice",
-      "Adevărat sau fals? Într-un graf format din două triunghiuri fără vârfuri comune, fără alte muchii, există un traseu închis care parcurge fiecare muchie exact o dată.",
+      "Adevărat sau fals? Un graf neorientat format din două triunghiuri disjuncte are un traseu închis care trece exact o dată prin fiecare muchie.",
       "Fals",
       "Un astfel de traseu se numește circuit eulerian. Toate gradele sunt pare, dar cele două triunghiuri sunt separate. Din primul nu se poate ajunge în al doilea.",
       "",
@@ -110,7 +110,7 @@ export const bacCards = [
     unit("medium", "digits")(
       "bac-prag",
       "trace",
-      "Câte numere de două cifre au fiecare cifră cel puțin egală cu cifra unităților lui 128?",
+      "Câte numere naturale de două cifre au ambele cifre cel puțin egale cu cifra unităților numărului 128?",
       "4",
       "Pragul este 8. Pentru fiecare dintre cele două poziții putem alege 8 sau 9. Obținem 88, 89, 98 și 99.",
     ),
@@ -132,9 +132,9 @@ export const bacCards = [
     unit("medium", "conditions")(
       "bac-interval",
       "choice",
-      "Un laborator este deschis între orele 10 și 16. Care interval permite cel puțin o oră întreagă de lucru în laborator?",
+      "Un laborator este deschis de la ora 10 la ora 16. În care dintre intervalele de mai jos poate veni un elev pentru a lucra cel puțin o oră în laborator?",
       "15–18",
-      "Intervalul comun începe la ora mai târzie dintre 10 și 15 și se încheie la ora mai devreme dintre 16 și 18. Rămâne exact o oră. Un singur capăt comun nu este suficient.",
+      "În intervalul 15–18, elevul poate lucra de la 15 până la 16. Intervalele 8–10 și 16–19 au în comun cu programul laboratorului doar câte un capăt, iar la ora 17 laboratorul este deja închis.",
       "",
       ["8–10", "16–19", "17–20"],
     ),
@@ -144,7 +144,7 @@ export const bacCards = [
     unit("medium", "search")(
       "bac-mijloc",
       "choice",
-      "Căutăm binar 15 în (2, 5, 8, 11, 14, 15, 20). Ce valori comparăm cu 15, în ordine, până la găsirea lui?",
+      "Aplicăm căutarea binară în tabloul (2, 5, 8, 11, 14, 15, 20). Cu ce valori comparăm, în ordine, numărul căutat 15?",
       "11, 15",
       "Mijlocul tabloului conține 11. Cum 15 > 11, rămân 14, 15 și 20. Mijlocul noului interval conține chiar 15.",
       "",
@@ -200,7 +200,7 @@ export const bacCards = [
     unit("easy", "io")(
       "bac-mesaj",
       "output",
-      "Ce text afișează programul pentru categoria indicată? Păstrează spațiul dintre cuvinte.",
+      "Ce mesaj se afișează pentru c = 'V'? Păstrează spațiul dintre cuvinte.",
       "acces DA",
       "Litera V diferă de N, deci se alege textul DA. Spațiul este deja inclus în primul șir.",
       'char c=\'V\';\ncout << "acces " << (c!=\'N\' ? "DA" : "NU");',
@@ -223,7 +223,7 @@ export const bacCards = [
     unit("hard", "cost")(
       "bac-vizite",
       "reason",
-      "Citim o singură dată n intervale orare, cu limite întregi. Numărăm intervalele care au cel puțin o oră în comun cu intervalul fix [9, 15]. Cum crește memoria auxiliară minimă în funcție de n, dacă fiecare limită și contorul încap în câte un întreg?",
+      "Citim pe rând n intervale orare cu limite întregi. Numărăm intervalele care se suprapun cel puțin o oră cu intervalul [9, 15]. Care este complexitatea spațială minimă dacă fiecare limită și contorul încap în câte un întreg?",
       "Θ(1)",
       "Păstrăm un contor și cele două limite curente. Pentru [a, b] verificăm dacă min(b, 15) − max(a, 9) ≥ 1, apoi putem uita perechea. De exemplu, [14, 17] contribuie cu o vizită. Citim n perechi, dar nu avem nevoie de un tablou cu n elemente.",
       "",

@@ -1,14 +1,16 @@
-# STACKLAB · Starea proiectului după etapa 3.0C.3B.2
+# STACKLAB · Starea proiectului
 
-[Istoricul](ISTORIC.md) descrie prototipul și redenumirea depozitului.
+## Pregătirea versiunii v0.3.0 — Învățare interactivă
 
-[Catalogul](../content/samples.ts) cuprinde 340 de carduri în șapte pachete (90, 25, 40, 55, 35, 45 și 50). Sunt 334 de exerciții evaluabile (77 ușoare, 146 medii și 111 grele) și 6 recapitulări pentru 33 de concepte. [Revizia 3.0C.1](CURRICULUM_3.0C.1.md) acoperă cele 300 de carduri anterioare, modifică 172 și adaugă 40 în Complexitate și dispatch. Versiunea 6 păstrează selecțiile și dificultatea vizitelor istorice. Pragurile rămân neschimbate.
+Pre-release propus, fără tag publicat la momentul verificării. [Catalogul](../content/samples.ts) are 340 de carduri în șapte pachete, cu 334 de exerciții evaluabile (77 ușoare, 146 medii și 111 grele), 6 recapitulări și 33 de concepte. Cele 39 de ID-uri unice din [registru](../web/src/features/interactive/Explore.tsx) coincid cu toate cele 39 de selecții A din [inventar](INVENTAR_3.0C.2A.md).
 
-În pilot au trecut TypeScript, build-ul și cele 73 de teste Playwright, inclusiv migrarea 300 → 340, reluarea sesiunii și păstrarea realizărilor. Vite avertizează că fișierul JavaScript principal depășește 500 kB. Etapa 3.0C.2A documentează [selecția Interactive Learning](INTERACTIVE_LEARNING_3.0C.2A.md) și [inventarul complet](INVENTAR_3.0C.2A.md). [Pilotul 3.0C.2B](INTERACTIVE_LEARNING_3.0C.2B.md) conectează 11 dintre cei 39 de candidați A la patru simulatoare încărcate la cerere. Explorarea este disponibilă pe verso după evaluare independentă, fără evenimente de progres. Etapa 3.0C.3A adaugă cele două trasee pe vectori și cele șapte pe arbori clasificate „Algoritm”. Acoperirea a ajuns atunci la 20/39. Au trecut TypeScript, build-ul, verificarea celor nouă fragmente în C++98 și 40 de teste Playwright pentru simulatoare, studiu, evaluare și progres. [Raportul precedent](CURRICULUM_3.0B.3.md) păstrează istoricul extinderii la 300.
+Validarea a pornit de la o clonă curată a ramurii `develop` la `c58081e`, cu Node.js 24, GCC 13, CMake 3.28 și SDK-ul Emscripten 4.0.20 instalat local. Compilarea nativă, cele 11 teste CTest, WebAssembly, TypeScript și Vite au trecut. Serverul de dezvoltare a livrat pagina și modulul WASM.
 
-Etapa 3.0C.3B.1 conectează încă zece exerciții prin benzi reutilizabile pentru comparații, compactare, intervale, liste, memorie și stive. Acoperirea a ajuns la 30/39. Au trecut TypeScript, build-ul, cele patru fragmente din carduri în C++98 sau C++11 și 40 de teste Playwright selectate.
+Din 93 de teste Playwright, 92 au trecut inițial. La 390 px, cardul `erase` creștea cu aproximativ 12 px după o încercare greșită. Verso-ul rezervă acum spațiul butonului de explorare fără a expune comanda înaintea evaluării. După recompilare au trecut toate cele 44 de teste selectate pentru carduri, simulatoare și ecrane, inclusiv cazul inițial. Suita acoperă tastatura, focusul, mișcarea redusă, verificări automate cu axe-core, restaurarea și progresul.
 
-Etapa 3.0C.3B.2 încheie lotul A cu **39/39** de identificatori unici în registru, conform inventarului 3.0C.2A. Graph Explorer acoperă drumul minim, marcarea și scanarea matricei. SequenceView afișează becurile, permutările cu stiva de apeluri, interclasarea, pivotul extrem, coada pe niveluri și costul alternant. Au trecut TypeScript, build-ul, verificările C++98 și 48 de teste Playwright distincte, inclusiv reverificarea accesibilității după corectarea focusului pe explicație.
+Vite semnalează că fișierul JavaScript principal depășește pragul de 500 kB. După corecție are 583,06 kB minificat și 193,65 kB comprimat cu gzip. Cele cinci module de vizualizare se încarcă la cerere. Dimensiunea poate afecta încărcarea inițială pe conexiuni lente. Testele nu au indicat un blocaj funcțional. Pragul și împărțirea codului au rămas neschimbate.
+
+[Istoric](ISTORIC.md) · [Revizia catalogului](CURRICULUM_3.0C.1.md) · [Selecția simulărilor](INTERACTIVE_LEARNING_3.0C.2A.md) · [Integrare](INTERACTIVE_LEARNING_3.0C.2B.md)
 
 ## Evaluare și competențe
 

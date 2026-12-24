@@ -129,7 +129,7 @@ function Modal({ close, children, family }: { close: () => void; children: React
     document.body,
   )
 }
-export function Explore({ item, card }: { item: Exercise; card: Draft }) {
+export function Explore({ item, card, available }: { item: Exercise; card: Draft; available: boolean }) {
   const [open, setOpen] = useState(false)
   const config = registry.get(item.id)
   if (
@@ -143,6 +143,8 @@ export function Explore({ item, card }: { item: Exercise; card: Draft }) {
     card.language !== "cpp"
   )
     return null
+  // Păstrăm înălțimea verso-ului înainte de evaluare, fără un control activ.
+  if (!available) return <span className="exploreAction" aria-hidden="true" />
   return (
     <>
       <button className="exploreAction" onClick={() => setOpen(true)}>

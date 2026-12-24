@@ -1,43 +1,76 @@
-# STACKLAB
+<h1 align="center"><img src="docs/stacklab.svg" width="36" alt=""> STACKLAB</h1>
+<p align="center">
+  <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?style=for-the-badge&amp;logo=cplusplus&amp;logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white">
+  <img alt="React" src="https://img.shields.io/badge/React-20232A?style=for-the-badge&amp;logo=react&amp;logoColor=61DAFB">
+  <img alt="WebAssembly" src="https://img.shields.io/badge/WebAssembly-654FF0?style=for-the-badge&amp;logo=webassembly&amp;logoColor=white">
+  <img alt="Pre-release v0.3.0" src="https://img.shields.io/badge/Pre--release-v0.3.0-BEF264?style=for-the-badge">
+</p>
 
-**Învață C++. Explorează memoria. Construiește propriul univers digital.**
+STACKLAB este o platformă educațională în limba română pentru studiul limbajului C++, al algoritmilor și al structurilor de date. Exercițiile combină verificarea răspunsurilor cu explicații și, pentru anumite probleme, cu simulări pas cu pas ale execuției.
 
-STACKLAB este o platformă educațională în limba română pentru studiul C++. Același motor C++20 gestionează cardurile în consolă și în browser, prin WebAssembly. În browser alegi dificultatea următoarei întrebări. În consolă poți programa repetările.
+Platforma se adresează elevilor care se pregătesc pentru Bacalaureat sau pentru admiterea la facultate, precum și celor care vor să aprofundeze limbajul C++ și biblioteca sa standard.
 
-![Observatorul STACKLAB după opt evaluări, cu pachetul Containere STL și activitatea săptămânală](docs/images/dashboard.webp)
+![Card de studiu cu explicația limitei de căutare a divizorilor și progresul la Divizibilitate](docs/screenshots/studiu-divizibilitate.png)
 
-## Ce poți face acum
+## Funcționalități
 
-- Începe cu 138 de exerciții interactive și 3 carduri de recapitulare în patru pachete sau creează-ți colecția în [editor](docs/images/editor.webp). Adaugă explicații, etichete și cod cu evidențiere sintactică.
-- Găsește un concept în [bibliotecă](docs/images/library.webp). În [sesiunea de studiu](docs/STAREA_PROIECTULUI.md), întoarce cardul cu **Spațiu** sau **Enter** și alege nivelul următor cu **1–3**.
-- Reia o sesiune întreruptă, urmărește progresul pe concepte și consultă activitatea ultimelor șapte zile.
-- În [terminalul interactiv](docs/images/terminal.webp), încearcă `deck list` și `stats`. Comenzile predefinite folosesc aceeași colecție ca interfața grafică.
+- **Bibliotecă** — Exercițiile pot fi filtrate după concept, dificultate, format și standard C++. Editorul permite crearea de pachete și carduri proprii.
+- **Studiu** — Exercițiile cer anticiparea rezultatului unui program, completarea unei expresii sau identificarea unei erori. După verificare, elevul poate consulta explicația și alege dificultatea următoarei întrebări.
+- **Observator** — Afișează activitatea și progresul pe concepte și permite reluarea sesiunilor întrerupte. Numai răspunsurile date fără ajutor contează la evaluarea competențelor.
+- **Terminal** — Comenzile `deck list` și `stats` afișează lista pachetelor și statisticile colecției.
 
-Datele rămân în browser. Exportă o copie JSON înainte de a schimba dispozitivul sau de a șterge datele site-ului.
+## Conținut educațional
 
-## De la consolă la browser
+Colecția inițială cuprinde **340 de carduri** pentru **33 de concepte** din familiile CORE, MEMORY, LOGIC și NEXUS. Cele șapte pachete reunesc patru capitole tematice, două colecții de pregătire pentru examene și una de aprofundare.
 
-Am scris independent [prototipul C++](legacy/main.cpp). Meniul său asocia opțiuni cu funcții, iar cardurile erau păstrate într-un vector. O [eroare de indexare la ștergere](docs/ISTORIC.md) ilustrează de ce motorul actual folosește identificatori stabili.
+| Pachet | Exerciții evaluabile | Recapitulări | Exerciții cu simulare |
+| --- | ---: | ---: | ---: |
+| Fundamente C++ | 88 | 2 | 1 |
+| Containere STL | 25 | 0 | 0 |
+| Iteratori și algoritmi | 40 | 0 | 7 |
+| Complexitate și dispatch | 54 | 1 | 15 |
+| BAC · Informatică | 35 | 0 | 2 |
+| Admitere · Informatică | 45 | 0 | 13 |
+| Aprofundare C++ | 47 | 3 | 1 |
+| **Total** | **334** | **6** | **39** |
 
-Astăzi, **CMake** construiește motorul nativ și, prin **Emscripten** și **Embind**, modulul WebAssembly. Interfața **React** și **TypeScript** comunică prin mesaje JSON cu motorul. **IndexedDB** păstrează colecția locală. **Vite** servește și împachetează aplicația.
+Din cele 80 de exerciții pentru examene, 20 sunt adaptări după subiecte de Bacalaureat din 2025, iar 30 pornesc de la concursul Mate-Info UBB și admiterile UniBuc, UAIC și UVT. Celelalte 30 sunt exerciții originale STACKLAB. Adaptările au cerințe reformulate și exemple proprii. Baremul oficial se aplică variantei de examen.
 
-## Instalare și rulare
+[Subiecte și bareme](docs/EXAMENE_3.0B.2A.md#documente-verificate) · [Registrul surselor](content/exams/sources.ts)
 
-Comenzile pornesc din rădăcina [depozitului](https://github.com/crispy-source/stacklab). Mediul verificat folosește Linux, Bash, GCC 13, CMake 3.28, Git, Python 3 și Node.js 24 cu npm.
+## Învățare interactivă
 
-### Aplicația web
+**Interactive Learning** completează explicațiile pentru **39 dintre cele 334 de exerciții evaluabile**. Simulările asociază fiecare instrucțiune cu schimbările pe care le produce în date.
 
-Pe Ubuntu, instalează instrumentele native și antetele nlohmann/json. La prima instalare, descarcă SDK-ul Emscripten în `.tools/emsdk`.
+La căutarea binară, fiecare comparație arată cum se restrânge intervalul de căutare. La parcurgerea în lățime (BFS), simularea evidențiază ordinea în care nodurile sunt marcate, introduse în coadă și procesate.
+
+[![Căutare binară cu intervalul activ, indicele central și instrucțiunea executată](docs/screenshots/3.0C.2B.3-Vector1440.png)](docs/screenshots/3.0C.2B.3-Vector1440.png)
+
+<details>
+<summary>Parcurgerea unui graf în lățime</summary>
+
+![Nodul 2 este activ, iar nodurile 3 și 5 așteaptă în coadă](docs/screenshots/3.0C.2B.3-Graph1440.png)
+
+</details>
+
+## Instalare
+
+Pentru studiu, recomandăm instalarea versiunii **v0.3.0** prin tagul Git corespunzător.
+
+Mediul verificat folosește Linux, Bash, GCC 13, CMake 3.28 (minimum 3.20), Node.js 24 cu npm 11 și Emscripten 4.0.20. Pe Ubuntu, instalează mai întâi Node.js și npm.
 
 ```bash
-sudo apt install build-essential cmake nlohmann-json3-dev
+sudo apt install git python3 build-essential cmake nlohmann-json3-dev
+git clone --branch v0.3.0 --single-branch https://github.com/crispy-source/stacklab.git
+cd stacklab
 npm ci
 git clone --depth 1 https://github.com/emscripten-core/emsdk.git .tools/emsdk
 .tools/emsdk/emsdk install 4.0.20
 .tools/emsdk/emsdk activate 4.0.20
 ```
 
-Activează SDK-ul în fiecare terminal nou. Repetă `npm run wasm` după modificări în C++.
+Activează SDK-ul în fiecare terminal nou în care compilezi motorul. Rulează `npm run wasm` la prima instalare și după modificări în C++.
 
 ```bash
 source .tools/emsdk/emsdk_env.sh
@@ -45,9 +78,33 @@ npm run wasm
 npm run dev
 ```
 
-Deschide [aplicația locală](http://127.0.0.1:8174/) și alege **Începe studiul**.
+## Utilizare
 
-### Consola actuală și testele native
+Deschide [STACKLAB în browser](http://127.0.0.1:8174/) și alege **Începe studiul** în Observator. Pentru o temă anume, selectează un pachet din Bibliotecă. Poți corecta răspunsul până când apeși **Verifică răspunsul**.
+
+După o încercare fără ajutor, alege **Explorează vizual** pe verso-ul cardurilor cu simulare, chiar dacă ai răspuns greșit. Poți opri redarea, schimba viteza sau reveni la un pas anterior fără a modifica evaluarea.
+
+Colecția și progresul rămân în browser. Exportă o copie JSON înainte să schimbi dispozitivul sau să ștergi datele site-ului. Limita la import este de 8 MiB.
+
+## Arhitectură
+
+Motorul [C++20](src/core) gestionează pachetele, cardurile și sesiunile. CMake îl compilează pentru consolă și, prin Emscripten, pentru browser. Interfața React și TypeScript comunică prin [Embind și JSON](docs/wasm.md) cu modulul WebAssembly. IndexedDB păstrează datele web separat de colecția consolei.
+
+[Arhitectură](docs/ARHITECTURA.md) · [Catalog](content/samples.ts) · [Simulatoare](web/src/features/interactive) · [Istoricul proiectului](docs/ISTORIC.md)
+
+## Dezvoltare și testare
+
+Pentru dezvoltare, înlocuiește `--branch v0.3.0` cu `--branch develop` în comanda de clonare.
+
+După compilarea WebAssembly, `npm run build` verifică TypeScript și generează aplicația de producție în `build/site/`. Playwright pornește automat serverul de previzualizare pe portul 8175.
+
+```bash
+npm run build
+npx playwright install chromium
+npm test -- --workers=3
+```
+
+Pentru consola nativă și testele CTest sunt suficiente instrumentele C++ și antetele nlohmann/json.
 
 ```bash
 cmake -S . -B build/native -DBUILD_TESTING=ON
@@ -56,30 +113,12 @@ ctest --test-dir build/native --output-on-failure
 ./build/native/flashcards
 ```
 
-Consola salvează în `stacklab.json`. Pentru prototipul original, cu date doar în memorie, folosește GCC și libstdc++.
+## Direcții de dezvoltare
 
-```bash
-mkdir -p build
-g++ -std=c++20 legacy/main.cpp -o build/original
-./build/original
-```
+[v0.3.0 — Învățare interactivă](RELEASE_NOTES.md) este un pre-release. Următoarea prioritate este modernizarea interfeței și a experienței de studiu. **Memory Lab** și **Debug Arena** sunt planificate pentru explorarea memoriei și exersarea depanării.
 
-### Versiunea de producție și testele în Chromium
+[Jurnalul modificărilor](CHANGELOG.md) · [Planul de dezvoltare](docs/PLAN_DE_DEZVOLTARE.md)
 
-După compilarea WebAssembly, rulează comenzile de mai jos. Playwright pornește automat serverul de previzualizare.
+## Licență
 
-```bash
-npm run build
-npx --no-install playwright install chromium --only-shell
-npm test
-```
-
-## Documentație și direcție
-
-[Arhitectură](docs/ARHITECTURA.md) · [Starea proiectului](docs/STAREA_PROIECTULUI.md) · [Ghid C++](docs/ghid.md) · [Contract WebAssembly](docs/wasm.md)
-
-[Planul de dezvoltare](docs/PLAN_DE_DEZVOLTARE.md) documentează etapele finalizate și modulele planificate. [Viziunea](docs/VIZIUNE.md) include explorarea hardware în RECALL OS, planeta procedurală Silicon World din MEMORY FORGE și laboratoarele MEMORY LAB și DEBUG ARENA. Aceste module sunt planificate.
-
-## Autor
-
-Proiect educațional individual dezvoltat de [crispy-source](https://github.com/crispy-source).
+STACKLAB este dezvoltat de [crispy-source](https://github.com/crispy-source). Proiectul nu are o licență declarată. Dependențele și materialele de referință au condiții proprii de utilizare.

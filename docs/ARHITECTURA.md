@@ -41,7 +41,7 @@ La import, modelul păstrează o copie a stării motorului pentru restaurare dac
 
 ## Compilare și distribuție
 
-[CMake](../CMakeLists.txt) construiește biblioteca `stacklab_core`. Pentru browser, Emscripten generează `stacklab.mjs` și `stacklab.wasm` în `build/wasm/module/`. [Vite](../vite.config.mts) servește aceste resurse la rădăcina site-ului și le copiază în `build/site/`. Paginile `web/index.html` și `web/demo.html` încarcă punctele de intrare din `web/src/`. Prototipul din [legacy](../legacy) se compilează separat.
+[CMake](../CMakeLists.txt) construiește biblioteca `stacklab_core`. Pentru browser, Emscripten generează `stacklab.mjs` și `stacklab.wasm` în `build/wasm/module/`. [Vite](../vite.config.mts) servește aceste resurse la `/` în dezvoltare și le copiază în `build/site/` pentru publicare sub `/stacklab/`. Paginile `web/index.html` și `web/demo.html` încarcă punctele de intrare din `web/src/`. Prototipul din [legacy](../legacy) se compilează separat.
 
 ## Evaluare și progres
 

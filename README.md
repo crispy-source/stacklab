@@ -6,6 +6,11 @@
   <img alt="WebAssembly" src="https://img.shields.io/badge/WebAssembly-654FF0?style=for-the-badge&amp;logo=webassembly&amp;logoColor=white">
   <img alt="Pre-release v0.3.0" src="https://img.shields.io/badge/Pre--release-v0.3.0-BEF264?style=for-the-badge">
 </p>
+<p align="center">
+  <a href="https://crispy-source.github.io/stacklab/"><img alt="Accesează aplicația" src="https://img.shields.io/badge/Acceseaz%C4%83%20aplica%C8%9Bia-BEF264?style=for-the-badge"></a>
+  <br>
+  <em>Publicarea pe GitHub Pages este în curs de pregătire.</em>
+</p>
 
 STACKLAB este o platformă educațională în limba română pentru studiul limbajului C++, al algoritmilor și al structurilor de date. Exercițiile combină verificarea răspunsurilor cu explicații și, pentru anumite probleme, cu simulări pas cu pas ale execuției.
 
@@ -112,6 +117,14 @@ cmake --build build/native -j 3
 ctest --test-dir build/native --output-on-failure
 ./build/native/flashcards
 ```
+
+## Publicare pe GitHub Pages
+
+După `npm run wasm` și `npm run build`, rulează `npm run serve` și verifică [previzualizarea locală](http://127.0.0.1:8175/stacklab/). Dacă portul 8175 este ocupat de o versiune veche, poți rula testele pe alt port cu `STACKLAB_PREVIEW_PORT=18175 npm test`.
+
+1. La prima publicare, selectează **GitHub Actions** în **Settings → Pages → Build and deployment → Source**.
+2. Integrează modificările verificate din `develop` în `main`. La fiecare push în `main`, [workflow-ul de publicare](.github/workflows/deploy.yml) compilează motorul și aplicația, apoi publică doar `build/site/`.
+3. Urmărește **Actions → Publicare STACKLAB** și verifică aplicația la adresa indicată de etapa `deploy`. Pentru republicare manuală, alege **Run workflow** pe `main`.
 
 ## Direcții de dezvoltare
 

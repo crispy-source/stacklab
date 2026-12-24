@@ -70,7 +70,7 @@ for (const id of [
       if (r.status() >= 400) errors.push(r.url())
     })
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto("/")
+    await page.goto("./")
     const e = await lesson(page, id)
     if (e.options) await page.getByRole("radio").nth(e.options.indexOf(e.answer)).check()
     else await page.getByLabel("Răspunsul tău").fill(e.answer)

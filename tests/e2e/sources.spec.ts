@@ -10,7 +10,7 @@ for (const width of [390, 1440])
       if (msg.type() === "error") errors.push(msg.text())
     })
     await page.setViewportSize({ width, height: 900 })
-    await page.goto("/")
+    await page.goto("./")
     await page.getByRole("navigation").getByText("Bibliotecă").click()
     await page.getByRole("button", { name: "Admitere · Informatică", exact: true }).click()
     const row = page.locator(".cardLine").filter({ hasText: "UniBuc 2026" }).first()
@@ -68,7 +68,7 @@ for (const width of [390, 1440])
     const data={version:1,nextId:3,decks:[{id:1,title:"Aprofundare C++",cards:[{...material(item),id:2,history:[]}]}],
       web:{curriculum:5,last:1,runs:{}}}
     await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
-    await page.goto("/")
+    await page.goto("./")
     await page.locator(".launch").click()
     await page.getByText("Pornește sesiunea").click()
     for(const face of ["front","reverse"]){

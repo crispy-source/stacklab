@@ -39,7 +39,7 @@ export class Engine {
 
 export async function connect() {
   try {
-    const url = "/stacklab.mjs"
+    const url = import.meta.env.BASE_URL + "stacklab.mjs"
     const { default: createModule }: typeof import("./stacklab.mjs") = await import(/* @vite-ignore */ url)
     const module = await createModule()
     return new Engine(new module.Engine())

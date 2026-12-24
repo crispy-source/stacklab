@@ -28,7 +28,7 @@ async function resume(page: Page, key: string, records: Visit[], legacy = false)
     web: { curriculum: 3, last: 1, runs: { 1: run }, records: [{ steps: records, elapsed: 0 }] },
   }
   await page.addInitScript((s) => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   await page.locator(".launch").click()
   const meta = [topics[e.topic][0], names[e.difficulty], "C++" + e.standard]
   for (const face of ["front", "reverse"])

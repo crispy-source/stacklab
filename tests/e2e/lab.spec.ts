@@ -5,7 +5,7 @@ function button(page: Page, name: string) {
   return page.getByRole("button", { name, exact: true })
 }
 async function open(page: Page) {
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator("main")).toBeVisible()
 }
 async function command(page: Page, line: string) {
@@ -203,7 +203,7 @@ test("atingere și reluare pe un ecran îngust", async ({ browser, baseURL }) =>
 
 test("aplicația anunță lipsa modulului C++", async ({ page }) => {
   await page.route("**/stacklab.wasm", (route) => route.abort())
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.getByRole("alert")).toContainText("Nu am putut deschide colecția")
   await expect(page.locator("main")).toHaveCount(0)
 })

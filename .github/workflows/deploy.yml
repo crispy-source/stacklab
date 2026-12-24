@@ -1,0 +1,58 @@
+name: Publicare STACKLAB
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Instalează dependențele native și Emscripten
+        env:
+          EMSDK_VERSION: '4.0.20'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake nlohmann-json3-dev
+          git clone --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk.git .tools/emsdk
+          .tools/emsdk/emsdk install "$EMSDK_VERSION"
+          .tools/emsdk/emsdk activate "$EMSDK_VERSION"
+      - run: npm ci
+      - name: Compilează motorul WebAssembly
+        run: |
+          source .tools/emsdk/emsdk_env.sh
+          npm run wasm
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: build/site/
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

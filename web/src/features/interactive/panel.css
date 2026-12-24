@@ -1,0 +1,1382 @@
+dialog.explorer::backdrop {
+  backdrop-filter: none;
+  background:
+    radial-gradient(
+      760px 420px at 50% 18%,
+      color-mix(in srgb, var(--accent, #ffb547) 10%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(600px 420px at 20% 85%, #bef2640b, transparent 70%), #040609f7;
+}
+dialog.explorer[data-family="CORE"] {
+  --accent: #dce4ec;
+}
+dialog.explorer[data-family="MEMORY"] {
+  --accent: #22d3ee;
+}
+dialog.explorer[data-family="NEXUS"] {
+  --accent: #bb81ff;
+}
+dialog.explorer[data-family="LOGIC"] {
+  --accent: #ffb547;
+}
+dialog.explorer[open] {
+  --lime: #bef264;
+  --tile: #111723;
+  --muted: #9baac0;
+  --rim: 1px solid #ffffff15;
+  --ambient: color-mix(in srgb, var(--accent) 8%, transparent);
+  --tint: color-mix(in srgb, var(--accent) 18%, transparent);
+  --glow: color-mix(in srgb, var(--accent) 38%, transparent);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion: 360ms;
+  width: min(1124px, 96vw);
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: none;
+  perspective: 1600px;
+}
+.simShell {
+  position: relative;
+  max-height: 96dvh;
+  overflow: hidden;
+  padding: 0 24px 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "head head" "title buttons" "work work" "track track" "why why";
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  border: none;
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      620px circle at 50% 50%,
+      color-mix(in srgb, var(--accent) 3%, transparent),
+      transparent 60%
+    ),
+    #0a0d14;
+  box-shadow:
+    0 35px 90px #000c,
+    0 0 50px var(--ambient);
+  text-align: left;
+  color: #f3f6fb;
+  isolation: isolate;
+}
+.simShell > p {
+  padding: 32px 72px 32px 24px;
+  grid-area: work;
+}
+/* Keep the perspective origin fixed and the reflective layers outside hit testing. */
+dialog.explorer[open]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: -1;
+  box-shadow: 0 0 72px #bef26442;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+dialog.explorer:has([data-complete="true"])::after {
+  opacity: 1;
+}
+.simMetal,
+.simReflection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 3;
+}
+.simMetal {
+  container-type: size;
+  padding: 1.5px;
+  mask:
+    linear-gradient(black, black) content-box,
+    linear-gradient(black, black);
+  mask-composite: exclude;
+}
+.simMetal:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  width: calc(hypot(100cqw, 100cqh) + 10px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    #292f39,
+    var(--accent) 55deg,
+    #bef26499 95deg,
+    #232730 150deg,
+    #242732 260deg,
+    var(--accent) 320deg,
+    #272b33
+  );
+}
+.simReflection {
+  background: radial-gradient(620px circle at var(--mx, 50%) var(--my, 50%), var(--ambient), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .simShell[data-tilt] .simReflection {
+    opacity: 0.8;
+  }
+}
+.simPlate {
+  z-index: 1;
+}
+.simHead {
+  position: relative;
+  overflow: hidden;
+}
+.simHead:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, #ffffff10 50%, transparent 65%);
+  transform: translateX(-80%);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .simShell {
+    transition: transform 0.25s ease-out;
+  }
+  .simShell[data-tilt] {
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+  }
+  .simMetal:before {
+    transform: translate(-50%, -50%) rotate(calc((var(--ry, 0deg) - var(--rx, 0deg)) * 70));
+    transition: transform 0.55s var(--ease);
+  }
+  .simHead:after {
+    animation: simFoil 6s ease-in-out infinite alternate;
+  }
+}
+@keyframes simFoil {
+  to {
+    transform: translateX(80%);
+  }
+}
+.simHead {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -24px;
+  padding: 0 59px 0 22px;
+  height: 48px;
+  background:
+    linear-gradient(105deg, transparent 35%, #ffffff0d, transparent 65%), linear-gradient(#1d2533, #10151f);
+  border-bottom: var(--rim);
+  font: 600 12px var(--mono);
+  color: var(--muted);
+}
+.simHead b {
+  font: 700 13px var(--head);
+  letter-spacing: 0.07em;
+  color: #fff;
+}
+.simHead b:before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--lime);
+  margin: 0 10px 3px 0;
+  box-shadow: 0 0 12px #bef2648c;
+}
+.simSegments {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+.simSegments i {
+  width: 7px;
+  height: 12px;
+  background: #ffffff1a;
+  transform: skewX(-14deg);
+  border-radius: 1.5px;
+}
+.simSegments i:after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+.simSegments [data-on="true"]:after {
+  opacity: 1;
+}
+.simHead[data-complete="true"] .simSegments i:after {
+  background: var(--lime);
+  box-shadow: 0 0 10px #bef264ab;
+}
+.simPlate {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(#070a0f, #131a26);
+  border-bottom: 2px solid var(--accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 16px 100%);
+  font: 700 12px/40px var(--mono);
+  letter-spacing: 0.18em;
+  width: 196px;
+  text-align: center;
+}
+.explorer .exitExplorer {
+  top: 2px;
+  right: 5px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  color: #b9c5d6;
+}
+.explorer small {
+  font: 600 11px/1.5 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.simTitle {
+  grid-area: title;
+  margin: 19px 0 16px;
+}
+.simTitle small,
+.simWhy small {
+  color: var(--accent);
+}
+.simTitle h2 {
+  font: 700 21px/1.25 var(--head);
+  letter-spacing: -0.02em;
+  margin-top: 3px;
+}
+.simScroll {
+  grid-area: work;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.simWorkspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(340px, 0.92fr);
+  gap: 18px;
+}
+.simStage,
+.simRail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+  justify-content: space-between;
+}
+.simStage {
+  position: relative;
+  min-height: 315px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 38px 20px;
+  border-radius: 12px;
+  background: radial-gradient(460px 260px at 50% 45%, var(--ambient), transparent 72%), #06080d;
+  border: var(--rim);
+  box-shadow: inset 0 2px 20px #000c;
+}
+.simContext,
+.simMetric {
+  position: absolute;
+  text-align: center;
+  font: 500 12px/1.4 var(--mono);
+  color: var(--muted);
+  top: 14px;
+}
+.simMetric {
+  top: auto;
+  bottom: 14px;
+  color: var(--accent);
+  white-space: pre-wrap;
+}
+.simCode,
+.simGrowth {
+  background: #070a0f;
+  border: var(--rim);
+  border-radius: 11px;
+  padding: 10px 8px;
+}
+.simCode button {
+  display: none;
+}
+.simListing {
+  position: relative;
+  isolation: isolate;
+}
+.simListing i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 27px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--tint), transparent);
+  border-left: 3px solid var(--accent);
+  transition: transform var(--motion) var(--ease);
+  pointer-events: none;
+  z-index: -1;
+}
+.simListing > div {
+  height: 27px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+}
+.simListing code {
+  font: 500 13px/1.45 var(--mono);
+  color: #acbad0;
+  white-space: pre;
+  background: none;
+  padding: 0;
+}
+.simListing [aria-current] code {
+  color: #f3f6fb;
+}
+.simListing .keyword {
+  color: #fb7185;
+}
+.simListing .number {
+  color: #22d3ee;
+}
+.simListing .comment {
+  color: #94a3b8;
+}
+.simVars {
+  display: flex;
+  gap: 8px;
+}
+.simVars > div,
+.simQueue,
+.simOrder,
+.simBlocks {
+  background: var(--tile);
+  border: var(--rim);
+  box-shadow: inset 0 1px #ffffff0f;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.simVars > div {
+  flex: 1;
+  font: 500 11px var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.simVars > div {
+  position: relative;
+}
+.simVars i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid var(--accent);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 20px var(--tint),
+    0 0 14px var(--glow);
+}
+.simVars b {
+  display: block;
+  color: #f3f6fb;
+  font: 700 16px var(--mono);
+  margin-top: 4px;
+}
+.simVars > div:last-child b {
+  color: var(--accent);
+}
+.simStage .simVars {
+  width: 85%;
+}
+.simStage .simVars b {
+  font-size: 24px;
+}
+.simWhy {
+  grid-area: why;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 62px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #ffffff08;
+  border: var(--rim);
+  border-left: 3px solid var(--accent);
+  font: 500 14px/1.5 var(--head);
+  color: #dbe4f0;
+}
+.simWhy small {
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+.simWhy code {
+  font: 600 12px var(--mono);
+  color: var(--accent);
+  background: #ffffff0f;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+.simControls {
+  display: contents;
+}
+.simButtons {
+  grid-area: buttons;
+  align-self: end;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 7px;
+}
+.explorer .simButtons :is(button, select),
+.explorer .simCode button {
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  border-radius: 9px;
+  border: 1px solid #ffffff20;
+  background: var(--tile);
+  color: #f3f6fb;
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 4px 12px #0006;
+  padding: 0;
+  transition: transform 0.18s;
+}
+.explorer .simButtons button {
+  display: grid;
+  place-items: center;
+}
+.explorer .simButtons .primary {
+  width: 46px;
+  background: #bef26429;
+  color: var(--lime);
+  border-color: #bef264a6;
+  box-shadow:
+    inset 0 1px #fff3,
+    0 0 22px #bef26440;
+}
+.simButtons .primary svg {
+  fill: currentColor;
+}
+.explorer .simButtons button:enabled:hover {
+  border-color: #ffffff60;
+  transform: translateY(-1px);
+}
+.explorer .simButtons button:enabled:active,
+.explorer .simCode button:active,
+.explorer .exitExplorer:active {
+  transform: scale(0.94);
+  transition-duration: 80ms;
+}
+.simButtons button:disabled {
+  opacity: 0.42;
+}
+.explorer .simButtons select {
+  width: 72px;
+  padding: 0 6px;
+  font: 600 12px var(--mono);
+}
+.simTrack {
+  grid-area: track;
+  position: relative;
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+.simTrack:before,
+.simTrack i {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffffff15;
+}
+.simTrack i {
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--accent), var(--lime));
+  box-shadow: 0 0 14px var(--glow);
+  transition: transform var(--motion) var(--ease);
+}
+.simTrack:active i {
+  transition: none;
+}
+.simTrack i:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 12px var(--accent);
+  opacity: 0.15;
+  transition: opacity 0.2s;
+}
+.simTrack:is(:hover, :focus-within) i:after {
+  opacity: 0.65;
+}
+.explorer .simTrack input {
+  position: relative;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.simTrack input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 12px #bef264ab;
+}
+.simTrack input::-moz-range-thumb {
+  background: var(--lime);
+  border: none;
+  box-shadow: 0 0 12px #bef264ab;
+}
+.explorer :focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+.explorer .simScroll:focus-visible,
+.explorer input:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Vector */
+.simBand {
+  position: relative;
+  width: min(400px, 84%);
+  font: 600 12px var(--mono);
+}
+.simBand[data-size="6"] {
+  width: min(480px, 95%);
+}
+.simCells {
+  position: relative;
+  display: flex;
+  height: 76px;
+  text-align: center;
+}
+.simCells > div {
+  flex: 1;
+  position: relative;
+  transition:
+    opacity var(--motion),
+    transform var(--motion) var(--ease);
+}
+.simCells > div:before {
+  content: "";
+  position: absolute;
+  inset: 0 6px;
+  border-radius: 12px;
+  background: linear-gradient(#1a2232, #101520);
+  border: 1px solid #ffffff20;
+  border-bottom: 4px solid #090c12;
+  box-shadow:
+    inset 0 1px #ffffff20,
+    0 10px 22px #0007;
+}
+.simCells span {
+  position: absolute;
+  left: 15px;
+  top: 6px;
+  font-size: 11px;
+  color: #a6b3c9;
+}
+.simCells b {
+  position: absolute;
+  left: 0;
+  line-height: 76px;
+  font-size: 21px;
+  transition:
+    transform var(--motion) var(--ease),
+    opacity var(--motion),
+    translate var(--motion);
+}
+.simCells .excluded {
+  opacity: 0.55;
+}
+.simCells > div.compare {
+  transform: translateY(-7px) scale(1.04);
+}
+.simCells b.compare {
+  translate: 0 -7px;
+}
+.simCells > div:after {
+  content: "";
+  position: absolute;
+  inset: 0 6px;
+  border-radius: 12px;
+  opacity: 0;
+  box-shadow: 0 0 32px #ffb54760;
+  transition: opacity var(--motion);
+}
+.simCells > div.compare:after {
+  opacity: 1;
+}
+.simCells > div.compare:before {
+  background: radial-gradient(circle at 50% 0%, var(--glow), transparent 75%), #17191c;
+  border-color: var(--accent);
+  border-bottom-color: color-mix(in srgb, var(--accent) 55%, black);
+  box-shadow: inset 0 1px #ffffff40;
+}
+/* The result of lower_bound is a boundary, including the position after the last cell. */
+.simCells em {
+  position: absolute;
+  left: 0;
+  top: -3px;
+  height: 110%;
+  opacity: 0;
+  transition:
+    transform var(--motion) var(--ease),
+    opacity var(--motion);
+}
+.simCells em:before {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 100%;
+  background: var(--lime);
+  box-shadow: 0 0 14px var(--lime);
+  border-radius: 4px;
+}
+.simShell:has([data-complete="true"]) :is(.simCells em, .simMetric) {
+  opacity: 1;
+  color: var(--lime);
+  text-shadow: 0 0 12px #bef26480;
+}
+.simShell:has([data-complete="true"]) .simBand :is(.dr, .st) {
+  color: var(--lime);
+}
+.simCells i,
+.simCells:before {
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  height: 7px;
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #22d3ee, var(--accent));
+  box-shadow: 0 0 16px var(--glow);
+  transform-origin: left;
+  transition: transform var(--motion) var(--ease);
+}
+.simCells:before {
+  content: "";
+  background: #ffffff0d;
+  box-shadow: none;
+}
+.simBand strong {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 24px);
+  text-align: center;
+  transition:
+    transform var(--motion) var(--ease),
+    opacity var(--motion);
+  color: white;
+  white-space: nowrap;
+}
+.simBand strong[aria-hidden="true"] {
+  opacity: 0;
+}
+.simBand strong span {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--tint);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 20px var(--glow);
+}
+.simBand strong:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 15px;
+  width: 2px;
+  background: linear-gradient(var(--accent), transparent);
+}
+.simBand :is(.dr, .st) {
+  top: calc(100% + 28px);
+  bottom: auto;
+  color: #22d3ee;
+}
+.simBand :is(.dr, .st) span {
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+.simBand :is(.dr, .st):after {
+  top: -10px;
+  height: 8px;
+  background: #22d3ee;
+}
+.simBand .dr[data-closed="true"] {
+  margin-top: 18px;
+}
+.simBand .dr[data-closed="true"]:after {
+  display: none;
+}
+.simShell:has([data-complete="true"]) .simBand .st:after {
+  background: var(--lime);
+}
+/* Arbore și graf */
+.simTree {
+  width: 100%;
+  overflow: auto;
+}
+.simDiagram {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.simStage > .simDiagram {
+  max-height: 300px;
+}
+.simDiagram g {
+  transition: opacity var(--motion);
+}
+.simDiagram g[aria-hidden="true"] {
+  opacity: 0;
+}
+.simEdge path {
+  fill: none;
+  stroke: #353d4c;
+  stroke-width: 2.5;
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--motion) var(--ease);
+}
+.simEdge[aria-hidden="true"] path {
+  stroke-dashoffset: 100;
+}
+.simEdge.taken path {
+  stroke: #34d399;
+}
+.simEdge.lit path {
+  stroke: var(--accent);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+.simEdge path.spark {
+  opacity: 0;
+  stroke-width: 8;
+  stroke: #fff;
+  stroke-dasharray: 0.5 100;
+  stroke-dashoffset: -57;
+}
+.simEdge.flow .spark {
+  opacity: 1;
+  animation: travel calc(var(--motion) * 2.5) ease-in-out infinite;
+}
+.simEdge.flow.returning .spark {
+  animation-name: returnSpark;
+}
+@keyframes travel {
+  0% {
+    stroke-dashoffset: -15;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -85;
+    opacity: 0;
+  }
+}
+@keyframes returnSpark {
+  0% {
+    stroke-dashoffset: -85;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -15;
+    opacity: 0;
+  }
+}
+.simDiagram :is(circle, rect) {
+  fill: #111723;
+  stroke: #343f51;
+  stroke-width: 2;
+}
+.simDiagram text {
+  text-anchor: middle;
+  font: 600 18px var(--mono);
+  fill: #acb9ce;
+}
+.simDiagram .simCaption {
+  font: 500 15px var(--mono);
+}
+.simDiagram .done circle {
+  stroke: #34d399;
+  fill: #0c2926;
+}
+.simDiagram .seen circle {
+  stroke: var(--accent);
+  fill: color-mix(in srgb, var(--accent) 15%, #101522);
+}
+.simDiagram .done rect {
+  fill: #101620;
+  stroke: #445367;
+}
+.simDiagram .ancestor rect {
+  stroke: color-mix(in srgb, var(--accent) 55%, #111723);
+}
+.simDiagram .done .simCaption {
+  fill: #65e8c2;
+}
+.simDiagram .cut rect {
+  stroke: #fb7185;
+}
+.simDiagram .cut text {
+  fill: #ff95a6;
+}
+.simDiagram .solution rect {
+  stroke: var(--lime);
+}
+.simDiagram .solution text {
+  fill: var(--lime);
+}
+.simDiagram .active :is(circle, rect) {
+  fill: color-mix(in srgb, var(--accent) 26%, #11151d);
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.simDiagram g .simHalo {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px var(--accent));
+  transition: opacity var(--motion);
+}
+.simDiagram .active .simHalo {
+  opacity: 0.85;
+}
+.simDiagram .active.done rect,
+.simEdge.lit.returning path:first-child {
+  stroke: #65e8c2;
+}
+.simEdge.lit.returning path:first-child {
+  filter: drop-shadow(0 0 6px #34d399);
+}
+.simDiagram .active.done rect.simHalo {
+  filter: drop-shadow(0 0 6px #34d399);
+}
+.simDiagram :is(.active, .ancestor, .seen) text {
+  fill: #fff;
+}
+.simStack {
+  position: relative;
+  height: calc(var(--depth) * 38px);
+  margin-top: 5px;
+}
+.simFrame {
+  position: absolute;
+  inset: auto 0 calc(var(--slot) * 38px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 600 13px var(--mono);
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--tile);
+  border: var(--rim);
+  border-bottom: 2px solid #090c12;
+  transition:
+    transform var(--motion) var(--ease),
+    opacity var(--motion);
+}
+.simFrame b {
+  font: 500 12px var(--head);
+  color: #abbbcf;
+}
+.simFrame[data-top="true"] {
+  background: linear-gradient(90deg, var(--tint), transparent), #141d2b;
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--tint);
+}
+.simFrame[data-top="true"] b {
+  color: var(--accent);
+}
+.simFrame[data-return="true"] {
+  border-color: #65e8c2;
+  background: linear-gradient(90deg, #34d39930, #111723);
+}
+.simFrame[data-return="true"] b {
+  color: #65e8c2;
+}
+.simFrame[aria-hidden="true"] {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.simLegend {
+  font: 500 13px var(--head);
+  color: #adbad0;
+}
+.simBlocks {
+  display: flex;
+  gap: 14px;
+  color: var(--accent);
+}
+.simBlocks span {
+  transition: opacity var(--motion);
+}
+.simBlocks [aria-hidden="true"],
+.simTokens [aria-hidden="true"] {
+  opacity: 0;
+}
+.simNetwork {
+  display: grid;
+  gap: 10px;
+}
+.simNetwork .simVars {
+  order: 2;
+}
+.simQueue,
+.simOrder {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 13px var(--mono);
+}
+.simTokens {
+  height: 30px;
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.simTokens span {
+  position: absolute;
+  left: 0;
+  width: 38px;
+  text-align: center;
+  line-height: 30px;
+  transition:
+    transform var(--motion) var(--ease),
+    opacity var(--motion);
+}
+.simTokens span:before {
+  content: "";
+  position: absolute;
+  inset: 0 3px;
+  border-radius: 7px;
+  background: linear-gradient(var(--tint), var(--ambient));
+  border: 1px solid var(--accent);
+  border-bottom: 2px solid var(--glow);
+  box-shadow: 0 0 14px var(--tint);
+}
+.simQueue .simTokens span {
+  font-size: 12px;
+}
+.simNetwork:has(.simVars > div:only-child) .simTokens span {
+  width: 58px;
+}
+
+/* Inspector */
+.simGrid {
+  display: grid;
+  width: min(100%, 284px);
+  gap: 4px;
+  text-align: center;
+  font: 600 12px var(--mono);
+  color: var(--muted);
+}
+.simGrid > * {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+.simGrid .axis {
+  color: var(--lime);
+  background: #bef26424;
+}
+.simGrid b {
+  border: var(--rim);
+  border-bottom: 2px solid #090c12;
+  background: var(--tile);
+  opacity: 0.8;
+  transition:
+    opacity var(--motion),
+    transform var(--motion);
+}
+.simGrid .visited {
+  background: #dce4ec29;
+  border-color: #dce4ec73;
+  color: #dce4ec;
+  opacity: 1;
+}
+.simGrid b {
+  position: relative;
+}
+.simGrid b:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  box-shadow: 0 0 16px #bef26480;
+  border-radius: inherit;
+  transition: opacity var(--motion);
+}
+.simGrid .latest:after {
+  opacity: 1;
+}
+.simGrid .latest {
+  background: #bef26457;
+  border-color: var(--lime);
+
+  color: white;
+  transform: scale(1.14);
+  opacity: 1;
+}
+.simGrowth {
+  padding: 10px 16px;
+}
+.simGrowth small span {
+  text-transform: none;
+  color: var(--lime);
+}
+.simGrowth svg {
+  display: block;
+  height: 98px;
+  width: 100%;
+  margin-top: 6px;
+}
+.simGrowth text {
+  fill: #b8c5d6;
+  font: 12px var(--mono);
+  text-anchor: middle;
+}
+.simRail > .simVars {
+  order: 2;
+}
+
+@media (max-width: 900px) {
+  dialog.explorer[open] {
+    width: min(640px, 100vw);
+    max-height: 100dvh;
+  }
+  .simShell {
+    padding: 0 10px 10px;
+    grid-template-columns: 100%;
+    grid-template-areas: "head" "title" "work" "track" "why" "buttons";
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    max-height: 100dvh;
+  }
+  .simWorkspace {
+    display: block;
+  }
+  .simHead {
+    margin: 0 -10px;
+    padding: 0 58px 0 12px;
+  }
+  .simHead b {
+    font-size: 11px;
+  }
+  .simHead b:before {
+    width: 14px;
+    margin-right: 6px;
+  }
+  .simSegments {
+    display: none;
+  }
+  .simPlate {
+    width: 100px;
+    font-size: 11px;
+  }
+  .simTitle {
+    margin: 6px 5px 9px;
+  }
+  .simTitle h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+  .simTitle small {
+    font-size: 10px;
+  }
+  .simStage {
+    padding: 31px 8px;
+    min-height: 235px;
+    gap: 5px;
+  }
+  .simContext,
+  .simMetric {
+    font-size: 11px;
+    top: 8px;
+  }
+  .simMetric {
+    top: auto;
+    bottom: 8px;
+  }
+  .simStage > .simDiagram {
+    max-height: 195px;
+  }
+  .simRail {
+    margin-top: 7px;
+    gap: 6px;
+  }
+  .simCode {
+    padding: 4px 6px;
+  }
+  .explorer .simCode button {
+    display: block;
+    float: right;
+    width: auto;
+    padding: 0 10px;
+    font: 600 12px var(--mono);
+    color: var(--lime);
+    height: 44px;
+  }
+  .simCode[data-expanded="true"] .simListing {
+    clear: both;
+  }
+  .simListing code {
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .simListing > div {
+    padding: 0 6px;
+  }
+  .simCode[data-expanded="false"] .simListing {
+    margin-right: 66px;
+  }
+  .simCode[data-expanded="false"] .simListing > div:not([aria-current]) {
+    display: none;
+  }
+  .simCode[data-expanded="false"] [aria-current] {
+    height: auto;
+    min-height: 44px;
+    background: linear-gradient(90deg, var(--tint), transparent);
+    border-left: 2px solid var(--accent);
+    border-radius: 5px;
+  }
+  .simCode[data-expanded="false"] .simListing i {
+    display: none;
+  }
+  .simVars > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 6px 3px;
+  }
+  .simVars b {
+    margin: 0;
+  }
+  .simTrack {
+    height: 36px;
+  }
+  .simWhy {
+    font-size: 14px;
+    padding: 8px 10px;
+    height: 90px;
+    display: block;
+    overflow: auto;
+  }
+  .simWhy small {
+    display: block;
+    margin-bottom: 3px;
+  }
+  .simButtons {
+    justify-content: space-between;
+    margin: 9px 5px 0;
+  }
+  .explorer .simButtons :is(button, select) {
+    min-width: 44px;
+    height: 44px;
+  }
+  .explorer .simButtons .primary {
+    width: 18%;
+  }
+  .simBand {
+    font-size: 11px;
+  }
+  .simBand strong span {
+    padding: 3px 4px;
+  }
+  .simCells {
+    height: 64px;
+  }
+  .simCells b {
+    line-height: 68px;
+    font-size: 18px;
+  }
+  .simCells span {
+    left: 8px;
+    top: 4px;
+    font-size: 10px;
+  }
+  .simCells > div:before {
+    inset: 0 3px;
+  }
+  .simBand .dr[data-closed="true"] {
+    margin-top: 14px;
+  }
+  .simStack {
+    height: calc(var(--depth) * 24px);
+    margin: 0;
+  }
+  .simFrame {
+    bottom: calc(var(--slot) * 24px);
+    height: 22px;
+    font-size: 12px;
+  }
+  .simLegend {
+    font-size: 12px;
+  }
+  .simNetwork {
+    gap: 6px;
+  }
+  .simQueue,
+  .simOrder {
+    padding: 5px 9px;
+  }
+  .simGrid {
+    gap: 3px;
+    width: min(100%, 202px);
+    font-size: 11px;
+  }
+  .simGrowth {
+    padding: 5px 12px;
+  }
+  .simGrowth svg {
+    height: 72px;
+    margin: 0;
+  }
+}
+@media (max-width: 380px) {
+  .simListing > div {
+    height: auto;
+    min-height: 27px;
+  }
+  .simListing i {
+    display: none;
+  }
+  .simListing [aria-current] {
+    background: var(--tint);
+  }
+  .simContext,
+  .simMetric {
+    position: static;
+  }
+  .simStage {
+    padding: 6px;
+  }
+  .simBand {
+    margin-block: 55px 69px;
+  }
+  .simHead {
+    font-size: 10px;
+  }
+  .simPlate {
+    width: 80px;
+  }
+}
+@media (max-height: 540px) {
+  .simHead,
+  .simPlate,
+  .simTitle small {
+    display: none;
+  }
+  .simWhy {
+    height: 22dvh;
+    overflow: auto;
+  }
+  .simTitle {
+    margin: 8px 52px 10px 0;
+  }
+  .simTrack {
+    height: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explorer *,
+  .explorer *:before,
+  .explorer *:after,
+  dialog.explorer[open]:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.explorer[data-family="LOGIC"] .simTitle small:before {
+  content: "LOGIC · ";
+}
+.explorer[data-family="NEXUS"] .simTitle small:before {
+  content: "NEXUS · ";
+}
+.explorer[data-family="CORE"] .simTitle small:before {
+  content: "CORE · ";
+}
+.explorer[data-family="MEMORY"] .simTitle small:before {
+  content: "MEMORY · ";
+}
+@media (max-width: 380px) {
+  .explorer[data-family] .simTitle small:before {
+    content: none;
+  }
+}
+.simSchedule,
+.simCompare {
+  font: 500 13px var(--head);
+  background: var(--tile);
+  border: var(--rim);
+  color: var(--accent);
+  border-radius: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+.simSchedule[aria-pressed="true"],
+.simCompare[aria-pressed="true"] {
+  background: var(--tint);
+}
+.simMatrix {
+  display: flex;
+  width: min(100%, 360px);
+  gap: 4px;
+}
+.simMatrix span {
+  flex: 1;
+  background: var(--tile);
+  border: var(--rim);
+  border-radius: 8px;
+  text-align: center;
+  font: 600 16px/36px var(--mono);
+  transition:
+    background var(--motion),
+    transform var(--motion);
+}
+.simMatrix [aria-current] {
+  background: var(--tint);
+  color: var(--accent);
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}

@@ -1,53 +1,12 @@
-import type { SampleDeck } from "../samples"
-
-export const iterators: SampleDeck = {
-  title: "Iteratori și algoritmi",
-  tags: ["STL", "Algoritmi"],
-  cards: [
-    [
-      "Ce poziție reprezintă end()?",
-      "Poziția de după ultimul element.",
-      "Nu o dereferenția. Pentru un container gol, begin() și end() coincid.",
-    ],
-    [
-      "Ce înseamnă intervalul [first, last)?",
-      "Include poziția first și exclude poziția last.",
-      "Dacă first == last, intervalul este gol.",
-    ],
-    [
-      "Ce întoarce std::find la eșec?",
-      "Iteratorul de sfârșit al intervalului primit.",
-      "Compară rezultatul cu last înainte să îl dereferențiezi.",
-      "auto it = std::find(v.begin(), v.end(), 7);",
-    ],
-    [
-      "Ce se întâmplă cu iteratorii la realocarea vectorului?",
-      "Toți iteratorii, pointerii și referințele către elemente sunt invalidați.",
-      "Elementele au fost mutate sau copiate în altă zonă de memorie.",
-    ],
-    [
-      "Cum continui iterarea după vector::erase?",
-      "Păstrezi iteratorul întors de erase.",
-      "Acesta indică elementul următor sau end() dacă ai șters ultimul element.",
-      "it = v.erase(it);",
-    ],
-    [
-      "Ce fel de iteratori cere std::sort?",
-      "Iteratori cu acces aleatoriu.",
-      "Un vector îi oferă. Pentru std::list există metoda sort().",
-      "std::sort(v.begin(), v.end());",
-    ],
-    [
-      "Cum amesteci un vector cu o sămânță fixă?",
-      "Transmiți un generator inițializat explicit către std::shuffle.",
-      "Aceeași implementare și aceleași intrări reproduc ordinea.",
-      "std::mt19937 rng(42);\nstd::shuffle(v.begin(), v.end(), rng);",
-    ],
-    [
-      "Ce calculează std::count_if?",
-      "Numărul elementelor pentru care predicatul este adevărat.",
-      "Fiecare element din interval este testat o dată.",
-      "auto n = std::count_if(v.begin(), v.end(),\n    [](int x) { return x > 0; });",
-    ],
-  ],
-}
+import {unit} from "../exercise"
+const m=unit("medium","iterators"),h=unit("hard","iterators")
+export const iterators=[
+m("end","choice","Un iterator indică ultimul element al unui vector nevid. Ce valoare are iteratorul după o singură incrementare?","La end()","Această poziție marchează sfârșitul. Nu mai există un element pe care să îl poți citi acolo.","",["La begin()","Tot la ultimul element"]),
+m("interval","trace","Câte elemente intră în intervalul [v.begin()+1, v.begin()+4) pentru un vector cu cinci elemente?","3","Prima poziție intră în interval, dar cea din dreapta rămâne în afară. Vizitezi indicii 1, 2 și 3."),
+m("find","fill","Cum verifici dacă valoarea 7 lipsește din intervalul [a, b) transmis lui std::find?","it == b","Dacă valoarea lipsește, find întoarce b. Acesta poate fi chiar sfârșitul containerului, unde citirea prin *it ar avea comportament nedefinit.","auto it=std::find(a,b,7);\nif (___) return;",["it == a","*it != 7"],"11"),
+h("realocare","bug","Iteratorul it indică primul element al unui std::vector<int> nevid. Ce se întâmplă cu it dacă apelul push_back provoacă o realocare?","Devine invalid chiar dacă era la început.","Realocarea mută elementele într-o zonă nouă de memorie. De exemplu, dacă vectorul conține 3 și 5, după adăugarea lui 8 primul element este tot 3. Vechiul iterator nu mai poate fi folosit pentru a-l citi. Obține un iterator nou prin v.begin().","auto it=v.begin();\nv.push_back(8);",["Rămâne valid fiindcă inserarea e la final.","Se mută automat la noua adresă."],"11"),
+h("erase","fill","Parcurgem vectorul v cu iteratorul it pentru a elimina toate valorile negative. Cum continuăm după o ștergere, dacă bucla nu are altă instrucțiune de incrementare?","it = v.erase(it)","În {−2, −1, 3}, după ștergerea lui −2, erase întoarce un iterator la −1. Un ++it suplimentar ar sări peste el. La ștergerea ultimului element primești end(), pe care nu îl poți incrementa. Iteratorul vechi este invalid.","if (*it < 0) { ___; } else ++it;",["v.erase(it); ++it","it = v.erase(it); ++it"]),
+h("sort-it","reason","De ce nu poți apela std::sort pe intervalul [lista.begin(), lista.end()) al unei std::list<int>?","Are nevoie de iteratori cu acces aleatoriu.","Iteratorii listei sunt bidirecționali. Poți avansa sau reveni cu un pas, dar nu poți calcula it + k în timp constant. Folosește lista.sort(), care poate reordona nodurile.","",["Are nevoie de elemente în memorie contiguă.","Are nevoie de un comparator explicit pentru int."]),
+h("shuffle","choice","Vectorul v a fost amestecat o dată cu secvența de mai jos. Cum putem reproduce rezultatul cu aceeași implementare a bibliotecii?","Refaci ordinea inițială și reinițializezi generatorul cu 42.","Pentru același șir inițial, generatorul trebuie să pornească din aceeași stare. Un apel anterior îi poate schimba starea. Implementări diferite ale lui std::shuffle pot produce permutări diferite.","std::mt19937 g(42);\nstd::shuffle(v.begin(),v.end(),g);",["Refaci ordinea inițială și continui cu generatorul deja folosit.","Reinițializezi generatorul și păstrezi ordinea amestecată."],"11"),
+m("predicate","output","Câte elemente din tabloul a îndeplinesc condiția testată de count_if?","2","Predicatul este funcția care decide dacă numeri elementul. Testul strict exclude zero și lasă doar 2 și 4.","int a[]={-1,2,0,4};\ncout << count_if(a,a+4,\n  [](int x){return x>0;});",undefined,"11")
+]

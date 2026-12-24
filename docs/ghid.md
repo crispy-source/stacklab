@@ -78,10 +78,10 @@ După Good urmat de Easy ai 2, apoi 6 zile. După Again ai 600 de secunde până
 
 ## Cum ajunge un clic la C++
 
-1. [study.tsx](../web/src/features/study/study.tsx) tratează clicul pe „Bine” sau tasta 3. [model.ts](../web/src/services/model.ts) citește ora și trimite evaluarea `Good`.
+1. [study.tsx](../web/src/features/study/study.tsx) tratează întoarcerea cardului. [model.ts](../web/src/services/model.ts) trimite comanda `reveal` pentru afișarea răspunsului.
 2. [engine.ts](../web/src/services/engine.ts) verifică tipurile la compilare și serializează cererea. Modulul `stacklab.mjs`, generat de Emscripten, instanțiază `stacklab.wasm`.
-3. Embind copiază șirul în memoria modulului. [wasm.cpp](../src/bindings/wasm.cpp) îl interpretează și cheamă `Engine::rate` din aceeași bibliotecă folosită de CLI.
-4. TypeScript primește JSON cu scadența în secunde. Înmulțește cu 1000 pentru `Date`, afișează ora locală și cere exportul pentru [IndexedDB](../web/src/storage/storage.ts). Formula de evaluare se află exclusiv în [engine.cpp](../src/core/engine.cpp).
+3. Embind copiază șirul în memoria modulului. [wasm.cpp](../src/bindings/wasm.cpp) îl interpretează și cheamă `Engine::reveal` din aceeași bibliotecă folosită de CLI.
+4. TypeScript primește răspunsul și salvează fața curentă în [IndexedDB](../web/src/storage/storage.ts). La revenirea la întrebare, `restore` păstrează ID-ul. Alegerea dificultății următoare nu apelează `rate`.
 
 Vezi [contractul](wasm.md) pentru mesaje și durata de viață. În [testele browserului](../tests/e2e/browser.spec.ts) compară cazul cu un modul funcțional cu cel în care descărcarea lui este blocată.
 

@@ -54,7 +54,7 @@ function Dialog({ item }: { item: Overlay }) {
         ? "Caută în colecție"
         : item.type === "confirm"
           ? item.title
-          : "Comenzi rapide"
+          : item.type === "tiers" ? "Nivelul artefactului · " + item.topic : "Comenzi rapide"
   const matches = (...s: string[]) => normalize(s.join(" ")).includes(normalize(query))
   return (
     <dialog
@@ -72,6 +72,20 @@ function Dialog({ item }: { item: Overlay }) {
             <X />
           </button>
         </div>
+        {item.type === "tiers" && (
+          <>
+            <p>Artefactul păstrează cel mai înalt nivel atins la acest concept. Dificultatea întrebării, pachetul și celelalte concepte din familie nu îi determină nivelul.</p>
+            <p>Pe față vezi nivelul de la începutul exercițiului, iar pe verso pe cel de după răspuns. Sub imagine vezi competența actuală.</p>
+            <ol type="I">
+              <li>Neexplorat.</li>
+              <li>În explorare după prima vizită.</li>
+              <li>În exersare după prima încercare fără ajutor.</li>
+              <li>Competență demonstrată prin două exerciții distincte rezolvate corect.</li>
+              <li>Competență consolidată prin trei exerciții distincte rezolvate corect, inclusiv unul mediu sau greu dacă există, și repetarea cu succes a unuia după cel puțin 24 de ore.</li>
+            </ol>
+            <p>Contează ultima încercare fără ajutor la fiecare exercițiu. O greșeală poate reduce competența actuală, dar păstrezi nivelul câștigat.</p>
+          </>
+        )}
         {item.type === "confirm" && (
           <>
             <p>{item.body}</p>
@@ -162,8 +176,10 @@ function Dialog({ item }: { item: Overlay }) {
               <kbd>Ctrl K</kbd> sau <kbd>⌘ K</kbd> deschide căutarea.
             </p>
             <p>
-              În studiu, apasă <kbd>Spațiu</kbd> pentru răspuns și <kbd>1</kbd> – <kbd>4</kbd> pentru
-              evaluare. Cu <kbd>Esc</kbd> revii în Observator.
+              În studiu, <kbd>Spațiu</kbd> sau <kbd>Enter</kbd> întoarce cardul și verifică răspunsul completat.
+              În câmpul de text, folosește <kbd>Enter</kbd> pentru confirmare. După răspuns, alege
+              nivelul următor cu <kbd>1</kbd> Ușor, <kbd>2</kbd> Mediu sau <kbd>3</kbd> Greu. Cu{" "}
+              <kbd>Esc</kbd> întrerupi sesiunea și revii în Observator.
             </p>
             <p>
               Fiecare pachet își păstrează sesiunea. Datele se salvează în acest browser. Din Bibliotecă
@@ -188,6 +204,7 @@ function App({ lab }: { lab: Lab }) {
   const [card, edit] = useState<Card>()
   const [item, modal] = useState<Overlay>()
   const [toast, setToast] = useState("")
+  const [setup, setSetup] = useState(false)
   const [view, setView] = useState(0)
   const heading = useRef<HTMLElement>(null)
   const timer = useRef(0)
@@ -223,7 +240,8 @@ function App({ lab }: { lab: Lab }) {
   }
   function start(d: Deck, all = false) {
     try {
-      lab.start(d, all)
+      setSetup(all || !lab.runs[d.id])
+      if (!all && lab.runs[d.id]) lab.resume(d)
       go("study", d)
     } catch (e) {
       notify(message(e))
@@ -324,7 +342,7 @@ function App({ lab }: { lab: Lab }) {
           ) : page === "editor" ? (
             <Editor />
           ) : page === "study" ? (
-            <Study />
+            <Study setup={setup} />
           ) : (
             <Terminal />
           )}

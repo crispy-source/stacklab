@@ -1,53 +1,12 @@
-import type { SampleDeck } from "../samples"
-
-export const containers: SampleDeck = {
-  title: "Containere STL",
-  tags: ["STL", "vector", "map"],
-  cards: [
-    [
-      "Cum sunt dispuse elementele unui std::vector<int>?",
-      "Contiguu în memorie.",
-      "Poți accesa direct un element prin indice în timp constant.",
-      "std::vector<int> v{2, 4, 8};\nint x = v[1]; // 4",
-    ],
-    [
-      "Care este diferența dintre size() și capacity()?",
-      "size() numără elementele, capacity() arată câte încap fără realocare.",
-      "reserve() poate crește capacitatea fără a crea elemente.",
-    ],
-    [
-      "Cum verifici un indice la accesul într-un vector?",
-      "Folosești at(), care aruncă std::out_of_range la un indice invalid.",
-      "În C++20, operator[] cere ca indicele să fie deja valid.",
-      "auto first = v.at(0);",
-    ],
-    [
-      "În ce ordine iterează std::map?",
-      "În ordinea cheilor definită de comparator.",
-      "Implicit, std::less ordonează crescător cheile întregi.",
-      "std::map<int, char> m{{2,'b'}, {1,'a'}};",
-    ],
-    [
-      "Cum găsește std::unordered_map o cheie?",
-      "Folosește o funcție hash pentru a selecta un compartiment, apoi compară cheile.",
-      "Coliziunile sunt posibile. Ordinea de parcurgere nu este garantată.",
-    ],
-    [
-      "Ce face operator[] pentru o cheie absentă din map?",
-      "Inserează cheia și construiește valoarea asociată.",
-      "Pentru int cu alocatorul implicit, valoarea inițială este zero. Folosește find pentru o citire fără inserare.",
-      "std::map<int,int> m;\n++m[7]; // 1",
-    ],
-    [
-      "Cum testezi existența unei chei în C++20?",
-      "Metoda contains(key) întoarce un bool.",
-      "Este disponibilă atât pentru map cât și pentru unordered_map.",
-      "if (meniu.contains(2)) meniu.at(2)();",
-    ],
-    [
-      "De ce poate fi eliminat alt card în eliminaCard()?",
-      "Lista pornește de la 0, dar funcția scade 1 din numărul introdus.",
-      "În prototip poți afișa i + 1. În STACKLAB selectăm cardul printr-un ID stabil.",
-    ],
-  ],
-}
+import {unit} from "../exercise"
+const m=unit("medium","containers"),h=unit("hard","containers"),hash=unit("hard","hash","11")
+export const containers=[
+m("contiguu","choice","Cum sunt așezate în memorie elementele unui std::vector<int> în C++03?","Unul după altul, fără spații între elemente","Dacă p este adresa primului element, p + 2 indică al treilea element, atunci când acesta există. Această dispunere se numește stocare contiguă. Un deque poate oferi și el acces direct după indice, deși folosește blocuri separate.","",["În noduri separate, legate prin pointeri","În blocuri distincte, fiecare cu elemente consecutive"],"03"),
+m("capacitate","output","Ce valoare afișează v.size() după apelul v.reserve(10)?","2","Inițial, vectorul are două elemente. reserve asigură spațiu pentru cel puțin zece, dar nu adaugă elemente. size() indică numărul de elemente existente, iar capacity() arată câte încap fără realocare.","vector<int> v(2);\nv.reserve(10);\ncout << v.size();"),
+m("verificare","fill","Cum accesezi elementul de indice i din vectorul v dacă vrei ca un indice invalid să provoace o excepție?","v.at(i)","Dacă poziția lipsește, at aruncă std::out_of_range. Pentru v[i] trebuie să te asiguri singur că indicele este valid.","vector<int> v(4); int i=2;\ncout << ___;",["v[i]","*(v.begin()+i)"]),
+m("ordine-map","output","Ce valoare afișează expresia m.begin()->first după cele două inserări?","1","Perechile sunt (9, 2) și (1, 7). În acest map, cheile se parcurg în ordine crescătoare. begin() indică perechea (1, 7), iar first este cheia 1.","map<int,int> m;\nm[9]=2; m[1]=7;\ncout << m.begin()->first;"),
+hash("compartiment","reason","Într-un std::unordered_map, două chei distincte au același cod de dispersie (hash). Cum stabilește find care dintre ele este cea căutată?","Verifică egalitatea cu cheile candidate.","Codul de dispersie determină compartimentul în care se caută. Când două chei au același cod, apare o coliziune. Dacă 12 și 22 au același cod, căutarea lui 22 trebuie să verifice egalitatea cheilor pentru a exclude cheia 12.","",["Alege prima cheie cu același cod hash.","Compară valorile asociate cheilor."]),
+unit("medium","containers")("insertie-map","output","Ce afișează codul dacă în map nu există inițial cheia 7?","1","Prima evaluare a lui m[7] inserează perechea (7, 0). Operatorul ++ modifică valoarea asociată, iar al doilea acces găsește perechea (7, 1). Pentru a testa existența cheii fără inserare, folosește find.","map<int,int> m;\n++m[7]; cout << m[7];"),
+m("contains","fill","Cum verifici în C++20 dacă cheia 2 există, fără să modifici containerul sau să declanșezi o excepție la absența cheii?","m.contains(2)","contains întoarce false pentru o cheie absentă. În același caz, m[2] inserează o valoare zero, iar m.at(2) aruncă std::out_of_range. O cheie prezentă poate avea și ea valoarea zero.","map<int,int> m;\nbool exista = ___;",["m[2]","m.at(2)"],"20"),
+unit("medium","traversal")("eliminare","bug","Vectorul v conține, în ordine, elementele A, B și C. Utilizatorul introduce indicele nr = 1 pentru a șterge B. De ce este șters A?","Scazi 1 deși numerotarea începe de la 0.","Expresia v.begin() + 1 - 1 indică primul element. Dacă afișezi indici de la 0, verifică mai întâi că nr este valid și folosește v.erase(v.begin() + nr).","v.erase(v.begin() + nr - 1);",["erase șterge elementul dinaintea iteratorului primit.","v.begin() indică poziția dinaintea primului element."])
+]

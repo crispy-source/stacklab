@@ -1,51 +1,12 @@
-import type { SampleDeck } from "../samples"
-
-export const complexity: SampleDeck = {
-  title: "Complexitate și dispatch",
-  tags: ["Big O", "Funcții"],
-  cards: [
-    [
-      "Ce exprimă notația O(n)?",
-      "O limită superioară asimptotică liniară.",
-      "Pentru n suficient de mare, costul este cel mult o constantă înmulțită cu n.",
-    ],
-    [
-      "Ce cost are push_back pe un vector?",
-      "O(1) amortizat.",
-      "O realocare individuală poate cere O(n) mutări sau copii.",
-    ],
-    [
-      "Cât costă ștergerea primului element dintr-un vector?",
-      "O(n) pentru deplasarea celorlalte elemente.",
-      "Ștergerea ultimului element cu pop_back are cost constant.",
-    ],
-    [
-      "Cât costă o căutare în std::map?",
-      "O(log n) comparații de chei.",
-      "Costul unei comparații depinde de tipul cheii.",
-    ],
-    [
-      "Cât costă căutarea în std::unordered_map?",
-      "O(1) în medie și O(n) în cel mai rău caz.",
-      "Multe coliziuni pot obliga căutarea să examineze numeroase chei.",
-    ],
-    [
-      "Ce înseamnă function dispatch într-un meniu?",
-      "Selectarea și apelarea funcției asociate unei comenzi.",
-      "O hartă poate asocia o comandă numerică unei funcții.",
-      "if (auto it = menu.find(cmd); it != menu.end())\n    it->second();",
-    ],
-    [
-      "Ce poate stoca std::function<void()>?",
-      "Un obiect apelabil compatibil cu un apel fără argumente și rezultat ignorat.",
-      "În C++20 ținta trebuie să poată fi copiată. Poți folosi o funcție sau o lambda cu capturi.",
-      "std::function<void()> action = [&] { ++count; };",
-    ],
-    [
-      "De ce scriem meniu[1] = adaugaCard fără paranteze?",
-      "Pentru a păstra funcția în meniu pentru un apel ulterior.",
-      "Cu paranteze, funcția s-ar executa imediat. O funcție void nu produce o valoare de atribuit.",
-      "meniu[1] = adaugaCard;\nmeniu.at(1)();",
-    ],
-  ],
-}
+import {unit} from "../exercise"
+const m=unit("medium","cost"),h=unit("hard","cost"),f=unit("medium","functions")
+export const complexity=[
+m("limita","choice","Pentru date de dimensiune n, timpul de execuție al unui algoritm este T(n) = O(n). Ce putem deduce din această relație?","Există c > 0 astfel încât T(n) ≤ c · n pentru orice n suficient de mare.","Există o constantă c > 0 pentru care T(n) ≤ c · n de la un anumit n încolo. De exemplu, 3n + 5 ≤ 4n pentru n ≥ 5. Dublarea lui n nu implică dublarea exactă a timpului.","",["Există un prag de la care T(2n) = 2 · T(n) pentru orice n.","Există c > 0 astfel încât T(n) ≥ c · n pentru orice n suficient de mare."]),
+h("amortizat","reason","Adăugăm n întregi la sfârșitul unui std::vector<int> inițial gol. Care este cea mai strânsă limită superioară dintre cele date pentru costul amortizat al unui apel push_back?","O(1)","Când mai este loc, scriem doar numărul nou. Când spațiul se umple, vectorul poate muta și elementele vechi. De exemplu, dacă la fiecare realocare capacitatea se dublează, pentru primele 8 adăugări putem avea 1 + 2 + 4 = 7 mutări. În general, costul total crește liniar cu n. Împărțit la n, costul este constant, deși un singur apel poate costa mult.","",["O(n)","O(log n)"]),
+m("deplasari","trace","Câte elemente rămase își schimbă indicele când ștergi primul element dintr-un vector cu 9 valori?","8","Fiecare dintre celelalte opt valori avansează cu o poziție. De aici vine costul liniar al ștergerii de la început."),
+m("log-map","reason","Într-un std::map cu n chei, câte comparații poate face find în cazul cel mai defavorabil? Alege cea mai strânsă limită superioară dintre cele date.","O(log n)","Într-un arbore binar de căutare echilibrat, căutarea urmează o singură ramură la fiecare pas. De exemplu, pentru cheile de la 1 la 7 putem ajunge la 5 pe drumul 4 → 6 → 5. Un arbore perfect echilibrat are 3 niveluri la 7 chei și 4 la 15 chei. Numărul de niveluri crește logaritmic, iar numărul de comparații pe nivel este limitat de o constantă.","",["O(1)","O(n)"]),
+unit("hard","hash","11")("coliziuni","reason","Într-un std::unordered_map, toate cele n chei au același cod de dispersie. Căutăm o cheie absentă cu același cod. Cum crește timpul de căutare în cazul cel mai nefavorabil, dacă dispersia și fiecare comparație au cost constant?","Liniar","Cheile ajung în același compartiment. Pentru a exclude cheia căutată, poate fi necesară verificarea fiecărei chei din compartiment. La 100 de chei se pot face 100 de verificări. Costul mediu constant al căutării nu garantează un cost constant în acest caz.","",["Constant","Logaritmic"]),
+f("comanda","recall","În dicționarul meniu, fiecărei comenzi îi corespunde o funcție fără parametri. Ce se întâmplă dacă utilizatorul introduce o comandă cmd care nu există în meniu?","Cauți comanda cu find și apelezi it->second() numai dacă it diferă de meniu.end().","Pentru o cheie absentă, find întoarce meniu.end(). Condiția din if este falsă, așa că funcția nu se apelează. Spre deosebire de meniu[cmd], căutarea prin find nu introduce o comandă nouă.","if (auto it = meniu.find(cmd); it != meniu.end())\n  it->second();",undefined,"17"),
+unit("hard","functions","11")("apelabil","choice","Vrei să înregistrezi acțiuni de meniu în std::function<void()>. Ce tipuri de acțiuni poți stoca în C++11?","O funcție sau o lambda copiabilă, apelabilă fără argumente","Semnătura permite apelul fără argumente. Obiectul stocat trebuie să poată fi copiat. O lambda care capturează prin referință poate fi copiabilă, dar obiectul referit trebuie să existe când îl folosești.","",["Numai funcții libere sau expresii lambda fără capturi","Orice obiect apelabil fără argumente, chiar dacă se poate doar muta"]),
+f("paranteze","choice","Tabloul meniu conține pointeri la funcții fără parametri, cu tipul de retur void. De ce scriem adaugaCard fără paranteze în această atribuire?","Vrei să o apelezi abia când e aleasă opțiunea.","În această atribuire, numele funcției se convertește la un pointer. Expresia adaugaCard() ar executa funcția imediat, iar rezultatul void nu poate fi atribuit pointerului.","meniu[1] = adaugaCard;",["Parantezele ar salva adresa rezultatului în meniu.","Fără paranteze, funcția se execută la inițializarea meniului."])
+]

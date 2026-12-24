@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { SquareTerminal, Trash2, CornerDownLeft } from "lucide-react"
 import { useLab, count, message } from "../../context"
-import { ready } from "../../services/model"
+import {overview} from "../../services/knowledge"
 
 const commands = [
   ["help", "Afișează comenzile"],
@@ -30,14 +30,17 @@ export function Terminal() {
   function run(s: string) {
     const cards = lab.decks.flatMap((d) => d.cards)
     if (s === "help") return commands.map(([cmd, doc]) => cmd + "  —  " + doc).join("\n")
-    const total = cards.reduce((n, c) => n + c.history.length, 0)
-    if (s === "stats")
-      return [
+    if(s!=="stats")return command(s)
+    const progress=overview(lab)
+    const total=progress.attempts.length
+    return [
         lab.decks.length + " pachete",
         count(cards.length),
-        lab.decks.flatMap(ready).length + " de studiat",
+        progress.explored+" concepte explorate",
         total + (total === 1 ? " evaluare" : " evaluări"),
       ].join(" · ")
+  }
+  function command(s:string){
     if (s === "deck list")
       return (
         lab.decks.map((d) => "#" + d.id + "  " + d.title + " · " + count(d.cards.length)).join("\n") ||
@@ -53,6 +56,7 @@ export function Terminal() {
     if (add) {
       const d = lab.deck(+add[1])
       lab.write(d, {
+        difficulty: "medium",
         question: add[2].trim(),
         answer: add[3].trim(),
         tags: [],

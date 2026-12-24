@@ -26,7 +26,7 @@ flowchart TD
 | [web/src/services](../web/src/services) | Adaptorul încarcă modulul, tipizează apelurile și eliberează obiectul nativ. Modelul `Lab` păstrează metadatele web și sesiunile întrerupte. |
 | [web/src/features](../web/src/features) | Observator, bibliotecă, studiu, editor și terminal. [Componentele comune](../web/src/components) includ fețele cardului folosite în editor și studiu. |
 | [web/src/storage](../web/src/storage) | Serializează scrierile în IndexedDB prin `idb`. Verifică revizia în tranzacția de scriere și gestionează jurnalul temporar. |
-| [content](../content) | Definește pachetele demonstrative de fundamente, STL și algoritmi. Ordinea de inițializare este stabilită în [samples.ts](../content/samples.ts). |
+| [content](../content) | Definește cele șapte pachete, exercițiile, conceptele și sursele adaptărilor. Ordinea de inițializare este stabilită în [samples.ts](../content/samples.ts). |
 | [tests](../tests) | `cpp/` acoperă motorul, `integration/` verifică executabilul și furnizează exemplul v1 comun, iar `e2e/` exercită aplicația cu Playwright. |
 
 ## Traseul unei întrebări
@@ -46,3 +46,7 @@ La import, modelul păstrează o copie a stării motorului pentru restaurare dac
 ## Evaluare și progres
 
 [Catalogul](../content/samples.ts) identifică fiecare exercițiu prin ID și versiune. [Evaluatorul](../content/exercise.ts) verifică varianta aleasă, valoarea întreagă sau textul exact. [Progresul](../web/src/services/knowledge.ts) se recalculează din evenimentele distincte din `web.runs` și `web.records`. Numai răspunsurile independente contribuie la competențe. Formatul comun v1 și autoevaluările din motorul C++ rămân neschimbate.
+
+## Interactive Learning
+
+După o evaluare independentă, [registrul](../web/src/features/interactive/Explore.tsx) asociază cardul cu o vizualizare pe baza identificatorului, a versiunii și a conținutului. Interfața încarcă modulul la deschiderea simulării. [Trace Engine](../web/src/features/interactive/trace.ts) înregistrează pașii și verifică rezultatul față de cheia exercițiului. [Playback Controller](../web/src/features/interactive/playback.ts) gestionează redarea și navigarea între pași. Explorarea nu adaugă evenimente în jurnalul de progres.

@@ -176,8 +176,12 @@ export function Faces({
                     )}
                   </>
                 )}
-                {back && reverse && item && assess === item && step?.submission?.result && step.submission.assisted === false && (
-                  <Explore item={item} card={card} />
+                {back && item && assess === item && step && (
+                  <Explore
+                    item={item}
+                    card={card}
+                    available={!!(reverse && step.submission?.result && step.submission.assisted === false)}
+                  />
                 )}
                 {step && back && (
                   <button className="returnQuestion" onClick={turn}>

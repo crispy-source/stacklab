@@ -4,7 +4,7 @@ import type { Run } from "../../web/src/services/session"
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true })
 async function setup(p: Page) {
-  await p.goto("/")
+  await p.goto("./")
   await p.locator(".launch").click()
 }
 async function archive(p: Page) {
@@ -162,7 +162,7 @@ test("migrare v1 idempotentă, istoric intact și niveluri absente", async ({ pa
   const data = JSON.parse(readFileSync("tests/integration/v1.json", "utf8"))
   data.web = { last: 1, runs: { 1: { ratings: ["Good"], order: [3], revealed: true } } }
   await page.addInitScript((s) => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   for (let i = 0; i < 2; i++) {
     await button(page, "Continuă sesiunea").click()
     await expect(page.locator(".sessionProgress")).toContainText("02 / 02")
@@ -229,7 +229,7 @@ test("actualizare 2.5A o singură dată, inclusiv într-o sesiune în curs",asyn
   req.onupgradeneeded=()=>req.result.createObjectStore("collection").put({data:JSON.stringify(input),revision:1},"current")
   req.onsuccess=()=>req.result.close()
  },data)
- await page.goto("/")
+ await page.goto("./")
  for(let n=0;n<3;n++){
  await expect(page.locator(".launch")).toContainText("Continuă sesiunea")
  const a=await archive(page)
@@ -329,7 +329,7 @@ test("migrarea catalogului complet păstrează evaluarea poziției active", asyn
   const run = {steps:[step], order:[card.id], ratings:[], elapsed:20, topic:"", revealed:false, limit:5}
   const data = {version:1, nextId, decks, web:{last:1, runs:{1:run}}}
   await page.addInitScript(s => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("340")
   const migrated = await archive(page)
   expect(migrated.decks.map((d: {cards: unknown[]}) => d.cards.length)).toEqual([90,25,40,55,35,45,50])
@@ -355,7 +355,7 @@ test("colecția salvată cu 139 de carduri păstrează selecția și editările 
   personal.question = "Întrebarea mea"
   const data = {version:1, nextId, decks, web:{curriculum:1,last:1,runs:{}}}
   await page.addInitScript(s => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   for (let i=0; i<2; i++) {
     if (i) await page.reload()
     await expect(page.locator(".dial strong")).toHaveText("338")
@@ -392,7 +392,7 @@ test("catalogul inițial cu 139 primește și cele două exerciții omise, o sin
   personal.explanation = "Explicația mea"
   const data = {version:1, nextId, decks, web:{curriculum:1,last:1,runs:{}}}
   await page.addInitScript(s => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("340")
   const saved = await archive(page)
   expect(saved.decks[0].cards.slice(84,86).map((c:{exercise:string})=>c.exercise))
@@ -444,7 +444,7 @@ test("revizia 2.5D.2 păstrează colecția, selecția și istoricul la reîncăr
       .put({data:JSON.stringify(input),revision:1},"current")
     req.onsuccess = () => req.result.close()
   },data)
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("340")
   const saved = await archive(page)
   expect(saved.web).toEqual({...data.web,curriculum:6})
@@ -475,7 +475,7 @@ test("revizia nu reface ștergerile și nu înlocuiește textele personale", asy
   const data = {version:1,nextId:6,decks:[{id:1,title:"Iteratori și algoritmi",sample:true,cards}],
     web:{curriculum:2,last:1,runs:{}}}
   await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("138")
   const saved = await archive(page)
   expect(saved.decks[0].cards.slice(0,3)).toEqual(cards.map(({id,...c})=>({...c,id,bookmarked:false,
@@ -499,7 +499,7 @@ test("pilotul editorial păstrează istoricul, răspunsul în curs și edităril
   const data = {version:1,nextId:27,decks:[{id:1,title:"Pilot",sample:true,cards:[...cards,personal]}],
     web:{curriculum:3,last:1,runs:{1:run}, records:[]}}
   await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   const saved = await archive(page)
   expect(saved.decks[0].cards.slice(0,24)).toEqual(cards.map((c,i)=>({...c,...material(items[i])})))
   expect(saved.decks[0].cards[24]).toMatchObject({explanation:personal.explanation, question:personal.question})
@@ -535,7 +535,7 @@ test("3.0B.2A actualizează o colecție de 141 din IndexedDB o singură dată", 
     req.onupgradeneeded=()=>req.result.createObjectStore("collection").put({data:JSON.stringify(input),revision:1},"current")
     req.onsuccess=()=>req.result.close()
   },{version:1,nextId,decks,web})
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("340")
   const saved = await archive(page)
   expect(saved.web).toEqual({...web,curriculum:6})
@@ -557,7 +557,7 @@ test("3.0B.2A respectă ștergerile după migrare și nu dublează sursele exist
   const data = {version:1,nextId:3,decks:[{id:1,title:"Pregătire",sample:true,cards:[card]}],
     web:{curriculum:3,last:1,runs:{}}}
   await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("130")
   await button(page,"Bibliotecă").click()
   await page.locator(".folderName").filter({hasText:"Pregătire"}).click()
@@ -592,7 +592,7 @@ test("3.0B.3 migrează 201 → 340 o singură dată și păstrează sesiunea și
     req.onupgradeneeded=()=>req.result.createObjectStore("collection").put({data:JSON.stringify(input),revision:1},"current")
     req.onsuccess=()=>req.result.close()
   },{version:1,nextId,decks,web})
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("340")
   const saved=await archive(page)
   expect(saved.nextId).toBe(nextId+139)
@@ -616,7 +616,7 @@ test("3.0B.3 respectă pachetele eliminate și ID-urile deja importate",async({p
   const data={version:1,nextId:4,decks:[{id:1,title:"Doar STL",sample:true,cards}],
     web:{curriculum:4,last:1,runs:{}}}
   await page.addInitScript(s=>localStorage.setItem("stacklab.example.v1",s),JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("16")
   const saved=await archive(page)
   expect(saved.decks).toHaveLength(1)
@@ -652,7 +652,7 @@ test("3.0C.1 migrează 300 → 340 o singură dată, inclusiv grila activă cu t
     req.onupgradeneeded=()=>req.result.createObjectStore("collection").put({data:JSON.stringify(input),revision:1},"current")
     req.onsuccess=()=>req.result.close()
   },{version:1,nextId,decks,web})
-  await page.goto("/")
+  await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("340")
   const saved=await archive(page)
   expect(saved.nextId).toBe(nextId+40)

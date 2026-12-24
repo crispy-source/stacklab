@@ -21,7 +21,7 @@ for (const [width, height] of sizes) {
     })
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.goto("/")
+    await page.goto("./")
     if (width === 1440) await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" })
     const nav = async (name: string) => page.getByRole("navigation").getByText(name).click()
     const capture = async (name: string, fullPage = false) => {

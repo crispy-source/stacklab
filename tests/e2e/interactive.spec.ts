@@ -177,7 +177,7 @@ for (const [id, view, step] of [
       if (/View-|\/trace-/.test(r.url())) requests.push(r.url())
     })
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto("/")
+    await page.goto("./")
     const e = await lesson(page, id)
     const open = page.getByText("Explorează vizual")
     await expect(open).toHaveCount(0)
@@ -355,7 +355,7 @@ for (const [id, view, step] of [
 test("celelalte configurații și un card fără simulator", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/")
+  await page.goto("./")
   for (const id of [
     ...Object.keys(sequences).filter((id) => id !== "coada-stive"),
     "adm-inversiuni",
@@ -430,7 +430,7 @@ test("celelalte configurații și un card fără simulator", async ({ page }) =>
 })
 test("măsurare locală în timpul navigării prin arbore", async ({ page }) => {
   test.setTimeout(60000)
-  await page.goto("/")
+  await page.goto("./")
   const e = await lesson(page, "fib-apeluri")
   await page.getByRole("radio").nth(e.options!.indexOf(e.answer)).check()
   await page.getByText("Verifică răspunsul").click()
@@ -461,7 +461,7 @@ test("măsurare locală în timpul navigării prin arbore", async ({ page }) => 
 
 test("ajutorul exclude simulatorul și după reluare", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.goto("/")
+  await page.goto("./")
   await lesson(page, "ubb-insertie")
   await page.getByLabel("Arată soluția cu ajutor").click()
   const open = page.getByText("Explorează vizual")

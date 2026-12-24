@@ -12,7 +12,7 @@ test("toate cele șase formate acceptă corectarea ciornei și arată verdictul 
     if (msg.type() === "error") errors.push(msg.text())
   })
   await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.goto("/")
+  await page.goto("./")
   const formats = new Set<string>()
   for (const fail of [false, true]) {
     await page.setViewportSize(fail ? { width: 390, height: 844 } : { width: 1366, height: 768 })
@@ -69,7 +69,7 @@ test("toate cele șase formate acceptă corectarea ciornei și arată verdictul 
 })
 
 test("confirmare în timpul studiului, rotație și reîncărcare fără reevaluare", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("./")
   const e = await lesson(page, "temperatura")
   const radio = page.getByRole("radio").nth(e.options!.indexOf(e.answer))
   await radio.click()
@@ -118,7 +118,7 @@ test("confirmare în timpul studiului, rotație și reîncărcare fără reevalu
 
 test("dezvăluirea păstrează ciorna și marchează încercarea asistată", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.goto("/")
+  await page.goto("./")
   await lesson(page, "impartire")
   const field = page.getByLabel("Răspunsul tău")
   await field.fill("2")
@@ -143,7 +143,7 @@ test("dezvăluirea păstrează ciorna și marchează încercarea asistată", asy
   await expect(page.locator(".concepts details").first()).toContainText("În explorare")
 })
 test("răspuns cu tastatura și accesibilitatea exercițiilor", async ({ page }) => {
-  await page.goto("/")
+  await page.goto("./")
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" })
   const audit = async () => {
@@ -192,7 +192,7 @@ test("o evaluare veche salvată pe față se reia blocată și păstrează verdi
     web: { curriculum: 2, last: 1, runs: { 1: run } },
   }
   await page.addInitScript((s) => localStorage.setItem("stacklab.example.v1", s), JSON.stringify(data))
-  await page.goto("/")
+  await page.goto("./")
   await page.locator(".launch").click()
   const field = page.getByLabel("Răspunsul tău")
   await expect(field).toBeDisabled()
@@ -213,7 +213,7 @@ for(const width of [390,1440])test("3.0C.1 grile de complexitate la "+width,asyn
   page.on("console",msg=>{if(msg.type()==="error")errors.push(msg.text())})
   await page.setViewportSize({width,height:900})
   await page.emulateMedia({reducedMotion:"reduce"})
-  await page.goto("/")
+  await page.goto("./")
   const e=await lesson(page,width===390?"cost-matrice":"pereche-sortata")
   const option=width===390?"Θ(n)":e.answer
   const radio=page.getByRole("radio").nth(e.options!.indexOf(option))

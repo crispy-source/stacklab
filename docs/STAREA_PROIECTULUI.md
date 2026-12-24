@@ -1,5 +1,9 @@
 # STACKLAB · Starea proiectului
 
+## GitHub Pages
+
+[Fluxul de publicare](../.github/workflows/deploy.yml) este pregătit pentru `main`. Prima publicare rămâne neconfirmată. Verificarea locală sub `/stacklab/` a acoperit motorul WASM, navigarea, evaluarea, artefactele vizuale, simulatorul cu două stive și persistența IndexedDB după reîncărcare.
+
 ## Pregătirea versiunii v0.3.0 — Învățare interactivă
 
 Pre-release propus, fără tag publicat la momentul verificării. [Catalogul](../content/samples.ts) are 340 de carduri în șapte pachete, cu 334 de exerciții evaluabile (77 ușoare, 146 medii și 111 grele), 6 recapitulări și 33 de concepte. Cele 39 de ID-uri unice din [registru](../web/src/features/interactive/Explore.tsx) coincid cu toate cele 39 de selecții A din [inventar](INVENTAR_3.0C.2A.md).
@@ -44,7 +48,7 @@ Vezi [capturile etapei 2.4B la cinci rezoluții](screenshots/README.md).
 
 [Adaptorul IndexedDB](../web/src/storage/storage.ts) scrie colecția în baza `stacklab`, magazinul `collection`, cheia `current`. Salvările sunt serializate. O revizie verificată în tranzacția de scriere previne suprascrierea accidentală din altă filă. În caz de conflict, folosește exportul de recuperare înainte de reîncărcare. Un jurnal temporar în `sessionStorage` permite recuperarea la reîncărcarea imediată, în limita cotei browserului.
 
-Lipsa unei colecții declanșează inițializarea cu exemple și, dacă există la aceeași origine, importul salvării `stacklab.example.v1` din pagina veche. O colecție golită manual rămâne goală. Pagina veche este disponibilă separat la `/demo.html`. După migrare cele două aplicații nu sincronizează datele.
+Lipsa unei colecții declanșează inițializarea cu exemple și, dacă există la aceeași origine, importul salvării `stacklab.example.v1` din pagina veche. O colecție golită manual rămâne goală. Pagina veche este disponibilă separat la `/demo.html` în dezvoltare și `/stacklab/demo.html` în producție. După migrare cele două aplicații nu sincronizează datele.
 
 Exportul web adaugă metadate documentului v1. CLI-ul poate citi întrebările, răspunsurile și istoricul. O resalvare în CLI elimină extensiile web, inclusiv codul, etichetele, sesiunile și progresul pe concepte. Păstrează un export web separat. Importul din Bibliotecă înlocuiește colecția după confirmare și validare, cu o limită de 8 MiB per fișier.
 
@@ -102,7 +106,7 @@ npm test
 npm run serve
 ```
 
-`npm run build` verifică TypeScript și generează `build/site/` folosind și fișierele din `build/wasm/module/`. Playwright pornește automat serverul de previzualizare sau îl reutilizează dacă este deja pornit. `npm run serve` deschide [versiunea compilată](http://127.0.0.1:8175/).
+`npm run build` verifică TypeScript și generează `build/site/` folosind și fișierele din `build/wasm/module/`. Playwright pornește automat serverul de previzualizare sau îl reutilizează dacă este deja pornit. `npm run serve` deschide [versiunea compilată](http://127.0.0.1:8175/stacklab/).
 
 **Portul face parte din origine.** Datele de pe 8173, 8174 și 8175 sunt separate. Pentru migrarea automată de pe vechiul port 8173, oprește întâi serverul vechi și pornește Vite cu `npm run dev -- --port 8173`. Folosește același browser și aceeași adresă de gazdă. Pentru mutarea pe alt port folosește exportul și importul JSON.
 

@@ -8,7 +8,7 @@ test("modul WASM real, sesiune din tastatură și reîncărcare", async ({ page 
   page.on("requestfailed", request => failures.push(request.url()))
   page.on("response", response => { if (response.status() >= 400) failures.push(response.url()) })
   const wasm = page.waitForResponse("**/stacklab.wasm")
-  await page.goto("/demo.html")
+  await page.goto("./demo.html")
   const bytes = await (await wasm).body()
   expect([...bytes.subarray(0, 4)]).toEqual([0, 97, 115, 109])
   const show = page.getByRole("button", { name: "Arată răspunsul" })
@@ -29,9 +29,9 @@ test("modul WASM real, sesiune din tastatură și reîncărcare", async ({ page 
 })
 
 test("același JSON v1 ca în CTest, erori și scadență calculată în C++", async ({ page }) => {
-  await page.goto("/demo.html")
+  await page.goto("./demo.html")
   const result = await page.evaluate(async data => {
-    const path = "/stacklab.mjs"
+    const path = "./stacklab.mjs"
     const factory = (await import(path)).default
     const module = await factory()
     const engine = new module.Engine()
@@ -66,13 +66,13 @@ test("același JSON v1 ca în CTest, erori și scadență calculată în C++", a
 
 test("fără modul nu există o simulare JavaScript", async ({ page }) => {
   await page.route("**/stacklab.wasm", route => route.abort())
-  await page.goto("/demo.html")
+  await page.goto("./demo.html")
   await expect(page.getByRole("alert")).toContainText("Modulul C++ WebAssembly")
   await expect(page.getByRole("button")).toHaveCount(0)
 })
 
 test("mobil și rearanjare la o lățime de 320 px", async ({ page }) => {
-  await page.goto("/demo.html")
+  await page.goto("./demo.html")
   await page.getByRole("button", { name: "Arată răspunsul" }).click()
   for (const width of [390, 320, 640, 1440]) {
     await page.setViewportSize({ width, height: 844 })
@@ -86,7 +86,7 @@ test("mobil și rearanjare la o lățime de 320 px", async ({ page }) => {
 
 test("salvarea invalidă rămâne intactă", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("stacklab.example.v1", "{invalid"))
-  await page.goto("/demo.html")
+  await page.goto("./demo.html")
   await expect(page.getByRole("alert")).toContainText("JSON invalid")
   await expect(page.getByRole("button")).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem("stacklab.example.v1"))).toBe("{invalid")

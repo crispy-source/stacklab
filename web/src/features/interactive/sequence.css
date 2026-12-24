@@ -1,0 +1,138 @@
+.simStrip {
+  width: min(100%, 480px);
+  color: var(--muted);
+  font: 500 12px/1.4 var(--mono);
+  text-align: center;
+}
+.simStrip .simCells {
+  margin-top: 11px;
+  height: 54px;
+}
+.simStrip .simCells:before {
+  display: none;
+}
+.simStrip .simCells b {
+  color: #edf4ff;
+  font-size: 18px;
+  line-height: 60px;
+}
+.simStrip .simCells span {
+  top: 2px;
+  left: 0;
+  width: 100%;
+  font-size: 10px;
+}
+.simStrip .simCells small {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  color: var(--accent);
+  font-size: 14px;
+}
+.simStrip .simCells .vacant {
+  opacity: 0;
+}
+.simStrip .simCells [data-cut="true"] {
+  border-left: 2px solid var(--accent);
+}
+.simStrip[data-blocks] .simCells > div:before,
+.simStrip[data-blocks] .simCells > div:after {
+  inset: 0 1px;
+  border-radius: 4px;
+}
+.simStrip[data-blocks] .simCells span {
+  top: 50%;
+  transform: translateY(-50%);
+  color: white;
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .simStrip .simCells {
+    height: 45px;
+    margin-top: 8px;
+  }
+  .simStrip .simCells b {
+    line-height: 51px;
+    font-size: 16px;
+  }
+}
+.simStrip[data-dense="true"] .simCells > div:is(:before, :after) {
+  inset: 0 1px;
+  border-radius: 5px;
+}
+.simStrip[data-dense="true"] .simCells b {
+  font-size: clamp(12px, 3vw, 15px);
+}
+.simLights,
+.simRatios {
+  font: 500 12px/1.5 var(--mono);
+  text-align: center;
+  color: #edf4ff;
+}
+.simLights > div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.simLights button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: var(--rim);
+  background: var(--tile);
+  color: var(--muted);
+  transition:
+    background var(--motion),
+    box-shadow var(--motion),
+    transform var(--motion);
+}
+.simLights [data-lit="true"] {
+  background: var(--accent);
+  box-shadow: 0 0 15px var(--glow);
+  color: #06080d;
+  font-weight: 700;
+}
+.simLights [aria-current] {
+  transform: scale(1.09);
+  border: 2px solid white;
+}
+.simLights [aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.simRatios {
+  width: min(100%, 480px);
+}
+.simRatios > div {
+  height: 110px;
+  display: flex;
+  align-items: end;
+  border-bottom: var(--rim);
+  margin: 12px 0;
+}
+.simRatios span {
+  width: 10%;
+  position: relative;
+  transition:
+    opacity var(--motion),
+    height var(--motion);
+  font-size: 11px;
+  line-height: 16px;
+  top: -16px;
+}
+.simRatios span:before {
+  content: "";
+  position: absolute;
+  inset: 16px 18% -16px;
+  background: var(--accent);
+  border-radius: 4px 4px 0 0;
+}
+.simRatios span:nth-child(even):before {
+  background: #edf4ff;
+}
+.simRatios button {
+  margin: 0 3px;
+  padding: 0 10px;
+}

@@ -1,53 +1,12 @@
-import type { SampleDeck } from "../samples"
-
-export const classes: SampleDeck = {
-  title: "Fundamente C++",
-  tags: ["C++20", "Clase", "Referințe"],
-  cards: [
-    [
-      "Ce este o clasă în C++?",
-      "Un tip definit de programator care grupează date și operații.",
-      "Fiecare instanță are propriile câmpuri nestatice. Metodele pot proteja regulile tipului.",
-      "class Card {\npublic:\n    std::string question;\n};",
-    ],
-    [
-      "Ce face un constructor?",
-      "Inițializează un obiect.",
-      "Lista de inițializare construiește direct membrii, în ordinea declarării lor în clasă.",
-      "Card(std::string q) : question(std::move(q)) {}",
-    ],
-    [
-      "Ce acces au implicit membrii unei clase?",
-      "În class sunt private, în struct sunt public.",
-      "Poți schimba accesul cu public, protected și private.",
-    ],
-    [
-      "Ce reprezintă o referință T&?",
-      "Un alt nume pentru un obiect existent.",
-      "Atribuirea prin referință modifică obiectul desemnat.",
-      "int x = 1;\nint& y = x;\ny = 9; // x devine 9",
-    ],
-    [
-      "De ce ai transmite un șir prin const std::string&?",
-      "Îl poți citi fără a copia șirul primit.",
-      "Referința interzice modificarea obiectului prin acel parametru.",
-      "void print(const std::string& text);",
-    ],
-    [
-      "Când devine o referință suspendată?",
-      "Când se încheie durata de viață a obiectului referit.",
-      "Returnarea unei referințe la o variabilă locală automată este un exemplu.",
-    ],
-    [
-      "Ce promite o metodă marcată const?",
-      "Lasă nemodificați membrii nestatici obișnuiți prin acest obiect.",
-      "Metoda poate fi apelată și pe obiecte constante. Membrii mutable sunt o excepție.",
-      "int size() const { return count; }",
-    ],
-    [
-      "Ce este un destructor?",
-      "O funcție specială apelată la distrugerea obiectului.",
-      "În RAII, distrugerea obiectului eliberează resursa pe care o deține.",
-    ],
-  ],
-}
+import {unit} from "../exercise"
+const c=unit("medium","classes"),r=unit("medium","references"),l=unit("hard","lifetime")
+export const classes=[
+c("clasa","recall","Ce este o clasă în C++?","O clasă descrie un tip de obiect prin datele și operațiile lui.","De exemplu, clasa Cont poate declara un câmp sold și o metodă depune. Două obiecte de tip Cont au solduri independente și folosesc aceeași metodă pentru a le modifica."),
+c("constructor","choice","Creăm un obiect de tip Cont cu un sold de 100 de lei. Ce rol are constructorul clasei Cont?","Îi inițializează starea.","Starea unui obiect este dată de valorile câmpurilor sale. De exemplu, constructorul poate inițializa câmpul sold cu 100. Un alt cont poate porni de la 0.","",["Alocă memoria pentru obiect.","Fixează soldul tuturor conturilor."]),
+c("acces","choice","Într-o clasă declarată cu class și într-o structură declarată cu struct, primul membru este int x. Ce acces are x în lipsa unui specificator de acces?","Privat în class, public în struct","Dacă scrii int x imediat după acolada de deschidere, îl poți accesa direct din exterior doar în cazul lui struct. Poți schimba accesul explicit.","",["Public în ambele","Privat în struct, public în class"]),
+unit("easy","references")("alias","output","Ce valoare citești din x după atribuirea prin y?","9","Referința y este încă un nume pentru același întreg. Când scrii prin y, modifici chiar variabila x.","int x = 1;\nint& y = x;\ny = 9;\ncout << x;"),
+r("parametru","choice","De ce primește o funcție de afișare un șir prin const std::string&?","Poate citi șirul primit fără să îl copieze.","Referința îi dă acces la șirul existent. Cuvântul const împiedică modificarea caracterelor prin acel parametru.","void scrie(const std::string& text);",["Creează o copie pe care o poate modifica.","Transferă proprietatea șirului."]),
+unit("hard","references")("suspendata","bug","Funcția valoare returnează o referință. De ce este periculos să folosim această referință pentru a citi un întreg?","Obiectul local a fost deja distrus.","La ieșirea din funcție se încheie durata de viață a lui x. Citirea prin referința rămasă are comportament nedefinit. Cu int valoare() { return 4; } apelantul primește rezultatul prin valoare.","int& valoare() { int x=4; return x; }",["Se citește o copie neinițializată.","x este distrus la apelul următor."]),
+unit("hard","classes")("metoda-const","choice","O metodă const trebuie să incrementeze un contor al obiectului. Ce membru nestatic de tip int poate modifica direct?","Un membru declarat mutable","Într-o metodă const, accesul la câmpuri se face printr-un pointer la un obiect constant. Declarația mutable int apeluri = 0 permite totuși operația ++apeluri. Specificatorul private stabilește cine are acces la câmp, fără a elimina restricția const.","",["Orice membru declarat private","Orice membru inițializat în constructor"]),
+l("destructor","choice","Un obiect local a deschis un fișier și răspunde de închiderea lui. Ce trebuie să facă destructorul dacă o excepție se propagă spre apelant?","Închide fișierul la distrugerea obiectului local.","Pe măsură ce excepția se propagă spre apelantul care o tratează, se distrug obiectele locale construite complet. Destructorul poate închide fișierul chiar dacă execuția nu ajunge la ultima linie din bloc.","",["Transferă fișierul către funcția care tratează excepția.","Amână închiderea fișierului până la încheierea programului."])
+]

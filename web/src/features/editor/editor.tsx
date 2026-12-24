@@ -1,3 +1,4 @@
+import { levels, names, type Difficulty } from "../../services/session"
 import { useState } from "react"
 import { ArrowLeft, RotateCw, Save } from "lucide-react"
 import { useLab, message } from "../../context"
@@ -13,7 +14,7 @@ export function Editor() {
   const [error, warn] = useState("")
   const d = lab.deck(selected)
   function change(field: keyof Draft, s: string) {
-    set({ ...data, [field]: s })
+    set({ ...data, exercise: undefined, [field]: s })
     if (field !== "language") flip(field !== "question")
   }
   return (
@@ -51,6 +52,19 @@ export function Editor() {
               {lab.decks.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Dificultate
+            <select
+              value={data.difficulty}
+              onChange={(e) => set({ ...data, difficulty: e.target.value as Difficulty })}
+            >
+              {levels.map((l) => (
+                <option key={l} value={l}>
+                  {names[l]}
                 </option>
               ))}
             </select>
@@ -111,6 +125,7 @@ export function Editor() {
               }}
             />
           </label>
+          {card?.exercise&&<p>Dacă modifici acest exercițiu, îl vei folosi ca fișă de recapitulare, fără evaluare automată. Rezultatele anterioare se păstrează.</p>}
           {error && <p role="alert">{error}</p>}
           <div className="actions">
             <button className="primary">

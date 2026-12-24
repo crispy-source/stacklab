@@ -13,7 +13,7 @@ async function command(page: Page, line: string) {
   await field.fill(line)
   await field.press("Enter")
 }
-test("sesiune, reluare pe verso, tastatură și protecție la evaluarea dublă", async ({ page }) => {
+test("sesiune, reluare pe verso, tastatură și protecție la avansarea dublă", async ({ page }) => {
   const errors: string[] = []
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text())
@@ -23,28 +23,30 @@ test("sesiune, reluare pe verso, tastatură și protecție la evaluarea dublă",
     if (r.status() >= 400) errors.push(r.url())
   })
   await open(page)
-  await expect(page.locator(".dial strong")).toHaveText("32")
+  await expect(page.locator(".dial strong")).toHaveText("340")
   await button(page, "Pachetul următor").click()
   await expect(page.locator(".pitch h2")).toHaveText("Containere STL")
   await button(page, "Începe studiul").click()
+  await button(page, "Pornește sesiunea").click()
   const front = await page.locator(".front h2").innerText()
-  await page.keyboard.press("Space")
-  await expect(page.locator(".rates")).toBeVisible()
+  await page.getByRole("button",{name:/Arată soluția cu ajutor|Întoarce cardul/}).click()
+  await expect(page.locator(".choices")).toBeVisible()
   await expect(page.locator(".sync")).toHaveText("Salvat local")
   await page.reload()
   await button(page, "Continuă sesiunea").click()
   await expect(page.locator(".front h2")).toHaveText(front)
-  await expect(page.locator(".rates")).toBeVisible()
+  await expect(page.locator(".choices")).toBeVisible()
   await page.keyboard.press("3")
   await page.keyboard.press("3")
-  await expect(page.locator(".sessionProgress")).toContainText("02 / 08")
+  await expect(page.locator(".sessionProgress")).toContainText("02 / 05")
+  await expect(page.locator(".object")).toHaveClass(/rest/)
   await expect(page.locator(".front h2")).not.toHaveText(front)
   await page.keyboard.press("Escape")
-  await expect(page.locator(".weekTop strong")).toHaveText("1")
-  await expect(page.locator(".dial strong")).toHaveText("31")
+  await expect(page.locator(".weekTop strong")).toHaveText("0")
+  await expect(page.locator(".dial strong")).toHaveText("340")
   await button(page, "Terminal").click()
   await command(page, "stats")
-  await expect(page.getByRole("log")).toContainText("1 evalu")
+  await expect(page.getByRole("log")).toContainText("0 evalu")
   expect(errors).toEqual([])
 })
 
@@ -79,9 +81,12 @@ test("bibliotecă, editor, import și export cu metadate", async ({ page }) => {
   await page.getByRole("textbox", { name: "Răspuns", exact: true }).fill("Un alt nume.")
   await button(page, "Salvează cardul").click()
   await button(page, "Studiază").click()
+  await button(page, "Personalizat").click()
+  await page.getByRole("spinbutton").fill("1")
+  await button(page, "Pornește sesiunea").click()
   await button(page, "Arată răspunsul Spațiu").click()
   await expect(page.locator(".reverse h2")).toHaveText("Un alt nume.")
-  await page.locator(".rates button").last().click()
+  await button(page, "Încheie sesiunea").click()
   await expect(page.getByText("Sesiune încheiată")).toBeVisible()
   await page.getByRole("navigation").getByText("Bibliotecă").click()
   await page.getByLabel("Etichetă", { exact: true }).selectOption("examen")
@@ -91,7 +96,9 @@ test("bibliotecă, editor, import și export cu metadate", async ({ page }) => {
   await button(page, "Exportă").click()
   const data = readFileSync(await (await download).path(), "utf8")
   const card = JSON.parse(data).decks[0].cards[0]
-  expect(card.history[0].rating).toBe("Easy")
+  expect(card.history).toEqual([])
+  expect(card.difficulty).toBe("medium")
+  expect(JSON.parse(data).web.records[0].steps[0].completed).toBeGreaterThan(0)
   expect(card.code).toBe("int& y = x;")
   await button(page, "Șterge Memorie").click()
   await button(page, "Anulează").click()
@@ -128,6 +135,7 @@ test("terminalul modifică aceeași colecție și respinge comenzi arbitrare", a
   await command(page, "clear")
   await expect(log).toBeEmpty()
   await command(page, "study start " + id)
+  await button(page, "Pornește sesiunea").click()
   await expect(page.locator(".front h2")).toHaveText("Cum?")
   await page.keyboard.press("Escape")
   await page.keyboard.press("Control+k")
@@ -143,57 +151,58 @@ test("salvarea veche este migrată și sesiunile invalide nu înlocuiesc datele"
   )
   await open(page)
   await button(page, "Bibliotecă").click()
-  await expect(page.locator(".folder")).toHaveCount(5)
+  await expect(page.locator(".folder")).toHaveCount(8)
   const data = JSON.parse(readFileSync("tests/integration/v1.json", "utf8"))
   data.web = { runs: { 1: { ratings: [], order: [3, 3], revealed: false } } }
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "test.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(data)),
-    })
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "test.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(data)),
+  })
   await button(page, "Importă JSON").click()
   await expect(page.getByRole("alert")).toContainText("repetat")
   await page.reload()
-  await expect(page.locator(".deckRow")).toHaveCount(5)
+  await expect(page.locator(".deckRow")).toHaveCount(8)
 })
 
-test("conflict între file și export pentru recuperare",async({page,context})=>{
+test("conflict între file și export pentru recuperare", async ({ page, context }) => {
   await open(page)
-  const other=await context.newPage()
+  const other = await context.newPage()
   await open(other)
-  await button(page,"Terminal").click()
-  await command(page,"deck create Prima filă")
+  await button(page, "Terminal").click()
+  await command(page, "deck create Prima filă")
   await expect(page.locator(".sync")).toHaveText("Salvat local")
-  await button(other,"Terminal").click()
-  await command(other,"deck create A doua filă")
+  await button(other, "Terminal").click()
+  await command(other, "deck create A doua filă")
   await expect(other.getByRole("alert")).toContainText("altă filă")
-  const download=other.waitForEvent("download")
-  await button(other,"Export JSON").click()
-  expect(readFileSync(await (await download).path(),"utf8")).toContain("A doua filă")
+  const download = other.waitForEvent("download")
+  await button(other, "Export JSON").click()
+  expect(readFileSync(await (await download).path(), "utf8")).toContain("A doua filă")
   await page.reload()
   await expect(page.locator(".rows")).toContainText("Prima filă")
   await expect(page.locator(".rows")).not.toContainText("A doua filă")
 })
 
-test("atingere și reluare pe un ecran îngust",async({browser,baseURL})=>{
-  const page=await browser.newPage({baseURL,hasTouch:true,viewport:{width:390,height:844}})
+test("atingere și reluare pe un ecran îngust", async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, hasTouch: true, viewport: { width: 390, height: 844 } })
   try {
     await open(page)
-    await button(page,"Începe studiul").tap()
-    await page.locator(".front").tap()
-    await expect(page.locator(".rates button").last()).toBeInViewport({ratio:1})
-    await page.locator(".rates button").nth(1).tap()
-    await expect(page.locator(".sessionProgress")).toContainText("02 / 08")
+    await button(page, "Începe studiul").tap()
+    await button(page, "Pornește sesiunea").tap()
+    await page.getByRole("button",{name:/Arată soluția cu ajutor|Întoarce cardul/}).tap()
+    await expect(page.locator(".choices button").last()).toBeInViewport({ ratio: 1 })
+    await page.locator(".choices button").nth(1).tap()
+    await expect(page.locator(".sessionProgress")).toContainText("02 / 05")
     await page.reload()
-    await button(page,"Continuă sesiunea").tap()
-    await expect(page.locator(".sessionProgress")).toContainText("02 / 08")
-  }finally{await page.close()}
+    await button(page, "Continuă sesiunea").tap()
+    await expect(page.locator(".sessionProgress")).toContainText("02 / 05")
+  } finally {
+    await page.close()
+  }
 })
 
-test("aplicația anunță lipsa modulului C++",async({page})=>{
-  await page.route("**/stacklab.wasm",route=>route.abort())
+test("aplicația anunță lipsa modulului C++", async ({ page }) => {
+  await page.route("**/stacklab.wasm", (route) => route.abort())
   await page.goto("/")
   await expect(page.getByRole("alert")).toContainText("Nu am putut deschide colecția")
   await expect(page.locator("main")).toHaveCount(0)

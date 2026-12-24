@@ -2,15 +2,15 @@
 
 STACKLAB își propune să combine învățarea limbajului C++, vizualizarea algoritmilor, explorarea hardware și construirea unei lumi digitale prin progres educațional. Elevul va putea urmări cum se schimbă o structură de date, va anticipa următoarea operație și va vedea ce competențe a demonstrat.
 
-## Disponibil acum · Etapele 1 și 2
+## Disponibil acum · Până la etapa 2.5D.2
 
-Motorul C++20 rulează nativ și în browser prin WebAssembly. Aplicația oferă 32 de carduri demonstrative, pachete editabile, studiu interactiv cu autoevaluare și repetare programată, statistici, salvare locală și import/export JSON. Terminalul interactiv gestionează colecția prin comenzi predefinite. Programul original [main.cpp](../legacy/main.cpp) și [analiza lui](ISTORIC.md) sunt materiale de studiu.
+Motorul C++20 rulează nativ și în browser prin WebAssembly. Aplicația oferă 141 de carduri (138 de exerciții interactive și 3 recapitulări), pachete editabile, studiu interactiv cu dificultate selectabilă, repetare programată în consolă, statistici, salvare locală și import/export JSON. Terminalul interactiv gestionează colecția prin comenzi predefinite. Programul original [main.cpp](../legacy/main.cpp) și [analiza lui](ISTORIC.md) sunt materiale de studiu.
 
 [Starea proiectului](STAREA_PROIECTULUI.md) descrie implementarea. Secțiunile următoare definesc direcția pe termen lung, în ordinea din [planul de dezvoltare](PLAN_DE_DEZVOLTARE.md).
 
 ## RECALL OS · Interfața de învățare
 
-Interfața va împrumuta din designul industrial al echipamentelor hardware și al instrumentelor de precizie. Flashcardurile vor avea volum, inerție și o întoarcere tridimensională bidirecțională. Suprafețele metalice și ceramice vor răspunde la iluminare realistă prin materiale PBR.
+Interfața va împrumuta din designul industrial al echipamentelor hardware și al instrumentelor de precizie. Din etapa 2.5A, cardurile se întorc tridimensional în ambele sensuri. Suprafețele metalice și ceramice vor răspunde la iluminare realistă prin materiale PBR.
 
 Elevul va putea roti un ansamblu la 360°, îl va asambla și dezasambla interactiv și va inspecta fiecare piesă în vedere explodată. Modul schematic va evidenția relațiile dintre componente. Tranzițiile cinematografice între card și modelul 3D vor fi opționale.
 
@@ -75,8 +75,8 @@ Elevul va reproduce o eroare, va explica de ce apare, va propune o corecție și
 
 ## Curriculum și progres demonstrat
 
-Sunt planificate **minimum 120 de întrebări**, cu un prim set de 40 ușoare, 40 medii și 40 dificile. Curriculumul va integra informatica tradițională de liceu din România, algoritmică compatibilă cu C++98/C++03 și concepte moderne C++. Exemplele vor preciza standardul de limbaj necesar.
+Curriculumul cuprinde informatică de liceu, algoritmică în C++98/C++03 și concepte moderne C++. Fiecare exemplu indică standardul necesar. [Starea proiectului](STAREA_PROIECTULUI.md) prezintă distribuția pe niveluri.
 
-Formatele vor include flashcarduri clasice, anticiparea rezultatului, identificarea erorilor, completarea codului, urmărirea algoritmilor și întrebări cu variante multiple.
+Pe lângă cardurile de recapitulare, elevii pot anticipa rezultatul, identifica erori, completa cod, urmări execuția, alege o variantă de răspuns și rezolva probleme de raționament algoritmic.
 
 De exemplu, după studiul stivelor, elevul va anticipa valoarea din vârf după o secvență de inserări și eliminări. Un răspuns verificat va putea contribui la dezvoltarea unei structuri verticale. Din acea structură elevul va reveni la exercițiu. Simpla afișare a soluției nu va acorda progres.

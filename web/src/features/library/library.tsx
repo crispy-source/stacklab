@@ -1,3 +1,4 @@
+import { Provenance, sourceLabel } from "../../components/source"
 import { useLayoutEffect, useRef, useState } from "react"
 import {
   ArrowLeft,
@@ -12,10 +13,44 @@ import {
   Layers3,
 } from "lucide-react"
 import { Category, colors } from "../../components/art"
-import { count, date, message, useLab } from "../../context"
+import { count, message, useLab } from "../../context"
 import { Empty, Welcome, NewCard } from "../../components/collection"
-import { normalize, now, ready } from "../../services/model"
+import { normalize, type Card } from "../../services/model"
 
+import {catalog} from "../../../../content/samples"
+import {standards,formats} from "../../../../content/exercise"
+import {names,levels} from "../../services/session"
+
+function details(c:Card){
+ const e=c.exercise?catalog.get(c.exercise):undefined
+ return {source:e?.source,format:e?.format??"recall",standard:e?.standard}
+}
+function useFilters(cards:Card[]){
+ const initial={topic:"",level:"",format:"",standard:""}
+ const [filters,set]=useState(initial)
+ const {topic,level,format,standard}=filters
+ const tags=[...new Set(cards.flatMap(c=>c.tags))].sort((a,b)=>a.localeCompare(b,"ro"))
+ const active=Object.values(filters).some(Boolean)
+ function matches(c:Card){
+  const item=details(c)
+  return (!topic||c.tags.includes(topic))&&(!level||level===c.difficulty)&&(!format||item.format===format)&&(!standard||item.standard===standard)
+ }
+ const reset=()=>set(initial)
+ function field(key:keyof typeof filters,label:string,all:string,options:Record<string,string>){
+ return <label>{label}<select value={filters[key]} onChange={ev=>set({...filters,[key]:ev.target.value})}><option value="">{all}</option>
+ {Object.entries(options).map(([v,text])=><option key={v} value={v}>{text}</option>)}</select></label>
+ }
+ const menu=<details className="criteria">
+ <summary>Filtre pentru exerciții{active?" · active":""}</summary>
+ <div>
+ {field("topic","Temă","Toate temele",Object.fromEntries(tags.map(t=>[t,t])))}
+ {field("level","Dificultate","Toate nivelurile",Object.fromEntries(levels.map(k=>[k,names[k]])))}
+ {field("format","Format","Toate formatele",formats)}
+ <label>Standard minim<select value={standard} onChange={ev=>set({...filters,standard:ev.target.value})}><option value="">Toate standardele</option>{standards.map(k=><option key={k} value={k}>C++{k}</option>)}</select></label>
+ {active&&<button onClick={reset}>Șterge filtrele</button>}
+ </div></details>
+ return {menu,matches,active,reset}
+}
 function Filter({ value, change }: { value: string; change: (v: string) => void }) {
   return (
     <label className="search">
@@ -39,21 +74,27 @@ export function Library() {
   const [tag, choose] = useState("")
   const [error, warn] = useState("")
   const tags = [...new Set(lab.decks.flatMap((d) => d.tags))]
+  const criteria=useFilters(lab.decks.flatMap(d=>d.cards))
   const key = normalize(query)
+  function matches(c:Card){
+   return criteria.matches(c)&&(state!=="saved"||!!c.bookmarked)
+  }
   const list = lab.decks
     .filter(
       (d) =>
         (!tag || d.tags.includes(tag)) &&
         (state === "all" ||
-          (state === "due" && ready(d).length) ||
+
           (state === "sample" && d.sample) ||
           (state === "own" && !d.sample) ||
+          state==="saved" ||
           (state === "active" && lab.runs[d.id])) &&
+        (!(criteria.active||state==="saved")||d.cards.some(matches))&&
         normalize(
           [
             d.title,
             ...d.tags,
-            ...d.cards.flatMap((c) => [c.question, c.answer, c.code, c.explanation, ...c.tags]),
+            ...d.cards.filter(matches).flatMap((c) => [c.question, c.answer, c.code, c.explanation, sourceLabel(details(c).source), ...c.tags]),
           ].join(" "),
         ).includes(key),
     )
@@ -62,8 +103,7 @@ export function Library() {
         ? a.title.localeCompare(b.title, "ro")
         : sort === "cards"
           ? b.cards.length - a.cards.length
-          : sort === "due"
-            ? ready(b).length - ready(a).length
+
             : a.id - b.id,
     )
   async function read(f: File) {
@@ -131,8 +171,8 @@ export function Library() {
             <Filter value={query} change={filter} />
             <select aria-label="Filtrează" value={state} onChange={(e) => set(e.target.value)}>
               <option value="all">Toate pachetele</option>
-              <option value="due">De studiat</option>
               <option value="active">În curs</option>
+              <option value="saved">Cu întrebări salvate</option>
               <option value="sample">Demonstrative</option>
               <option value="own">Personale</option>
             </select>
@@ -146,14 +186,15 @@ export function Library() {
               <option value="id">Ordinea creării</option>
               <option value="name">Titlu A–Z</option>
               <option value="cards">Număr de carduri</option>
-              <option value="due">De studiat</option>
             </select>
           </div>
+          {criteria.menu}
           {!list.length && (
             <Empty>
               <h2>Niciun rezultat</h2>
               <button
                 onClick={() => {
+                  criteria.reset()
                   choose("")
                   filter("")
                   set("all")
@@ -199,9 +240,10 @@ export function Library() {
                     </button>
                   ))}
                 </div>
+                {criteria.active&&<details className="matches"><summary>Vezi rezultatele</summary>{d.cards.filter(matches).map(c=><div key={c.id}><button onClick={()=>go("editor",d,c)}>{c.question}</button><Provenance source={details(c).source}/></div>)}</details>}
                 <div className="line stats">
                   <span>
-                    {count(d.cards.length)} · {ready(d).length} de studiat
+                    {count(d.cards.length)}{(criteria.active||state==="saved")&&" · Rezultate "+d.cards.filter(matches).length}
                   </span>
                   <button
                     className="icon play"
@@ -270,8 +312,14 @@ export function DeckView() {
     rows.current?.querySelector(".updated")?.scrollIntoView({ block: "nearest" })
   }, [card])
   const [q, set] = useState("")
-  const list = d.cards.filter((c) =>
-    normalize([c.question, c.answer, c.code, c.explanation, ...c.tags].join(" ")).includes(normalize(q)),
+  const [saved, onlySaved] = useState(false)
+  const criteria=useFilters(d.cards)
+  const list = d.cards.filter(
+    (c) =>
+      criteria.matches(c)&&(!saved || c.bookmarked) &&
+      normalize([c.question, c.answer, c.code, c.explanation, sourceLabel(details(c).source), ...c.tags].join(" ")).includes(
+        normalize(q),
+      ),
   )
   return (
     <>
@@ -300,27 +348,11 @@ export function DeckView() {
           <Layers3 />
           {count(d.cards.length)}
           <i />
-          {ready(d).length} de studiat
+          {list.length===1?"1 afișat":list.length+" afișate"}
         </div>
         {!!d.cards.length && (
           <div className="actions">
-            {(lab.runs[d.id] || (ready(d).length > 0 && ready(d).length < d.cards.length)) && (
-              <button
-                onClick={() =>
-                  lab.runs[d.id]
-                    ? modal({
-                        type: "confirm",
-                        title: "Reiei tot pachetul?",
-                        body: "Sesiunea în curs va fi înlocuită. Evaluările sunt păstrate.",
-                        action: "Reia",
-                        run: () => start(d, true),
-                      })
-                    : start(d, true)
-                }
-              >
-                Repetă toate
-              </button>
-            )}
+            {lab.runs[d.id] && <button onClick={() => start(d, true)}>Sesiune nouă</button>}
             <button onClick={() => start(d)}>
               <Play />
               {lab.runs[d.id] ? "Continuă sesiunea" : "Studiază"}
@@ -329,27 +361,36 @@ export function DeckView() {
         )}
       </div>
       {d.cards.length ? (
-        <Filter value={q} change={set} />
+        <><Filter value={q} change={set} />{criteria.menu}</>
       ) : (
         <Empty>
           <h2>Pachet gol</h2>
           <p>Adaugă prima întrebare pentru a începe.</p>
         </Empty>
       )}
-      {q && !list.length && <p>Niciun card găsit.</p>}
+      {!!d.cards.length && !list.length && <p>Niciun card găsit.</p>}
+      {(saved || d.cards.some((c) => c.bookmarked)) && (
+        <button className="link" aria-pressed={saved} onClick={() => onlySaved(!saved)}>
+          {saved ? "Toate cardurile" : "Doar cardurile salvate"}
+        </button>
+      )}
       <div ref={rows} className="cardList">
         {list.map((c) => (
           <div className={"line cardLine" + (card?.id === c.id ? " updated" : "")} key={c.id}>
+            <div className="cardEntry">
             <button onClick={() => go("editor", d, c)}>
               <span className="mono">#{c.id}</span>
               <span>
                 {c.question}
-                <small>{c.tags.join(" · ")}</small>
+                <small>
+                  {c.bookmarked ? "Salvat · " : ""}
+                  {[...c.tags,formats[details(c).format],details(c).standard&&"C++"+details(c).standard].filter(Boolean).join(" · ")}
+                </small>
               </span>
             </button>
-            <span className={!c.due ? "lime" : c.due <= now() ? "orange" : "cyan"}>
-              {!c.due ? "Nou" : c.due <= now() ? "Scadent" : date(c.due)}
-            </span>
+            <Provenance source={details(c).source} />
+            </div>
+            <span className={c.difficulty==="easy"?"lime":c.difficulty==="hard"?"orange":"cyan"}>{names[c.difficulty]}</span>
             <button
               className="icon"
               aria-label={"Editează cardul " + c.id}

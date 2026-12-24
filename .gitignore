@@ -19,7 +19,6 @@
 .ssh/
 .aws/
 .config/
-AGENTS.md
 CLAUDE.md
 .agents/
 .claude/
@@ -63,3 +62,5 @@ Thumbs.db
 *.har
 # Published gallery linked from the README
 !/docs/screenshots/*.png
+AGENTS.md
+!web/public/assets/families/*.webp

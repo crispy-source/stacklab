@@ -137,6 +137,18 @@ const lit: Record<string, string> = {
   sortare: glow([[627, 910, 540, 270]]),
 }
 
+// Copiile colorate ale galaxiilor înlocuiesc zonele lor din ilustrație: suprapuse, lumina semitransparentă s-ar aduna.
+const galaxyZone = (g: (typeof galaxies)[number]): [number, number, number, number] => [
+  g.x,
+  g.y,
+  g.r * 1.2,
+  Math.max(95, g.r * g.ratio * 1.25),
+]
+const outside = galaxies
+  .map(galaxyZone)
+  .map(([x, y, rx, ry]) => `radial-gradient(ellipse ${pct(rx)} ${pct(ry)} at ${pct(x)} ${pct(y)}, transparent 62%, #000)`)
+  .join()
+
 function Sap({ selected }: { selected?: string }) {
   return (
     <svg className="atlas-fx atlas-pulse atlas-seva" viewBox="0 0 1254 1254">
@@ -206,6 +218,7 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
           <div className={"atlas-float" + (family.id === "core" || family.id === "nexus" ? " atlas-bob" : "")}>
             <img
               className="atlas-full"
+              style={family.id === "nexus" ? { maskImage: outside, maskComposite: "intersect" } : undefined}
               src={family.image}
               alt=""
               draggable={false}
@@ -258,7 +271,7 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
                   className={"atlas-lit atlas-galaxy" + (selected?.id === g.id ? " on" : selected ? " off" : "")}
                   style={
                     {
-                      maskImage: glow([[g.x, g.y, g.r * 1.2, Math.max(95, g.r * g.ratio * 1.25)]]),
+                      maskImage: glow([galaxyZone(g)]),
                       "--hue": g.hue + "deg",
                     } as CSSProperties
                   }

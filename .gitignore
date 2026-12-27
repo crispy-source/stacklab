@@ -64,3 +64,6 @@ Thumbs.db
 !/docs/screenshots/*.png
 AGENTS.md
 !web/public/assets/families/*.webp
+!web/src/assets/atlas/**/*.webp
+# Materiale private de referință: disponibile local, în afara istoricului
+/references/

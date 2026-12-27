@@ -63,6 +63,8 @@ export default function Atlas() {
   const number = (d: Deck) => String(numbered.indexOf(d) + 1).padStart(2, "0")
 
   function select(p: Piece) {
+    // Reselectarea piesei active nu schimbă nimic, nici demonstrația a/b.
+    if (p === open) return
     if (!open) origin.current = p.id
     boost(false)
     inspect(p)
@@ -119,11 +121,16 @@ export default function Atlas() {
     return () => observer.disconnect()
   })
 
-  const groups: [string, Deck[]][] = [
-    ["Capitole", list.filter((d) => d.sample && sampleIndex(d) >= 0 && sampleIndex(d) < 4)],
-    ["Colecții", list.filter((d) => d.sample && !(sampleIndex(d) >= 0 && sampleIndex(d) < 4))],
-    ["Personale", list.filter((d) => !d.sample)],
-  ]
+  const chapter = (d: Deck) => sampleIndex(d) >= 0 && sampleIndex(d) < 4
+  // O sortare aleasă ordonează toată lista, deci grupele dispar.
+  const groups: [string, Deck[]][] =
+    collection.sort === "id"
+      ? [
+          ["Capitole", list.filter((d) => d.sample && chapter(d))],
+          ["Colecții", list.filter((d) => d.sample && !chapter(d))],
+          ["Personale", list.filter((d) => !d.sample)],
+        ]
+      : [["Toate pachetele", list]]
   const total = lab.decks.reduce((n, d) => n + d.cards.length, 0)
 
   return (

@@ -1,9 +1,9 @@
 // Harta Atlas: texte, concepte și geometrie în coordonatele ilustrațiilor (1254 × 1254).
-// Contururile sunt aproximări trasate pe PNG-urile aprobate.
-import core from "../../../assets/atlas/core.png"
-import memory from "../../../assets/atlas/memory.png"
-import logic from "../../../assets/atlas/logic.png"
-import nexus from "../../../assets/atlas/nexus.png"
+// Contururile sunt aproximări trasate pe PNG-urile aprobate; aplicația folosește copiile lor transparente (tools/atlas/alpha.py).
+import core from "../../../assets/atlas/alpha/core.webp"
+import memory from "../../../assets/atlas/alpha/memory.webp"
+import logic from "../../../assets/atlas/alpha/logic.webp"
+import nexus from "../../../assets/atlas/alpha/nexus.webp"
 import { basePacks, catalog, samples } from "../../../../../content/samples"
 import { topics, type Topic } from "../../../../../content/exercise"
 import type { Card, Deck } from "../../../services/model"

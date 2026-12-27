@@ -177,8 +177,6 @@ main:has(.atlas) {
 .atlas-viewport {
   position: absolute;
   inset: 0;
-  isolation: isolate;
-  background: var(--bg);
   /* Straturile scalate (procesorul, zoomul) nu trebuie să lățească pagina. */
   overflow: clip;
 }
@@ -189,17 +187,9 @@ main:has(.atlas) {
   inset: 82% 14% 1%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 10%, transparent), transparent);
 }
-/* Negrul ilustrației dispare prin screen; masca estompează doar marginea goală. */
 .atlas-art {
   position: absolute;
   inset: 0;
-  mix-blend-mode: screen;
-}
-.atlas-float img {
-  mask-image:
-    linear-gradient(90deg, transparent, #000 2.2%, #000 97.8%, transparent),
-    linear-gradient(transparent, #000 4%, #000 96%, transparent);
-  mask-composite: intersect;
 }
 /* Arcele CORE ies lateral în modul Clase, deci suprafața este mai lată decât imaginea. */
 .family-core .atlas-viewport {
@@ -405,11 +395,6 @@ main:has(.atlas) {
 .family-core .atlas-full,
 .family-memory .atlas-full {
   visibility: hidden;
-}
-/* Decupajele au fundal negru: „lighten” îl împiedică să acopere piesa vecină. */
-.family-core .atlas-part,
-.family-memory .atlas-part {
-  mix-blend-mode: lighten;
 }
 .focus-tipuri .part-clase,
 .focus-tipuri .part-referinte,

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
 import type { AxeResults } from "axe-core"
 import { test, expect, type Page } from "@playwright/test"
 
@@ -286,10 +287,10 @@ test("preferința de mișcare redusă este respectată și explicată", async ({
   expect(await running(page)).toBe(0)
 })
 
-test("octeții ilustrațiilor sunt cei aprobați și se încarcă doar familia deschisă", async ({ page }) => {
+test("ilustrațiile sunt cele aprobate și se încarcă doar familia deschisă", async ({ page }) => {
   const images = new Map<string, Promise<Buffer>>()
   page.on("response", (r) => {
-    const name = /\/(core|memory|logic|nexus)-[^/]*\.png$/.exec(r.url())?.[1]
+    const name = /assets\/(core|memory|logic|nexus)-[^/]*\.webp$/.exec(r.url())?.[1]
     if (name) images.set(name, r.body())
   })
   await open(page)
@@ -298,8 +299,41 @@ test("octeții ilustrațiilor sunt cei aprobați și se încarcă doar familia d
     await choose(page, family.title)
     await ready(page)
   }
-  for (const [name, hash] of Object.entries(hashes))
-    expect(createHash("sha256").update(await images.get(name)!).digest("hex"), name).toBe(hash)
+  for (const [name, hash] of Object.entries(hashes)) {
+    // Sursa din repo este cea aprobată, iar imaginea transparentă, pusă peste negru, este identică cu ea.
+    const source = readFileSync(`web/src/assets/atlas/${name}.png`)
+    expect(createHash("sha256").update(source).digest("hex"), name).toBe(hash)
+    const served = await images.get(name)!
+    const { worst, clear } = await page.evaluate(
+      async ([a, b]) => {
+        const pixels = async (data: string, type: string, black: boolean) => {
+          const blob = await (await fetch(`data:${type};base64,${data}`)).blob()
+          const image = await createImageBitmap(blob)
+          const context = new OffscreenCanvas(image.width, image.height).getContext("2d")!
+          if (black) context.fillRect(0, 0, image.width, image.height)
+          context.drawImage(image, 0, 0)
+          return context.getImageData(0, 0, image.width, image.height).data
+        }
+        const [approved, shown, own] = [
+          await pixels(a, "image/png", true),
+          await pixels(b, "image/webp", true),
+          await pixels(b, "image/webp", false),
+        ]
+        if (approved.length !== shown.length) return { worst: 255, clear: 0 }
+        let worst = 0
+        let clear = 0
+        for (let i = 0; i < approved.length; i++) {
+          worst = Math.max(worst, Math.abs(approved[i] - shown[i]))
+          if (i % 4 === 3 && !own[i]) clear++
+        }
+        return { worst, clear: clear / (approved.length / 4) }
+      },
+      [source.toString("base64"), served.toString("base64")],
+    )
+    expect(worst, name).toBeLessThanOrEqual(2)
+    // Fundalul chiar este transparent.
+    expect(clear, name).toBeGreaterThan(0.2)
+  }
 })
 
 test("Exersează deschide pregătirea cu tema conceptului", async ({ page }) => {
@@ -417,7 +451,7 @@ test("axe nu găsește probleme în Atlas și în inspector", async ({ page }) =
 test("fără ?atlas aplicația rămâne cea originală", async ({ page }) => {
   const images: string[] = []
   page.on("request", (r) => {
-    if (/(core|memory|logic|nexus)-[^/]*\.png/.test(r.url())) images.push(r.url())
+    if (/assets\/(core|memory|logic|nexus)-[^/]*\.(png|webp)/.test(r.url())) images.push(r.url())
   })
   await page.goto("./")
   await expect(page.locator(".feature")).toBeVisible()

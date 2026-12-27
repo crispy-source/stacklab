@@ -15,7 +15,7 @@ const boxes: Record<string, [number, number, number, number]> = {
   cautare: [690, 390, 1170, 630],
   sortare: [160, 720, 1090, 1125],
   o1: [150, 88, 605, 292],
-  on2: [330, 245, 1135, 642],
+  on2: [232, 245, 1135, 642],
   on: [330, 650, 920, 778],
 }
 const families: { id: string; title: string; pieces: Piece[] }[] = [
@@ -263,6 +263,145 @@ for (const other of ["tipuri", "referinte"])
     }
   })
 
+// Cele două capete ale liniei, ancora și eticheta unei piese, în pixeli, în aceeași clipă.
+const lineEnds = (page: Page, id: string, ax: number, ay: number) =>
+  page.evaluate(
+    ([piece, x, y]) => {
+      const square = document.querySelector(".atlas-square")!.getBoundingClientRect()
+      const unit = square.width / 1254
+      const art = document.querySelector(`.part-${piece} .atlas-cut`)!.getBoundingClientRect()
+      const dot = document.querySelector(`[data-anchor="${piece}"]`)!
+      const circle = dot.getBoundingClientRect()
+      const name = document.querySelector(`[data-piece="${piece}"]`)!.getBoundingClientRect()
+      const tail = dot.parentElement!.querySelector(".atlas-tail")!.getBoundingClientRect()
+      // Segmentul unitate (0,0)–(1,0), dus de matrice între cele două capete.
+      const m = new DOMMatrix(getComputedStyle(dot.parentElement!.querySelector(".atlas-slope")!).transform)
+      return {
+        unit,
+        start: [square.x + m.e * unit, square.y + m.f * unit],
+        end: [square.x + (m.e + m.a) * unit, square.y + (m.f + m.b) * unit],
+        art: [art.x + (art.width * x) / 1254, art.y + (art.height * y) / 1254],
+        dot: [circle.x + circle.width / 2, circle.y + circle.height / 2],
+        tail: tail.y + tail.height / 2,
+        name: { left: name.left, x: name.x + name.width / 2, y: name.y + name.height / 2 },
+      }
+    },
+    [id, ax, ay] as const,
+  )
+const near = (a: number[], b: number[]) => Math.max(...a.map((n, i) => Math.abs(n - b[i])))
+
+for (const [first, third] of [
+  ["tipuri", "referinte"],
+  ["referinte", "tipuri"],
+])
+  test(`CORE ${first} → clase → ${third}: ancorele și liniile rămân pe piese la clicuri rapide`, async ({ page }) => {
+    await open(page)
+    await label(page, first).click()
+    await settled(page)
+    await clickAndHold(page, "clase")
+    await holdAt(page, 80)
+    await clickAndHold(page, third)
+    for (const time of [0, 60, 130, 260, 400]) {
+      await holdAt(page, time)
+      expect(await coreDrift(page), `${time} ms`).toBeLessThan(3)
+      for (const [id, ax, ay, dx, dy] of [
+        ["tipuri", 185, 330, 20, 42],
+        ["clase", 627, 355, 0, 40],
+        ["referinte", 1065, 325, -20, 42],
+      ] as const) {
+        const line = await lineEnds(page, id, ax, ay)
+        expect(near(line.start, line.art), `${id}, piesă, ${time} ms`).toBeLessThan(2)
+        const target = [line.name.x + dx * line.unit, line.name.y + dy * line.unit]
+        expect(near(line.end, target), `${id}, etichetă, ${time} ms`).toBeLessThan(2)
+      }
+    }
+  })
+
+test("MEMORY: linia urmează stratul la un capăt și stă lângă etichetă la celălalt", async ({ page }) => {
+  await open(page, "Containere STL")
+  await clickAndHold(page, "vector")
+  const heights: number[] = []
+  for (const [time, bob] of [
+    [0, 0],
+    [130, 1300],
+    [300, 2700],
+  ]) {
+    // Tranziția și levitația, oprite fiecare în cadrul ei.
+    await page.evaluate(
+      ([t, b]) => {
+        for (const a of document.getAnimations()) {
+          a.pause()
+          a.currentTime = a instanceof CSSTransition ? t : b
+        }
+      },
+      [time, bob],
+    )
+    for (const [id, ax, ay] of [
+      ["vector", 1115, 285],
+      ["deque", 1113, 570],
+      ["map", 1116, 825],
+    ] as const) {
+      const line = await lineEnds(page, id, ax, ay)
+      const frame = `${id}, ${time} ms`
+      expect(near(line.start, line.art), frame).toBeLessThan(2)
+      expect(near(line.dot, line.art), frame).toBeLessThan(2)
+      expect(near(line.end, [line.name.left - 45 * line.unit, line.name.y]), frame).toBeLessThan(2)
+      expect(Math.abs(line.tail - line.name.y), frame).toBeLessThan(1.5)
+      if (id === "vector") heights.push(line.start[1])
+    }
+  }
+  // Stratul chiar urcă între cadre.
+  expect(heights[1]).toBeLessThan(heights[0] - 3)
+  expect(heights[2]).toBeLessThan(heights[1] - 3)
+})
+
+test("LOGIC: seva coroanei pornește din rădăcinile de pe cip, nu de pe placă", async ({ page }) => {
+  await open(page, "Iteratori și algoritmi")
+  const paths = await page.evaluate(() =>
+    [...document.querySelectorAll<SVGPathElement>(".atlas-seva g:first-child path")].slice(0, 2).map((path) => {
+      const length = path.getTotalLength()
+      const points = Array.from({ length: 101 }, (_, i) => path.getPointAtLength((length * i) / 100))
+      return { x: points[0].x, y: points[0].y, lowest: Math.max(...points.map((p) => p.y)) }
+    }),
+  )
+  expect(paths).toHaveLength(2)
+  for (const { x, y, lowest } of paths) {
+    // Fața de sus a cipului este un romb în jurul punctului (627, 828).
+    expect(Math.abs(x - 627) / 160 + Math.abs(y - 828) / 60).toBeLessThanOrEqual(1)
+    expect(lowest).toBeLessThan(888)
+  }
+})
+
+for (const [name, id, width, height] of [
+  ["desktop", "map", 1440, 900],
+  ["mobil", "deque", 390, 844],
+] as const)
+  test(`exemplele din inspector nu arată rânduri tăiate: ${id}, ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto("./?atlas")
+    await ready(page)
+    if (name === "mobil") await page.locator(".atlas-current").click()
+    await page.locator(".atlas-row", { hasText: "Containere STL" }).click()
+    await ready(page)
+    await label(page, id).click()
+    await expect(page.locator(".atlas-examples li").first()).toBeVisible()
+    const sliced = await page.evaluate(async () => {
+      await document.fonts.ready
+      return [...document.querySelectorAll(".atlas-examples li")].flatMap((item) => {
+        const clip = [item, ...item.querySelectorAll("*")].find((e) => getComputedStyle(e).overflowY === "hidden")
+        if (!clip) return ["fără limită de rânduri"]
+        const { bottom } = clip.getBoundingClientRect()
+        const text = document.createRange()
+        text.selectNodeContents(item)
+        // Un rând care începe înainte de margine și se termină după ea se vede tăiat.
+        return [...text.getClientRects()]
+          .filter((r) => r.height < 40 && r.top < bottom - 2 && r.bottom > bottom + 2)
+          .map(() => item.textContent)
+      })
+    })
+    expect(sliced).toEqual([])
+  })
+
 test("linia Clase se termină sub eticheta ei și când camera se deplasează", async ({ page }) => {
   await open(page)
   await still(page)
@@ -279,13 +418,17 @@ test("linia Clase se termină sub eticheta ei și când camera se deplasează", 
   }
 })
 
-test("brațul stâng al galaxiei O(n²) răspunde la clic din inspecția O(1)", async ({ page }) => {
-  await open(page, "Complexitate și dispatch")
-  await still(page)
-  await label(page, "o1").click()
-  await clickPiece(page, ["on2", "O(n²)", 360, 483])
-  await expect(heading(page, "O(n²)")).toBeVisible()
-})
+for (const [x, y] of [
+  [360, 483],
+  [310, 425],
+])
+  test(`brațul stâng al galaxiei O(n²) răspunde la clic în (${x}, ${y}) din inspecția O(1)`, async ({ page }) => {
+    await open(page, "Complexitate și dispatch")
+    await still(page)
+    await label(page, "o1").click()
+    await clickPiece(page, ["on2", "O(n²)", x, y])
+    await expect(heading(page, "O(n²)")).toBeVisible()
+  })
 
 test("textul exercițiilor nu promite o lungime de sesiune", async ({ page }) => {
   await page.addInitScript(() =>

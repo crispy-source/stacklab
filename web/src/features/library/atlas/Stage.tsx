@@ -1,6 +1,6 @@
 // Artefactul: ilustrația aprobată, piesele ei, zonele de clic și etichetele.
-// Imaginea și marcajele primesc aceleași transformări, cu aceeași tranziție CSS, deci rămân sincronizate
-// și când o tranziție este întreruptă de următoarea.
+// Camera și depărtarea pieselor sunt proprietăți CSS înregistrate; numai ele au tranziție. Imaginea, contururile,
+// ancorele și liniile se calculează din aceleași valori interpolate, deci rămân lipite și la întreruperi.
 import { useState, type CSSProperties } from "react"
 import type { Family, Piece, Point } from "./pieces"
 
@@ -65,21 +65,17 @@ function spread(id: string, selected?: string) {
   return { ...still, dx: (id === "tipuri" ? -share : share) * 1254 }
 }
 
-// Listele de funcții au mereu aceeași formă, ca tranziția să le interpoleze la fel în HTML și în SVG.
-const partTransform = (id: string, selected?: string) => {
+const slide = (id: string, selected?: string) => {
   const { dx, dy, k } = spread(id, selected)
-  return `translate(${pct(dx)}, ${pct(dy)}) scale(${k})`
-}
-const zoneTransform = (id: string, selected?: string) => {
-  const { dx, dy, k } = spread(id, selected)
-  return `translate(${round(dx)}px, ${round(dy)}px) scale(${k})`
+  return { "--part-x": round(dx), "--part-y": round(dy), "--part-k": k } as CSSProperties
 }
 const rest = { x: 627, y: 627, z: 1 }
 // Cât stă numărul deasupra ancorei pe mobil.
 const reach = 95
-const shift = ({ x, y, z }: Piece["camera"]) => [(627 - x) * z, (627 - y) * z] as const
+const aim = ({ x, y, z }: Piece["camera"]) =>
+  ({ "--cam-x": round((627 - x) * z), "--cam-y": round((627 - y) * z), "--cam-z": z }) as CSSProperties
 
-// Unde ajunge un punct al piesei după depărtare și apropiere.
+// Unde ajunge un punct al piesei după depărtare și apropiere; aceeași formulă ca în atlas.css (--px, --py).
 function moved([x, y]: Point, id: string, selected?: Piece): Point {
   const { dx, dy, k } = spread(id, selected?.id)
   const px = k !== 1 ? chip[0] + (x - chip[0]) * k : x + dx
@@ -89,12 +85,19 @@ function moved([x, y]: Point, id: string, selected?: Piece): Point {
 }
 
 // Trasee de sevă peste trunchiul și ramurile desenate, de la rădăcini spre coroană.
+// Cele două rădăcini de pe cip se unesc la baza trunchiului, în (626, 766).
+const roots = [
+  "M628 873 C630 852 644 836 640 814 C636 796 627 784 626 766 ",
+  "M607 866 C598 842 590 822 604 804 C616 790 625 782 626 766 ",
+]
 const trunk =
-  "M590 1011 L615 993 L613 936 L629 852 C622 805 640 775 678 745 C712 715 718 680 710 650 C698 612 660 598 625 575 C590 550 568 520 556 490 "
+  "C628 746 648 733 668 719 C696 700 712 680 710 650 C698 612 660 598 625 575 C590 550 568 520 556 490 "
 const sap: Record<string, string[]> = {
   iteratori: [
-    trunk + "C548 450 580 405 625 378 C680 345 745 335 792 292 C822 264 820 235 795 205 C775 185 745 175 720 165",
-    trunk + "C530 470 480 462 440 440 C405 418 395 380 360 350 C335 325 300 310 260 292",
+    roots[0] +
+      trunk +
+      "C548 450 580 405 625 378 C680 345 745 335 792 292 C822 264 820 235 795 205 C775 185 745 175 720 165",
+    roots[1] + trunk + "C530 470 480 462 440 440 C405 418 395 380 360 350 C335 325 300 310 260 292",
     "M792 292 C840 260 870 250 905 240 C950 222 990 205 1040 200",
   ],
   cautare: ["M710 650 C705 610 725 580 765 558 C805 548 845 535 880 512 C910 495 950 492 995 495"],
@@ -195,13 +198,11 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
   const image = (className: string, style?: CSSProperties) => (
     <img className={className} style={style} src={family.image} alt="" draggable={false} />
   )
-  const camera = selected?.camera ?? rest
-  const [tx, ty] = shift(camera)
-  const part = (p: Piece): CSSProperties => ({ transform: partTransform(p.id, selected?.id) })
+  const part = (p: Piece) => slide(p.id, selected?.id)
   return (
     <div className="atlas-viewport" aria-hidden="true" data-state={state}>
       <div className="atlas-art">
-        <div className="atlas-camera" style={{ transform: `translate(${pct(tx)}, ${pct(ty)}) scale(${camera.z})` }}>
+        <div className="atlas-camera">
           <div className={"atlas-float" + (family.id === "core" || family.id === "nexus" ? " atlas-bob" : "")}>
             <img
               className="atlas-full"
@@ -297,24 +298,32 @@ export function Stage({
     onPointerLeave: () => point(""),
   })
   const marked = (id: string) => (hot === id || selected?.id === id ? "hot" : "")
-  const anchorOf = (p: Piece) => moved(p.anchor, p.id, selected)
-  const labelOf = ({ id, label: [x, y] }: Piece): Point => [x + spread(id, selected?.id).dx * 0.4, y]
-  const bob = (id: string) => "atlas-bob bob-" + id
-  const [tx, ty] = shift(selected?.camera ?? rest)
+  // Capătul liniei pornește din ancoră; levitația îl mută numai pe el (--lift), nu și capătul de lângă etichetă.
+  const tie = (p: Piece, [x, y]: Point = p.label) => ({
+    className: "atlas-tie bob-" + p.id,
+    style: {
+      ...slide(p.id, selected?.id),
+      "--ax": p.anchor[0],
+      "--ay": p.anchor[1],
+      "--bx": x,
+      "--by": y,
+    } as CSSProperties,
+  })
   return (
     <div
       className={"atlas-frame family-" + family.id + (selected ? " focus focus-" + selected.id : "")}
+      style={aim(selected?.camera ?? rest)}
       onErrorCapture={() => fail(true)}
     >
       <div className="atlas-square">
         <Art family={family} selected={selected} boosted={!!boosted} />
         {failed && <p className="atlas-broken">Ilustrația nu s-a putut încărca. Etichetele rămân utilizabile.</p>}
         <svg className="atlas-map" viewBox="0 0 1254 1254" aria-hidden="true">
-          <g className="atlas-view" style={{ transform: `translate(${round(tx)}px, ${round(ty)}px) scale(${selected?.camera.z ?? 1})` }}>
+          <g className="atlas-view">
             {pieces.map((p) => (
               <g key={p.id} className={marked(p.id)}>
-                <g className={bob(p.id)}>
-                  <g className="atlas-zone" style={{ transform: zoneTransform(p.id, selected?.id) }}>
+                <g className={"atlas-bob bob-" + p.id}>
+                  <g className="atlas-zone" style={slide(p.id, selected?.id)}>
                     <polygon data-zone={p.id} points={p.outline.join(" ")} onClick={() => select(p)} {...hover(p.id)} />
                   </g>
                 </g>
@@ -322,45 +331,40 @@ export function Stage({
             ))}
           </g>
           {pieces.map((p) => {
-            const [x, y] = anchorOf(p)
-            const [lx, ly] = labelOf(p).map(round)
-            const lead =
+            // Poziția așezată; pe durata tranziției, cx și cy vin din atlas.css.
+            const [x, y] = moved(p.anchor, p.id, selected)
+            const [lx, ly] = p.label
+            const end: Point =
               p.align === "start"
-                ? `M${x} ${y}L${lx - 45} ${ly}L${lx - 6} ${ly}`
+                ? [lx - 45, ly]
                 : p.id === "clase"
-                  ? `M${x} ${y}L${lx} ${ly + 40}L${lx} ${ly + 40}`
-                  : `M${x} ${y}L${lx + (lx < 627 ? 20 : -20)} ${ly + 42}L${lx + (lx < 627 ? 20 : -20)} ${ly + 42}`
-            // Pe mobil, linia scurtă de la ancoră la număr.
-            const stub = `M${x} ${y}L${x} ${round(y - reach)}`
+                  ? [lx, ly + 40]
+                  : [lx + (lx < 627 ? 20 : -20), ly + 42]
+            // Segmentul de lângă etichetă stă pe loc; în CORE are lungimea zero.
+            const ex = round(end[0] + spread(p.id, selected?.id).dx * 0.4)
+            const tail = `M${ex} ${end[1]}L${p.align === "start" ? ex + 39 : ex} ${end[1]}`
             return (
               <g key={p.id} className={marked(p.id)}>
-                <g className={bob(p.id)}>
-                  <path className="atlas-lead" d={lead} style={{ "--d": `path("${lead}")` } as CSSProperties} />
-                  <path className="atlas-stub" d={stub} style={{ "--d": `path("${stub}")` } as CSSProperties} />
-                  <circle
-                    className="atlas-lead"
-                    data-anchor={p.id}
-                    cx={x}
-                    cy={y}
-                    r={7}
-                    style={{ "--cx": x + "px", "--cy": y + "px" } as CSSProperties}
-                  />
+                <g {...tie(p, end)}>
+                  {/* Un segment unitate, întins din CSS între ancoră și capătul de lângă etichetă. */}
+                  <path className="atlas-lead atlas-slope" d="M0 0H1" />
+                  <path className="atlas-lead atlas-tail" d={tail} />
+                  {/* Pe mobil, linia scurtă de la ancoră la număr. */}
+                  <path className="atlas-stub" d={`M0 0V${-reach}`} />
+                  <circle className="atlas-lead" data-anchor={p.id} cx={x} cy={y} r={7} />
                 </g>
               </g>
             )
           })}
         </svg>
         <div className="atlas-marks" aria-hidden="true">
-          {pieces.map((p, i) => {
-            const [x, y] = anchorOf(p)
-            return (
-              <div key={p.id} className={bob(p.id)}>
-                <span className="atlas-dot" style={at([x, y - reach])}>
-                  {i + 1}
-                </span>
-              </div>
-            )
-          })}
+          {pieces.map((p, i) => (
+            <div key={p.id} {...tie(p)}>
+              <span className="atlas-dot" style={{ "--reach": reach } as CSSProperties}>
+                {i + 1}
+              </span>
+            </div>
+          ))}
         </div>
         {family.id === "core" && selected?.id === "clase" && (
           <div className="atlas-chips" aria-hidden="true">
@@ -386,7 +390,7 @@ export function Stage({
               data-piece={p.id}
               data-align={p.align}
               aria-current={selected?.id === p.id || undefined}
-              style={at(labelOf(p))}
+              style={{ ...at(p.label), ...slide(p.id, selected?.id) }}
               onClick={() => select(p)}
               onFocus={() => point(p.id)}
               onBlur={() => point("")}

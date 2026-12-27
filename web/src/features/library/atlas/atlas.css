@@ -226,28 +226,98 @@ main:has(.atlas) {
   display: block;
   user-select: none;
 }
-/* Imaginea și marcajele ei au aceeași durată și curbă: rămân lipite pe toată tranziția. */
-.atlas-camera,
-.atlas-view,
-.atlas-zone {
-  transition:
-    transform var(--ease),
-    scale var(--ease);
+/* Numai aceste valori au tranziție; imaginea și marcajele se calculează din ele, în același cadru.
+   Cine le folosește nu are voie să aibă și o tranziție pe rezultat (transform, left, cx). */
+@property --cam-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
+@property --cam-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --cam-z {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --part-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --part-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --part-k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+/* Levitația capătului dinspre piesă, în unitățile desenului. */
+@property --lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.atlas-frame {
+  transition:
+    --cam-x var(--ease),
+    --cam-y var(--ease),
+    --cam-z var(--ease);
+}
+.atlas-zone,
+.atlas-tie {
+  transition:
+    --part-x var(--ease),
+    --part-y var(--ease),
+    --part-k var(--ease);
+}
+.atlas-camera,
 .atlas-map,
 .atlas-marks,
 .atlas-chips {
   transition: scale var(--ease);
 }
+.atlas-camera {
+  transform: translate(calc(var(--cam-x) / 12.54 * 1%), calc(var(--cam-y) / 12.54 * 1%)) scale(var(--cam-z));
+}
 .atlas-view {
+  transform: translate(calc(var(--cam-x) * 1px), calc(var(--cam-y) * 1px)) scale(var(--cam-z));
   transform-origin: 627px 627px;
+}
+.atlas-part {
+  transform: translate(calc(var(--part-x) / 12.54 * 1%), calc(var(--part-y) / 12.54 * 1%)) scale(var(--part-k));
 }
 /* Centrul procesorului, în HTML și în unitățile desenului. */
 .part-clase {
   transform-origin: 50% 49.4%;
 }
 .atlas-zone {
+  transform: translate(calc(var(--part-x) * 1px), calc(var(--part-y) * 1px)) scale(var(--part-k));
   transform-origin: 627px 619.5px;
+}
+/* --px, --py: ancora după transformările piesei, levitație și cameră. --qx: capătul de lângă etichetă. */
+.atlas-tie > * {
+  --px: calc(627 + var(--cam-x) + ((var(--ax) - 627) * var(--part-k) + var(--part-x)) * var(--cam-z));
+  --py: calc(
+    627 + var(--cam-y) + ((var(--ay) - 619.5) * var(--part-k) - 7.5 + var(--part-y) + var(--lift, 0)) * var(--cam-z)
+  );
+  --qx: calc(var(--bx) + var(--part-x) * 0.4);
+}
+.atlas-slope {
+  transform: matrix(
+    calc(var(--qx) - var(--px)),
+    calc(var(--by) - var(--py)),
+    calc(var(--py) - var(--by)),
+    calc(var(--qx) - var(--px)),
+    var(--px),
+    var(--py)
+  );
 }
 
 /* Mișcarea proprie a fiecărei familii. „translate” în procente are același sens în HTML și în SVG.
@@ -260,6 +330,16 @@ main:has(.atlas) {
 }
 .family-memory .atlas-bob {
   animation: atlas-layer 5.4s ease-in-out infinite;
+}
+/* Aceeași levitație, dar numai pentru capătul dinspre piesă: durate și curbe identice cu cele de mai sus. */
+.family-core .atlas-tie {
+  animation: atlas-drift-lift 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.family-nexus .atlas-tie {
+  animation: atlas-drift-lift 13s ease-in-out infinite;
+}
+.family-memory .atlas-tie {
+  animation: atlas-layer-lift 5.4s ease-in-out infinite;
 }
 .family-memory .bob-deque {
   animation-delay: -1.8s;
@@ -287,9 +367,30 @@ main:has(.atlas) {
     translate: 0 -0.45%;
   }
 }
+/* Procentele de mai sus din 1254. */
+@keyframes atlas-drift-lift {
+  0%,
+  100% {
+    --lift: 0;
+  }
+  50% {
+    --lift: -7.524;
+  }
+}
+@keyframes atlas-layer-lift {
+  0%,
+  100% {
+    --lift: 4.389;
+  }
+  50% {
+    --lift: -5.643;
+  }
+}
 .atlas-part {
   transition:
-    transform var(--ease),
+    --part-x var(--ease),
+    --part-y var(--ease),
+    --part-k var(--ease),
     filter var(--ease);
 }
 .atlas-cut,
@@ -503,23 +604,17 @@ main:has(.atlas) {
 .atlas-map .hot circle {
   fill: var(--accent);
 }
-.atlas-map path.atlas-lead,
-.atlas-map path.atlas-stub {
-  d: var(--d);
-  transition:
-    d var(--ease),
-    stroke 0.2s;
+.atlas-map path {
+  transition: stroke 0.2s;
 }
 .atlas-stub {
   display: none;
+  transform: translate(calc(var(--px) * 1px), calc(var(--py) * 1px));
 }
 .atlas-map circle {
-  cx: var(--cx);
-  cy: var(--cy);
-  transition:
-    cx var(--ease),
-    cy var(--ease),
-    fill 0.2s;
+  cx: calc(var(--px) * 1px);
+  cy: calc(var(--py) * 1px);
+  transition: fill 0.2s;
 }
 /* În inspecție, marcajele inactive rămân vizibile, dar nu concurează cu selecția. */
 .atlas.inspecting .atlas-map circle {
@@ -551,7 +646,8 @@ main:has(.atlas) {
 /* Etichete */
 .atlas-label {
   position: absolute;
-  left: calc(var(--x) * 1%);
+  /* Eticheta urmează depărtarea piesei în aceeași proporție ca --qx. */
+  left: calc((var(--x) + var(--part-x) * 0.4 / 12.54) * 1%);
   top: calc(var(--y) * 1%);
   translate: 0 -50%;
   flex-direction: column;
@@ -565,14 +661,8 @@ main:has(.atlas) {
   overflow-wrap: normal;
   line-height: 1.3;
   transition:
-    left var(--ease),
-    top var(--ease),
+    --part-x var(--ease),
     color 0.2s;
-}
-.atlas-dot {
-  transition:
-    left var(--ease),
-    top var(--ease);
 }
 .atlas-label[data-align="center"] {
   translate: -50% -50%;
@@ -832,6 +922,9 @@ main:has(.atlas) {
 .atlas-examples li {
   border-top: 1px solid var(--stroke);
   padding: 6px 0;
+}
+/* Tăierea se face pe un element fără padding: altfel al treilea rând se vede în padding. */
+.atlas-examples li span {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -971,8 +1064,8 @@ main:has(.atlas) {
   }
   .atlas-dot {
     position: absolute;
-    left: calc(var(--x) * 1%);
-    top: calc(var(--y) * 1%);
+    left: calc(var(--px) / 12.54 * 1%);
+    top: calc((var(--py) - var(--reach)) / 12.54 * 1%);
     translate: -50% -50%;
     display: grid;
     place-items: center;

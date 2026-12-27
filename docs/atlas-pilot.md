@@ -37,13 +37,27 @@ Amprentele PNG servite sunt comparate cu manifestul în `tests/e2e/atlas.spec.ts
 Căutare, filtre (stare, etichetă, sortare, criterii pentru exerciții), import, export, pachet nou,
 editare, ștergere, eliminarea demonstrativelor, sesiuni în curs. Fără `?atlas` se folosește Biblioteca originală.
 
+## V2.2: explorare și navigare
+
+- Cele trei marcaje rămân în inspecție; se trece direct între componente prin piesă, etichetă sau tab.
+- Imaginea, contururile, ancorele, liniile și etichetele folosesc aceleași tranziții CSS, deci o tranziție
+  întreruptă continuă din poziția curentă.
+- Mișcare pe familii: levitație mecanică (CORE), straturi decalate, impulsuri și reflexie (MEMORY), sevă pe trunchi
+  și ramuri (LOGIC), stele pe orbite și nuanțe distincte (NEXUS, fără rotirea ilustrației).
+- Corectate: desincronizarea CORE, impulsurile MEMORY, sortarea globală (grupele dispar la sortare), ancora O(n),
+  reselectarea Claselor, numărarea dublă în Tipuri.
+- Teste: `tests/e2e/atlas-nav.spec.ts`.
+
 ## Observații artistice și limite
 
 - Contururile, ancorele și traseele de sevă sunt aproximări trasate manual pe PNG-uri.
-- La selecția în MEMORY, plăcile se depărtează numai 2,8%: ce este ascuns sub o placă nu există în ilustrație.
+- MEMORY este decupată în trei benzi; în mișcare pot apărea fisuri de câțiva pixeli la îmbinări. La selecție
+  plăcile se depărtează puțin: ce este ascuns sub o placă nu există în ilustrație.
+- Capetele liniilor dinspre etichete se mișcă odată cu levitația (câțiva pixeli); etichetele stau fixe.
+- Fluiditatea nu a fost judecată vizual; NEXUS trebuie verificat pe hardware real.
 - Pe mobil, în CORE, obiectul se micșorează la selecție ca piesele laterale să rămână întregi.
 - `vector`, `deque`, `map` au un singur nivel (Containere); O(1), O(n²), O(n) la fel (Complexitate).
-- Nu există capturi ale stărilor de tranziție.
+- Măsurătorile de mai jos sunt de la V2.1-pilot și nu au fost refăcute după V2.2.
 - Într-o rulare a suitei (Chromium de test, 8 workeri în paralel) cadrul mediu a fost: CORE 20,6 ms,
   MEMORY 20,6 ms, LOGIC 18,3 ms, NEXUS 115 ms; layout shift 0,0412; transfer 7,33 MiB. NEXUS este vizibil
   mai costisitor și trebuie verificat pe hardware real înainte de integrare.

@@ -149,7 +149,7 @@ export function useCollection() {
   )
   // Rezultatele se numără doar când un criteriu restrânge cardurile.
   const narrowed = criteria.active || state === "saved"
-  return { query, filter, choose, selects, criteria, matches, list, reset, narrowed }
+  return { query, filter, choose, sort, selects, criteria, matches, list, reset, narrowed }
 }
 
 export function useImport() {

@@ -1,12 +1,17 @@
 // Inspectorul de concept: explicație, micro-laborator, nivel real și exerciții.
 import { useState } from "react"
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react"
+import hljs from "highlight.js/lib/core"
+import cpp from "highlight.js/lib/languages/cpp"
+import "highlight.js/styles/github-dark.css"
 import { useLab } from "../../../context"
 import type { Deck } from "../../../services/model"
 import { overview, stages } from "../../../services/knowledge"
 import { topics, type Topic } from "../../../../../content/exercise"
 import { conceptCards, specific, type Family, type Piece } from "./pieces"
-import { cards } from "./text"
+import { cards, exercises } from "./text"
+
+hljs.registerLanguage("cpp", cpp)
 
 const roman = ["I", "II", "III", "IV", "V"]
 
@@ -83,11 +88,11 @@ export function Body({
               Resetează
             </button>
           </div>
-          <small>Demonstrație locală. Nu modifică un procesor real și nu schimbă nivelul.</small>
+          <small>Este doar o demonstrație: nu modifică un procesor real și nu îți schimbă nivelul.</small>
         </div>
       )}
-      <pre>
-        <code>{piece.code}</code>
+      <pre tabIndex={0}>
+        <code dangerouslySetInnerHTML={{ __html: hljs.highlight(piece.code, { language: "cpp" }).value }} />
       </pre>
       {piece.concepts.length > 1 && (
         <ul className="atlas-concepts" aria-label="Concepte">
@@ -126,7 +131,8 @@ export function Body({
       {examples.length > 0 && (
         <div className="atlas-examples">
           <p>
-            Exerciții care folosesc {piece.name}: {examples.length}
+            Dintre cardurile temei, {examples.length === 1 ? "unul menționează" : examples.length + " menționează"}{" "}
+            {piece.name}:
           </p>
           <ul>
             {examples.slice(0, 3).map((c) => (
@@ -139,12 +145,13 @@ export function Body({
         <button className="primary" disabled={!available} onClick={() => start(deck, true, name)}>
           Exersează <ArrowRight />
         </button>
+        {available > 0 && <span className="atlas-count">din {exercises(available)}</span>}
         <button className="link" disabled={!available} onClick={() => go("deck", deck, undefined, name)}>
           Vezi cardurile conceptului
         </button>
         <small>
           {available
-            ? `${name} · ${cards(available)} în ${deck.title}`
+            ? `${name}, în ${deck.title}. Lungimea sesiunii se stabilește în configurare.`
             : `Pachetul „${deck.title}” nu are carduri pentru ${name}.`}
         </small>
       </div>

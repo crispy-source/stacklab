@@ -1,76 +1,142 @@
 // Artefactul: ilustrația aprobată, piesele ei, zonele de clic și etichetele.
+// Imaginea și marcajele primesc aceleași transformări, cu aceeași tranziție CSS, deci rămân sincronizate
+// și când o tranziție este întreruptă de următoarea.
 import { useState, type CSSProperties } from "react"
 import type { Family, Piece, Point } from "./pieces"
 
-const pct = (n: number) => (n / 12.54).toFixed(3) + "%"
+const pct = (n: number) => +(n / 12.54).toFixed(3) + "%"
+const round = (n: number) => +n.toFixed(2)
 const polygon = (p: Point[]) => "polygon(" + p.map(([x, y]) => pct(x) + " " + pct(y)).join(",") + ")"
 const at = ([x, y]: Point) => ({ "--x": x / 12.54, "--y": y / 12.54 }) as CSSProperties
 
-// Împărțire a întregului PNG CORE: decupajele nu pierd nimic din ilustrație.
-const coreCuts: Record<string, string> = {
+// Împărțiri ale întregului PNG: decupajele nu pierd nimic din ilustrație.
+const cuts: Record<string, string> = {
   tipuri: "polygon(0 0,46% 0,46% 26%,35% 26%,29.4% 32.8%,29.4% 66%,35% 74%,46% 74%,46% 100%,0 100%)",
   clase: "polygon(29.4% 32.8%,35% 26%,63% 26%,69.7% 34.6%,69.7% 66%,63% 74%,35% 74%,29.4% 66%)",
   referinte: "polygon(100% 0,54% 0,54% 26%,63% 26%,69.7% 34.6%,69.7% 66%,63% 74%,54% 74%,54% 100%,100% 100%)",
+  vector: polygon([
+    [0, 0],
+    [1254, 0],
+    [1254, 420],
+    [1118, 337],
+    [642, 515],
+    [600, 513],
+    [135, 334],
+    [0, 420],
+  ]),
+  deque: polygon([
+    [0, 420],
+    [135, 334],
+    [600, 513],
+    [642, 515],
+    [1118, 337],
+    [1254, 420],
+    [1254, 700],
+    [1115, 600],
+    [655, 816],
+    [610, 816],
+    [138, 594],
+    [0, 700],
+  ]),
+  map: polygon([
+    [0, 700],
+    [138, 594],
+    [610, 816],
+    [655, 816],
+    [1115, 600],
+    [1254, 700],
+    [1254, 1254],
+    [0, 1254],
+  ]),
 }
 
-// Depărtarea pieselor CORE în inspector. Aceleași valori mută decupajele, contururile și ancorele.
-function spread(id: string, selected?: string) {
-  if (!selected) return { dx: 0, k: 1 }
-  if (id === "clase") return { dx: 0, k: selected === "clase" ? 1.4 : 1 }
-  const share = selected === "clase" ? 0.12 : 0.04
-  return { dx: (id === "tipuri" ? -share : share) * 1254, k: 1 }
-}
 // Centrul în jurul căruia se mărește procesorul.
 const chip = [627, 619.5] as const
 
+// Depărtarea pieselor în inspector. Aceleași valori mută decupajele, contururile și ancorele.
+function spread(id: string, selected?: string) {
+  const still = { dx: 0, dy: 0, k: 1 }
+  if (!selected) return still
+  if (id === "vector") return { ...still, dy: -28 }
+  if (id === "map") return { ...still, dy: 28 }
+  if (id === "clase") return { ...still, k: selected === "clase" ? 1.4 : 1 }
+  if (id !== "tipuri" && id !== "referinte") return still
+  const share = selected === "clase" ? 0.12 : 0.04
+  return { ...still, dx: (id === "tipuri" ? -share : share) * 1254 }
+}
+
+// Listele de funcții au mereu aceeași formă, ca tranziția să le interpoleze la fel în HTML și în SVG.
 const partTransform = (id: string, selected?: string) => {
-  const { dx, k } = spread(id, selected)
-  return k !== 1 ? `scale(${k})` : dx ? `translateX(${pct(dx)})` : undefined
+  const { dx, dy, k } = spread(id, selected)
+  return `translate(${pct(dx)}, ${pct(dy)}) scale(${k})`
 }
-// Aceeași mișcare în unitățile desenului SVG.
 const zoneTransform = (id: string, selected?: string) => {
-  const { dx, k } = spread(id, selected)
-  return k !== 1
-    ? `translate(${chip[0]}px, ${chip[1]}px) scale(${k}) translate(${-chip[0]}px, ${-chip[1]}px)`
-    : dx
-      ? `translate(${dx}px, 0)`
-      : undefined
+  const { dx, dy, k } = spread(id, selected)
+  return `translate(${round(dx)}px, ${round(dy)}px) scale(${k})`
 }
-const viewTransform = (selected?: Piece) =>
-  selected &&
-  `translate(627px, 627px) scale(${selected.camera.z}) translate(${-selected.camera.x}px, ${-selected.camera.y}px)`
+const rest = { x: 627, y: 627, z: 1 }
+// Cât stă numărul deasupra ancorei pe mobil.
+const reach = 95
+const shift = ({ x, y, z }: Piece["camera"]) => [(627 - x) * z, (627 - y) * z] as const
 
 // Unde ajunge un punct al piesei după depărtare și apropiere.
 function moved([x, y]: Point, id: string, selected?: Piece): Point {
-  if (!selected) return [x, y]
-  const { dx, k } = spread(id, selected.id)
+  const { dx, dy, k } = spread(id, selected?.id)
   const px = k !== 1 ? chip[0] + (x - chip[0]) * k : x + dx
-  const py = k !== 1 ? chip[1] + (y - chip[1]) * k : y
-  const { camera } = selected
-  return [627 + (px - camera.x) * camera.z, 627 + (py - camera.y) * camera.z]
+  const py = k !== 1 ? chip[1] + (y - chip[1]) * k : y + dy
+  const camera = selected?.camera ?? rest
+  return [round(627 + (px - camera.x) * camera.z), round(627 + (py - camera.y) * camera.z)]
 }
 
-// Trasee de sevă preluate din demonstratorul V2.1.
-const trunk = "M590 1011 L615 993 L613 936 L629 852 C608 771 630 731 683 700 C733 664 701 620 654 602 Q616 590 582 552 "
+// Trasee de sevă peste trunchiul și ramurile desenate, de la rădăcini spre coroană.
+const trunk =
+  "M590 1011 L615 993 L613 936 L629 852 C622 805 640 775 678 745 C712 715 718 680 710 650 C698 612 660 598 625 575 C590 550 568 520 556 490 "
 const sap: Record<string, string[]> = {
   iteratori: [
-    trunk + "C527 471 605 452 649 408 S730 403 788 324 Q830 269 758 248 Q703 224 682 174",
-    trunk + "Q535 474 464 465 Q413 460 394 393 T324 303",
-    "M787 325 Q857 288 870 243 T996 182 L1050 211",
+    trunk + "C548 450 580 405 625 378 C680 345 745 335 792 292 C822 264 820 235 795 205 C775 185 745 175 720 165",
+    trunk + "C530 470 480 462 440 440 C405 418 395 380 360 350 C335 325 300 310 260 292",
+    "M792 292 C840 260 870 250 905 240 C950 222 990 205 1040 200",
   ],
-  cautare: ["M706 619 Q706 558 776 550 T871 530 T1016 519"],
-  sortare: ["M350 914 L497 861 Q615 813 630 746 Q674 700 683 700", "M975 839 L769 779 Q683 742 700 674"],
+  cautare: ["M710 650 C705 610 725 580 765 558 C805 548 845 535 880 512 C910 495 950 492 995 495"],
+  sortare: [
+    "M265 857 C330 850 380 836 440 826 C520 815 590 800 632 762 C660 735 690 705 705 680",
+    "M975 858 C900 850 860 825 800 815 C740 800 715 750 710 690",
+    "M375 915 C420 895 440 880 470 866 C540 835 600 800 632 762",
+  ],
 }
 
-const galaxies = [
-  { id: "o1", x: 385, y: 181, r: 190, ratio: 0.4, angle: -13, core: [9, 6] },
-  { id: "on2", x: 727, y: 421, r: 330, ratio: 0.46, angle: -9, core: [11, 7] },
-  { id: "on", x: 622, y: 718, r: 250, ratio: 0.16, angle: 7, core: [10, 3.5] },
+// Impulsurile dintre straturile MEMORY stau în golurile dintre plăci și urcă de la bază spre sticlă.
+const impulses = [
+  "M215 748V634",
+  "M215 505V372",
+  "M1045 758V638",
+  "M1045 508V374",
+  "M545 880V800",
+  "M720 880V800",
 ]
+
+const galaxies = [
+  { id: "o1", x: 385, y: 181, r: 190, ratio: 0.4, angle: -13, hue: -32, star: "#a9d4ff", turn: 46 },
+  { id: "on2", x: 727, y: 421, r: 330, ratio: 0.46, angle: -9, hue: 0, star: "#d6b4ff", turn: 90 },
+  { id: "on", x: 622, y: 718, r: 250, ratio: 0.16, angle: 7, hue: 34, star: "#ffb9d8", turn: 62 },
+]
+
+// Zonele luminate au margini moi, fără decupaje dreptunghiulare.
+const glow = (spots: [number, number, number, number][]) =>
+  spots.map(([x, y, rx, ry]) => `radial-gradient(ellipse ${pct(rx)} ${pct(ry)} at ${pct(x)} ${pct(y)}, #000 62%, transparent)`).join()
+const lit: Record<string, string> = {
+  iteratori: glow([
+    [280, 310, 300, 200],
+    [860, 205, 330, 200],
+    [600, 450, 130, 190],
+  ]),
+  cautare: glow([[905, 505, 290, 150]]),
+  sortare: glow([[627, 910, 540, 270]]),
+}
 
 function Sap({ selected }: { selected?: string }) {
   return (
-    <svg className="atlas-fx atlas-pulse" viewBox="0 0 1254 1254">
+    <svg className="atlas-fx atlas-pulse atlas-seva" viewBox="0 0 1254 1254">
       {Object.entries(sap).map(([id, paths]) => (
         <g key={id} className={!selected ? "" : selected === id ? "on" : "off"}>
           {paths.map((d, i) => (
@@ -82,30 +148,41 @@ function Sap({ selected }: { selected?: string }) {
   )
 }
 
+function Impulses() {
+  return (
+    <svg className="atlas-fx atlas-pulse atlas-impulses" viewBox="0 0 1254 1254">
+      {impulses.map((d, i) => (
+        <g key={d}>
+          <path className="atlas-wire" d={d} />
+          <path className="atlas-impulse" d={d} pathLength={1000} style={{ animationDelay: -i * 0.47 + "s" }} />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 function Stars({ selected }: { selected?: string }) {
   return (
     <svg className="atlas-fx atlas-pulse" viewBox="0 0 1254 1254">
       {galaxies.map((g) => (
-        <g
-          key={g.id}
-          className={selected && selected !== g.id ? "off" : ""}
-          transform={`translate(${g.x} ${g.y}) rotate(${g.angle}) scale(1 ${g.ratio})`}
-        >
-          <g className="atlas-orbit">
-            {Array.from({ length: 46 }, (_, i) => {
-              const radius = g.r * Math.sqrt((i + 3) / 49)
-              const turn = i * 2.4
-              return (
-                <circle
-                  key={i}
-                  cx={Math.cos(turn) * radius}
-                  cy={Math.sin(turn) * radius}
-                  r={1 + (i % 4) * 0.7}
-                  fill={i % 3 ? "#d6b4ff" : "#fff"}
-                  opacity={0.35 + (i % 5) * 0.13}
-                />
-              )
-            })}
+        <g key={g.id} className={!selected ? "" : selected === g.id ? "on" : "off"}>
+          <g transform={`translate(${g.x} ${g.y}) rotate(${g.angle}) scale(1 ${g.ratio})`}>
+            <g className="atlas-orbit" style={{ animationDuration: g.turn + "s" }}>
+              {Array.from({ length: 40 }, (_, i) => {
+                const radius = g.r * Math.sqrt((i + 3) / 43)
+                const turn = i * 2.4
+                return (
+                  <circle
+                    key={i}
+                    cx={Math.cos(turn) * radius}
+                    cy={Math.sin(turn) * radius}
+                    r={1 + (i % 4) * 0.7}
+                    fill={i % 3 ? g.star : "#fff"}
+                    opacity={0.35 + (i % 5) * 0.13}
+                  />
+                )
+              })}
+            </g>
           </g>
         </g>
       ))}
@@ -118,20 +195,14 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
   const image = (className: string, style?: CSSProperties) => (
     <img className={className} style={style} src={family.image} alt="" draggable={false} />
   )
-  const camera = selected?.camera
-  const galaxy = galaxies.find((g) => g.id === selected?.id)
+  const camera = selected?.camera ?? rest
+  const [tx, ty] = shift(camera)
+  const part = (p: Piece): CSSProperties => ({ transform: partTransform(p.id, selected?.id) })
   return (
     <div className="atlas-viewport" aria-hidden="true" data-state={state}>
-      <div className={"atlas-art" + (camera && camera.z > 1.2 ? " zoomed" : "")}>
-        <div
-          className="atlas-camera"
-          style={
-            camera && {
-              transform: `translate(${pct((627 - camera.x) * camera.z)}, ${pct((627 - camera.y) * camera.z)}) scale(${camera.z})`,
-            }
-          }
-        >
-          <div className="atlas-float">
+      <div className="atlas-art">
+        <div className="atlas-camera" style={{ transform: `translate(${pct(tx)}, ${pct(ty)}) scale(${camera.z})` }}>
+          <div className={"atlas-float" + (family.id === "core" || family.id === "nexus" ? " atlas-bob" : "")}>
             <img
               className="atlas-full"
               src={family.image}
@@ -142,12 +213,8 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
             />
             {family.id === "core" &&
               family.pieces.map((p) => (
-                <div
-                  key={p.id}
-                  className={"atlas-part part-" + p.id}
-                  style={{ transform: partTransform(p.id, selected?.id) }}
-                >
-                  {image("atlas-cut", { clipPath: coreCuts[p.id] })}
+                <div key={p.id} className={"atlas-part part-" + p.id} style={part(p)}>
+                  {image("atlas-cut", { clipPath: cuts[p.id] })}
                   {p.id === "clase" && (
                     <div className={"atlas-boost" + (boosted ? " on" : "")}>
                       {image("atlas-die")}
@@ -159,27 +226,46 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
             {family.id === "memory" &&
               // De jos în sus, ca placa de deasupra să rămână în față.
               [...family.pieces].reverse().map((p) => (
-                <div key={p.id} className={"atlas-part part-" + p.id}>
-                  {image("atlas-cut", { clipPath: polygon(p.outline) })}
+                <div key={p.id} className={"atlas-part part-" + p.id} style={part(p)}>
+                  <div className={"atlas-layer atlas-bob bob-" + p.id}>
+                    {image("atlas-cut", { clipPath: cuts[p.id] })}
+                    {p.id === "vector" && (
+                      <div className="atlas-sheen atlas-pulse">
+                        <i />
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
-            {family.id === "logic" && selected && image("atlas-lit", { clipPath: polygon(selected.outline) })}
+            {family.id === "memory" && <Impulses />}
+            {family.id === "logic" &&
+              family.pieces.map((p) => (
+                <img
+                  key={p.id}
+                  className={"atlas-lit" + (selected?.id === p.id ? " on" : "")}
+                  style={{ maskImage: lit[p.id] }}
+                  src={family.image}
+                  alt=""
+                  draggable={false}
+                />
+              ))}
             {family.id === "logic" && <Sap selected={selected?.id} />}
             {family.id === "nexus" &&
-              galaxies.map((g) => {
-                const mask = `radial-gradient(ellipse ${g.core[0]}% ${g.core[1]}% at ${pct(g.x)} ${pct(g.y)}, #000 45%, transparent)`
-                return (
-                  <div key={g.id} className="atlas-nucleus" style={{ maskImage: mask }}>
-                    <img src={family.image} alt="" draggable={false} style={{ transformOrigin: pct(g.x) + " " + pct(g.y) }} />
-                  </div>
-                )
-              })}
-            {family.id === "nexus" &&
-              galaxy &&
-              (() => {
-                const mask = `radial-gradient(ellipse ${pct(galaxy.r * 1.25)} ${pct(Math.max(95, galaxy.r * galaxy.ratio * 1.2))} at ${pct(galaxy.x)} ${pct(galaxy.y)}, #000 55%, transparent)`
-                return image("atlas-lit", { maskImage: mask })
-              })()}
+              galaxies.map((g) => (
+                <img
+                  key={g.id}
+                  className={"atlas-lit atlas-galaxy" + (selected?.id === g.id ? " on" : selected ? " off" : "")}
+                  style={
+                    {
+                      maskImage: glow([[g.x, g.y, g.r * 1.2, Math.max(95, g.r * g.ratio * 1.25)]]),
+                      "--hue": g.hue + "deg",
+                    } as CSSProperties
+                  }
+                  src={family.image}
+                  alt=""
+                  draggable={false}
+                />
+              ))}
             {family.id === "nexus" && <Stars selected={selected?.id} />}
           </div>
         </div>
@@ -210,10 +296,11 @@ export function Stage({
     onPointerEnter: () => point(id),
     onPointerLeave: () => point(""),
   })
-  // În CORE piesele rămân marcate și în inspector; la celelalte familii marcajele se ascund.
-  const marked = !selected || family.id === "core"
+  const marked = (id: string) => (hot === id || selected?.id === id ? "hot" : "")
   const anchorOf = (p: Piece) => moved(p.anchor, p.id, selected)
   const labelOf = ({ id, label: [x, y] }: Piece): Point => [x + spread(id, selected?.id).dx * 0.4, y]
+  const bob = (id: string) => "atlas-bob bob-" + id
+  const [tx, ty] = shift(selected?.camera ?? rest)
   return (
     <div
       className={"atlas-frame family-" + family.id + (selected ? " focus focus-" + selected.id : "")}
@@ -222,45 +309,59 @@ export function Stage({
       <div className="atlas-square">
         <Art family={family} selected={selected} boosted={!!boosted} />
         {failed && <p className="atlas-broken">Ilustrația nu s-a putut încărca. Etichetele rămân utilizabile.</p>}
-        {marked && (
-          <svg className="atlas-map" viewBox="0 0 1254 1254" aria-hidden="true">
-            {pieces.map((p) => {
-              const [x, y] = anchorOf(p)
-              const [lx, ly] = labelOf(p)
-              const lead =
-                p.align === "start"
-                  ? `M${x} ${y} L${lx - 45} ${ly} H${lx - 6}`
-                  : p.id === "clase"
-                    ? `M${x} ${y} V${ly + 40}`
-                    : `M${x} ${y} L${lx + (lx < 627 ? 20 : -20)} ${ly + 42}`
-              return (
-                <g key={p.id} className={hot === p.id || selected?.id === p.id ? "hot" : ""}>
-                  <g className="atlas-zone" style={{ transform: viewTransform(selected) }}>
-                    <g className="atlas-zone" style={{ transform: zoneTransform(p.id, selected?.id) }}>
-                      <polygon
-                        data-zone={p.id}
-                        points={p.outline.join(" ")}
-                        onClick={() => select(p)}
-                        {...hover(p.id)}
-                      />
-                    </g>
+        <svg className="atlas-map" viewBox="0 0 1254 1254" aria-hidden="true">
+          <g className="atlas-view" style={{ transform: `translate(${round(tx)}px, ${round(ty)}px) scale(${selected?.camera.z ?? 1})` }}>
+            {pieces.map((p) => (
+              <g key={p.id} className={marked(p.id)}>
+                <g className={bob(p.id)}>
+                  <g className="atlas-zone" style={{ transform: zoneTransform(p.id, selected?.id) }}>
+                    <polygon data-zone={p.id} points={p.outline.join(" ")} onClick={() => select(p)} {...hover(p.id)} />
                   </g>
-                  <path className="atlas-lead" d={lead} />
-                  <circle className="atlas-lead" cx={x} cy={y} r={7} />
                 </g>
-              )
-            })}
-          </svg>
-        )}
-        {marked && (
-          <div className="atlas-marks" aria-hidden="true">
-            {pieces.map((p, i) => (
-              <span key={p.id} className="atlas-dot" style={at(anchorOf(p))}>
-                {i + 1}
-              </span>
+              </g>
             ))}
-          </div>
-        )}
+          </g>
+          {pieces.map((p) => {
+            const [x, y] = anchorOf(p)
+            const [lx, ly] = labelOf(p).map(round)
+            const lead =
+              p.align === "start"
+                ? `M${x} ${y}L${lx - 45} ${ly}L${lx - 6} ${ly}`
+                : p.id === "clase"
+                  ? `M${x} ${y}L${lx} ${ly + 40}L${lx} ${ly + 40}`
+                  : `M${x} ${y}L${lx + (lx < 627 ? 20 : -20)} ${ly + 42}L${lx + (lx < 627 ? 20 : -20)} ${ly + 42}`
+            // Pe mobil, linia scurtă de la ancoră la număr.
+            const stub = `M${x} ${y}L${x} ${round(y - reach)}`
+            return (
+              <g key={p.id} className={marked(p.id)}>
+                <g className={bob(p.id)}>
+                  <path className="atlas-lead" d={lead} style={{ "--d": `path("${lead}")` } as CSSProperties} />
+                  <path className="atlas-stub" d={stub} style={{ "--d": `path("${stub}")` } as CSSProperties} />
+                  <circle
+                    className="atlas-lead"
+                    data-anchor={p.id}
+                    cx={x}
+                    cy={y}
+                    r={7}
+                    style={{ "--cx": x + "px", "--cy": y + "px" } as CSSProperties}
+                  />
+                </g>
+              </g>
+            )
+          })}
+        </svg>
+        <div className="atlas-marks" aria-hidden="true">
+          {pieces.map((p, i) => {
+            const [x, y] = anchorOf(p)
+            return (
+              <div key={p.id} className={bob(p.id)}>
+                <span className="atlas-dot" style={at([x, y - reach])}>
+                  {i + 1}
+                </span>
+              </div>
+            )
+          })}
+        </div>
         {family.id === "core" && selected?.id === "clase" && (
           <div className="atlas-chips" aria-hidden="true">
             <svg viewBox="0 0 1254 1254">
@@ -277,34 +378,32 @@ export function Stage({
           </div>
         )}
       </div>
-      {marked && (
-        <ol className="atlas-labels">
-          {pieces.map((p, i) => (
-            <li key={p.id}>
-              <button
-                className={"atlas-label" + (hot === p.id || selected?.id === p.id ? " hot" : "")}
-                data-piece={p.id}
-                data-align={p.align}
-                aria-current={selected?.id === p.id || undefined}
-                style={at(labelOf(p))}
-                onClick={() => select(p)}
-                onFocus={() => point(p.id)}
-                onBlur={() => point("")}
-                {...hover(p.id)}
-              >
-                <span className="atlas-num" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span className="atlas-name">{p.name}</span>
-                <small>
-                  {p.part}
-                  {notes && " · " + notes[p.id]}
-                </small>
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
+      <ol className="atlas-labels">
+        {pieces.map((p, i) => (
+          <li key={p.id}>
+            <button
+              className={"atlas-label " + marked(p.id)}
+              data-piece={p.id}
+              data-align={p.align}
+              aria-current={selected?.id === p.id || undefined}
+              style={at(labelOf(p))}
+              onClick={() => select(p)}
+              onFocus={() => point(p.id)}
+              onBlur={() => point("")}
+              {...hover(p.id)}
+            >
+              <span className="atlas-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="atlas-name">{p.name}</span>
+              <small>
+                {p.part}
+                {notes && " · " + notes[p.id]}
+              </small>
+            </button>
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }

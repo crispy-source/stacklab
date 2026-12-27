@@ -40,12 +40,14 @@ editare, ștergere, eliminarea demonstrativelor, sesiuni în curs. Fără `?atla
 ## V2.2: explorare și navigare
 
 - Cele trei marcaje rămân în inspecție; se trece direct între componente prin piesă, etichetă sau tab.
-- Imaginea, contururile, ancorele, liniile și etichetele folosesc aceleași tranziții CSS, deci o tranziție
-  întreruptă continuă din poziția curentă.
+- Camera și depărtarea pieselor sunt proprietăți CSS înregistrate (`@property`), singurele cu tranziție. Imaginea,
+  contururile, ancorele, liniile și etichetele se calculează din ele, deci rămân lipite și la clicuri rapide.
 - Mișcare pe familii: levitație mecanică (CORE), straturi decalate, impulsuri și reflexie (MEMORY), sevă pe trunchi
   și ramuri (LOGIC), stele pe orbite și nuanțe distincte (NEXUS, fără rotirea ilustrației).
 - Corectate: desincronizarea CORE, impulsurile MEMORY, sortarea globală (grupele dispar la sortare), ancora O(n),
   reselectarea Claselor, numărarea dublă în Tipuri.
+- Ultimele corecturi: seva coroanei pornește din rădăcinile de pe cip, zona O(n²) cuprinde tot brațul stâng,
+  exemplele din inspector se opresc la două rânduri întregi.
 - Teste: `tests/e2e/atlas-nav.spec.ts`.
 
 ## Observații artistice și limite
@@ -53,7 +55,9 @@ editare, ștergere, eliminarea demonstrativelor, sesiuni în curs. Fără `?atla
 - Contururile, ancorele și traseele de sevă sunt aproximări trasate manual pe PNG-uri.
 - MEMORY este decupată în trei benzi; în mișcare pot apărea fisuri de câțiva pixeli la îmbinări. La selecție
   plăcile se depărtează puțin: ce este ascuns sub o placă nu există în ilustrație.
-- Capetele liniilor dinspre etichete se mișcă odată cu levitația (câțiva pixeli); etichetele stau fixe.
+- Levitația mută numai capătul liniei dinspre piesă; capătul dinspre etichetă stă fix lângă ea.
+- Fără `@property` (browsere dinainte de 2024), componentele se schimbă corect, dar fără tranziție.
+- Tranzițiile de 0,5 s ale imaginii se calculează acum pe firul principal; costul lor nu a fost măsurat.
 - Fluiditatea nu a fost judecată vizual; NEXUS trebuie verificat pe hardware real.
 - Pe mobil, în CORE, obiectul se micșorează la selecție ca piesele laterale să rămână întregi.
 - `vector`, `deque`, `map` au un singur nivel (Containere); O(1), O(n²), O(n) la fel (Complexitate).

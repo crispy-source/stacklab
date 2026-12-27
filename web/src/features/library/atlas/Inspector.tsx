@@ -136,7 +136,9 @@ export function Body({
           </p>
           <ul>
             {examples.slice(0, 3).map((c) => (
-              <li key={c.id}>{c.question}</li>
+              <li key={c.id}>
+                <span>{c.question}</span>
+              </li>
             ))}
           </ul>
         </div>

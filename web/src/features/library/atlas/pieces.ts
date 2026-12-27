@@ -215,7 +215,7 @@ export const families: Family[] = [
         concepts: ["cost"],
         text: "Două bucle imbricate, fiecare cu n pași, vizitează n · n perechi. Dacă dublezi n, numărul de perechi devine de patru ori mai mare.",
         code: "for (int i = 0; i < n; ++i)\n  for (int j = 0; j < n; ++j)\n    viziteaza(i, j);",
-        outline: points("450,420 560,290 760,245 990,280 1135,390 1112,500 980,592 760,642 600,610 500,540 390,540 330,500 340,455 400,430"),
+        outline: points("450,420 560,290 760,245 990,280 1135,390 1112,500 980,592 760,642 600,610 500,540 390,540 320,512 262,455 232,405 250,378 300,392 350,412 400,430"),
         anchor: [1060, 385],
         label: [1190, 390],
         align: "start",

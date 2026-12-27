@@ -28,8 +28,15 @@ function defaults(deck: number,easy:boolean): Preferences {
   return base
 }
 export function Setup() {
-  const { lab, deck, start, notify, modal } = useLab()
-  const [p, set] = useState(() => defaults(deck!.id,deck!.sample&&deck!.cards.some(c=>c.difficulty==="easy")))
+  const { lab, deck, topic: preset, start, notify, modal } = useLab()
+  const [p, set] = useState(() => {
+    const base = defaults(deck!.id,deck!.sample&&deck!.cards.some(c=>c.difficulty==="easy"))
+    if (!preset) return base
+    // Tema venită din Atlas: dacă nivelul implicit nu există în temă, sesiunea pornește mixt.
+    const pool = eligible(deck!, { topic: preset })
+    const fits = base.initial === "mixed" || pool.some(c => c.difficulty === base.initial)
+    return { ...base, topic: preset, initial: fits ? base.initial : "mixed" as const }
+  })
   const d = lab.deck(p.deck)
   const topics = [...new Set(d.cards.flatMap((c) => c.tags))]
   const topic = topics.includes(p.topic) ? p.topic : ""

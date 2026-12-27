@@ -101,22 +101,17 @@ async function unroll(page: Page) {
 }
 const shot = (page: Page, name: string, fullPage = false) =>
   page.screenshot({ path: `test-results/atlas/${name}.png`, fullPage })
-const review = (page: Page, name: string, fullPage = false) =>
-  page.screenshot({ path: `test-results/review/${name}.jpg`, type: "jpeg", quality: 90, fullPage })
-
 test("capturi CORE desktop: ansamblu, Clase înainte și după", async ({ page }) => {
   await open(page)
   await still(page)
   await layout(page)
   await shot(page, "core-desktop")
-  await review(page, "1-core-desktop")
   await label(page, "clase").click()
   await expect(heading(page, "Clase")).toBeVisible()
   await shot(page, "core-clase-inainte-desktop")
   await page.getByRole("button", { name: "Aplică +200 MHz" }).click()
   await expect(page.locator(".atlas-lab output")).toContainText("a = 1000 MHz")
   await shot(page, "core-clase-dupa-desktop")
-  await review(page, "2-core-clase-dupa-desktop")
 })
 
 for (const [index, family] of families.entries()) {
@@ -128,7 +123,6 @@ for (const [index, family] of families.entries()) {
       await ready(page)
       await layout(page)
       await shot(page, `${family.id}-desktop`)
-      await review(page, `${index + 2}-${family.id}-desktop`)
     })
 
   test(`captură mobil ${family.id}`, async ({ page }) => {
@@ -143,8 +137,6 @@ for (const [index, family] of families.entries()) {
     }
     await unroll(page)
     await shot(page, `${family.id}-mobil`, true)
-    if (family.id === "core") await review(page, "6-core-mobil", true)
-    if (family.id === "memory") await review(page, "8-memory-mobil", true)
   })
 
   test(`cele trei marcaje ${family.id}: etichetă, piesă, Escape și Înapoi`, async ({ page }) => {
@@ -180,7 +172,6 @@ test("captură mobil CORE, micro-laboratorul Clase", async ({ page }) => {
   await expect(page.locator(".atlas-dot")).toHaveCount(3)
   await unroll(page)
   await shot(page, "core-clase-mobil", true)
-  await review(page, "7-core-clase-mobil", true)
 })
 
 for (const action of ["Începe studiul", "Vezi cardurile"]) {

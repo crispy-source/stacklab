@@ -19,8 +19,10 @@ export type Controller = {
   lab: Lab
   deck?: Deck
   card?: Card
-  go: (page: Page, d?: Deck, c?: Card) => void
-  start: (d: Deck, all?: boolean) => void
+  go: (page: Page, d?: Deck, c?: Card, topic?: string) => void
+  start: (d: Deck, all?: boolean, topic?: string) => void
+  // Tema cerută de Atlas pentru pregătirea sesiunii sau pentru lista de carduri.
+  topic?: string
   modal: (item?: Overlay) => void
   notify: (message: string) => void
   removeDeck: (d: Deck) => void

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import {
   LayoutDashboard,
@@ -25,6 +25,10 @@ import { Library, DeckView } from "./features/library/library"
 import { Study } from "./features/study/study"
 import { Editor } from "./features/editor/editor"
 import { Terminal } from "./features/terminal/terminal"
+
+// Pilotul Atlas există numai cu ?atlas; fără parametru aplicația rămâne neschimbată.
+const atlas = new URLSearchParams(location.search).has("atlas")
+const Atlas = lazy(() => import("./features/library/atlas/Atlas"))
 
 const nav = [
   ["home", LayoutDashboard],
@@ -199,7 +203,8 @@ function Dialog({ item }: { item: Overlay }) {
 function App({ lab }: { lab: Lab }) {
   const [, render] = useState(0)
   lab.refresh = () => render((x) => x + 1)
-  const [page, setPage] = useState<Page>("home")
+  const [page, setPage] = useState<Page>(atlas ? "library" : "home")
+  const [topic, preset] = useState<string>()
   const [selected, select] = useState(lab.last)
   const [card, edit] = useState<Card>()
   const [item, modal] = useState<Overlay>()
@@ -214,7 +219,7 @@ function App({ lab }: { lab: Lab }) {
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setToast(""), 2800)
   }
-  function go(p: Page, d?: Deck, c?: Card) {
+  function go(p: Page, d?: Deck, c?: Card, t?: string) {
     if (p === "study" && !d) {
       const current =
         lab.decks.find((x) => x.id === lab.last && x.cards.length) ??
@@ -233,16 +238,17 @@ function App({ lab }: { lab: Lab }) {
     setToast("")
     select(d?.id ?? deck?.id ?? 0)
     edit(c)
+    preset(t)
     modal(undefined)
     setPage(p)
     setView((v) => v + 1)
     window.scrollTo(0, 0)
   }
-  function start(d: Deck, all = false) {
+  function start(d: Deck, all = false, t?: string) {
     try {
       setSetup(all || !lab.runs[d.id])
       if (!all && lab.runs[d.id]) lab.resume(d)
-      go("study", d)
+      go("study", d, undefined, t)
     } catch (e) {
       notify(message(e))
     }
@@ -283,7 +289,7 @@ function App({ lab }: { lab: Lab }) {
     window.addEventListener("keydown", key)
     return () => window.removeEventListener("keydown", key)
   })
-  const ctx: Controller = { lab, deck, card, go, start, modal, notify, removeDeck, download }
+  const ctx: Controller = { lab, deck, card, topic, go, start, modal, notify, removeDeck, download }
   return (
     <Context.Provider value={ctx}>
       <header className="top">
@@ -336,7 +342,13 @@ function App({ lab }: { lab: Lab }) {
           {page === "home" ? (
             <Home />
           ) : page === "library" ? (
-            <Library />
+            atlas ? (
+              <Suspense fallback={<p className="boot">Se deschide Atlasul…</p>}>
+                <Atlas />
+              </Suspense>
+            ) : (
+              <Library />
+            )
           ) : page === "deck" ? (
             <DeckView />
           ) : page === "editor" ? (

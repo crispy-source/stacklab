@@ -179,25 +179,25 @@ test("defect 1: conturul și ancora CORE urmăresc procesorul pe toată tranziț
   expect(seen[3]).toBeGreaterThan(seen[1] + 5)
 })
 
+// Fără pauze artificiale: Firefox pornește o tranziție nouă din ceasul real al celei vechi, chiar dacă aceasta a fost
+// oprită și derulată din test.
 test("tranziția întreruptă pornește din poziția curentă", async ({ page }) => {
   await open(page)
-  await clickAndHold(page, "clase")
-  const jump = await page.evaluate(async () => {
-    const zone = document.querySelector('[data-zone="clase"]')!
-    const hold = (t: number) =>
-      document.getAnimations().forEach((a) => {
-        if (!(a instanceof CSSTransition)) return
-        a.pause()
-        a.currentTime = t
-      })
-    hold(200)
-    const before = zone.getBoundingClientRect().width
-    ;(document.querySelector('[data-piece="tipuri"]') as HTMLElement).click()
-    await new Promise((done) => setTimeout(done, 0))
-    hold(0)
-    return Math.abs(zone.getBoundingClientRect().width - before)
+  const [start, before, after] = await page.evaluate(async () => {
+    const width = () => document.querySelector('[data-zone="clase"]')!.getBoundingClientRect().width
+    const click = (id: string) => (document.querySelector(`[data-piece="${id}"]`) as HTMLElement).click()
+    const first = width()
+    click("clase")
+    // Trecută de partea rapidă: Firefox ia valoarea din clipa clicului, nu pe cea din ultimul cadru desenat.
+    while (width() < first * 1.33) await new Promise(requestAnimationFrame)
+    const last = width()
+    click("tipuri")
+    while (!document.querySelector(".atlas-frame.focus-tipuri")) await Promise.resolve()
+    return [first, last, width()]
   })
-  expect(jump).toBeLessThan(12)
+  // Al doilea clic chiar prinde tranziția la mijloc: procesorul crește de 1,4 ori.
+  expect(before).toBeLessThan(start * 1.39)
+  expect(Math.abs(after - before)).toBeLessThan(12)
 })
 
 // Ancorele și contururile CORE față de decupajele din imagine; capătul liniei Clase față de eticheta ei.

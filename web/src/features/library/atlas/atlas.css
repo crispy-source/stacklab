@@ -228,6 +228,10 @@ main:has(.atlas) {
   top: max(0px, calc((var(--h) - var(--band) - var(--s)) / 2));
   left: max(0px, calc((100cqw - var(--s) * 0.96 - 120px) / 2));
 }
+/* Etichetele MEMORY încep mai la dreapta (1216 din 1254): când lățimea limitează latura, obiectul le lasă 128 px. */
+.atlas-frame.family-memory {
+  --s: min(calc(var(--h) - 80px), calc((100cqw - 128px) * 1.04), 860px);
+}
 /* Etichetele CORE stau deasupra obiectului, deci el poate ocupa toată lățimea. */
 .atlas-frame.family-core {
   --s: min(calc(var(--h) - 80px), calc(100cqw - 10px), 860px);
@@ -289,6 +293,7 @@ main:has(.atlas) {
 .atlas-layer,
 .atlas-boost,
 .atlas-sheen,
+.atlas-demo,
 .atlas-float img,
 .atlas-fx {
   position: absolute;
@@ -384,31 +389,80 @@ main:has(.atlas) {
   transform: translate(calc(var(--cam-x) * 1px), calc(var(--cam-y) * 1px)) scale(var(--cam-z));
   transform-origin: 627px 627px;
 }
+/* --dx, --dy: deplasarea piesei; în MEMORY includ parallaxul, în rest sunt --part-x și --part-y. */
 .atlas-part {
-  transform: translate(calc(var(--part-x) / 12.54 * 1%), calc(var(--part-y) / 12.54 * 1%)) scale(var(--part-k));
+  transform: translate(
+      calc(var(--dx, var(--part-x)) / 12.54 * 1%),
+      calc(var(--dy, var(--part-y)) / 12.54 * 1%)
+    )
+    scale(var(--part-k));
 }
 /* Centrul procesorului, în HTML și în unitățile desenului. */
 .part-clase {
   transform-origin: 50% 49.4%;
 }
 .atlas-zone {
-  transform: translate(calc(var(--part-x) * 1px), calc(var(--part-y) * 1px)) scale(var(--part-k));
-  transform-origin: 627px 619.5px;
+  transform: translate(calc(var(--dx, var(--part-x)) * 1px), calc(var(--dy, var(--part-y)) * 1px)) scale(var(--part-k));
+  transform-origin: 627px calc(var(--oy, 619.5) * 1px);
 }
 /* --px, --py: ancora după transformările piesei, levitație și cameră. --qx, --qy: capătul de lângă etichetă. */
 .atlas-tie > * {
-  --px: calc(627 + var(--cam-x) + ((var(--ax) - 627) * var(--part-k) + var(--part-x)) * var(--cam-z));
+  --px: calc(627 + var(--cam-x) + ((var(--ax) - 627) * var(--part-k) + var(--dx, var(--part-x))) * var(--cam-z));
   --py: calc(
-    627 + var(--cam-y) + ((var(--ay) - 619.5) * var(--part-k) - 7.5 + var(--part-y) + var(--lift, 0)) * var(--cam-z)
+    627 + var(--cam-y) +
+      (
+        (var(--ay) - var(--oy, 619.5)) * var(--part-k) + var(--oy, 619.5) - 627 + var(--dy, var(--part-y)) +
+          var(--lift, 0)
+      ) * var(--cam-z)
   );
   --qx: calc(var(--bx) + var(--part-x) * 0.4);
   --qy: calc(var(--by) + var(--drop) + var(--rise, 0));
 }
 /* Etichetele din coloană levitează odată cu ancora lor; --rise mută la fel eticheta și capătul liniei de lângă ea.
    Pașii de 2 unități (cel mult 1 px) le lasă nemișcate în majoritatea cadrelor: textul nu tremură, ținta nu fuge. */
-.family-memory :is(.atlas-label, .atlas-tie > *),
 .family-nexus :is(.atlas-label, .atlas-tie > *) {
   --rise: round(nearest, var(--lift, 0) * var(--cam-z), 2);
+}
+/* În MEMORY, eticheta urmează pe verticală și parallaxul; pe orizontală rămâne pe loc, în dreapta straturilor. */
+.family-memory :is(.atlas-label, .atlas-tie > *) {
+  --rise: round(nearest, (var(--lift, 0) + var(--dy) - var(--part-y)) * var(--cam-z), 2);
+}
+/* Limitele deplasării verticale (selecție și parallax la un loc) și cât urmează fiecare strat cursorul:
+   mai mult sticla, mai puțin baza. Ilustrația nu are nimic dincolo de aceste limite. */
+.family-memory :is(.part-vector, .bob-vector) {
+  --low: -44;
+  --high: 0;
+  --pull-x: 9;
+  --pull-y: 5;
+}
+.family-memory :is(.part-deque, .bob-deque) {
+  --low: -14;
+  --high: 14;
+  --pull-x: 5.5;
+  --pull-y: 3;
+}
+.family-memory :is(.part-map, .bob-map) {
+  --low: 0;
+  --high: 44;
+  --pull-x: 2.5;
+  --pull-y: 1.5;
+}
+/* --look-x și --look-y vin de pe cadru (Stage.tsx, useLook). */
+.family-memory :is(.atlas-part, .atlas-zone, .atlas-label, .atlas-tie > *) {
+  --dx: calc(var(--part-x) + var(--look-x, 0) * var(--pull-x));
+  --dy: clamp(var(--low), var(--part-y) + var(--look-y, 0) * var(--pull-y), var(--high));
+}
+.family-memory .atlas-part {
+  transform-origin: 50% calc(var(--oy) / 12.54 * 1%);
+}
+/* Depărtate, straturile trec puțin peste marginile de sus și de jos ale pătratului: decupajul este cu 3,5% mai înalt.
+   Aceeași margine o au zonele de clic (Stage.tsx, margin). */
+.family-memory .atlas-viewport {
+  inset: -3.5% 0;
+}
+.family-memory .atlas-camera {
+  top: 3.271%;
+  height: 93.458%;
 }
 .atlas-slope {
   transform: matrix(
@@ -507,8 +561,7 @@ main:has(.atlas) {
 }
 
 /* CORE */
-.family-core .atlas-full,
-.family-memory .atlas-full {
+.family-core .atlas-full {
   visibility: hidden;
 }
 .focus-tipuri .part-clase,
@@ -683,6 +736,9 @@ main:has(.atlas) {
   pointer-events: all;
   cursor: pointer;
 }
+.atlas-map mask polygon {
+  fill: #000;
+}
 .atlas-map .hot polygon {
   stroke: color-mix(in srgb, var(--accent) 75%, transparent);
 }
@@ -765,6 +821,7 @@ main:has(.atlas) {
   line-height: 1.2;
   transition:
     --part-x var(--ease),
+    --part-y var(--ease),
     --by var(--ease),
     color 0.2s;
 }
@@ -792,6 +849,10 @@ main:has(.atlas) {
     padding-right: 2px;
     text-align: left;
     white-space: normal;
+  }
+  /* MEMORY începe mai la dreapta, după sticlă și placă, deci eticheta este puțin mai îngustă. */
+  .family-memory .atlas-label[data-align="start"] {
+    max-width: 116px;
   }
   /* CORE: etichetele laterale au textul pe două rânduri; spațiul de jos lasă capătul liniei sub el. */
   .family-core .atlas-label:not([data-piece="clase"]) {

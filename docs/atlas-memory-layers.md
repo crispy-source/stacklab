@@ -36,3 +36,7 @@ Aceste zone sunt o reconstrucție plauzibilă, nu o parte a ilustrației aprobat
 Fâșiile ajung pentru deplasările verticale: `vector` între −44 și 0, `deque` între −14 și 14, `map` între 0 și 44 de unități,
 plus parallax și levitație mici. O deplasare mai mare ar arăta marginea completării, deci limitele nu se depășesc fără o
 nouă rulare a scriptului cu `DEPTH` mai mare și o nouă verificare vizuală.
+
+Limitele se referă la selecție și parallax. Levitația se adaugă peste ele: între −5,64 și +4,39 unități, deci sticla poate
+ajunge la −49,64. Distanța suplimentară dintre două straturi vecine este de cel mult circa 66 de unități (sticlă și placă: 62),
+sub cele 84 completate. Verificat vizual în cinci stări extreme, cu parallaxul la capăt: nu apare niciun gol și nicio margine.

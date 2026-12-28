@@ -395,6 +395,7 @@ export default function Atlas() {
               }
               selected={open}
               boosted={boosted}
+              still={motion.quiet || motion.hidden}
               select={select}
             />
           ) : (

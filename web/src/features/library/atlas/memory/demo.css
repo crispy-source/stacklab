@@ -169,12 +169,12 @@
   stroke-width: 3;
 }
 .demo-pulse {
-  fill: none;
-  stroke: #eafffd;
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-dasharray: 200 1200;
+  fill: #eafffd;
   opacity: 0;
+}
+.demo-pulse circle:first-child {
+  fill: #8fe9e4;
+  opacity: 0.45;
 }
 
 /* Nodurile map. Comparația se vede prin contur punctat, rezultatul prin fața deschisă, nodul nou și prin contur gros. */

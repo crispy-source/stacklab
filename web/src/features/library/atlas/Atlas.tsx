@@ -72,6 +72,7 @@ const glide = { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.22, 1)" }
 function useFlight(root: RefObject<HTMLDivElement | null>, opened: boolean, quiet: boolean) {
   const from = useRef<DOMRect>(undefined)
   const flight = useRef<Animation>(undefined)
+  const arrival = useRef<Animation>(undefined)
   const was = useRef(opened)
   const [, land] = useState(0)
   const frame = () => root.current?.querySelector(".atlas-frame")
@@ -93,11 +94,11 @@ function useFlight(root: RefObject<HTMLDivElement | null>, opened: boolean, quie
     if (!target || quiet) return
     // Panoul apare după ce scena i-a eliberat locul; până atunci nu acoperă etichetele și nu le ia clicurile.
     if (moved && opened)
-      root.current!.querySelector(".atlas-panel")?.animate(
+      arrival.current = root.current!.querySelector(".atlas-panel")?.animate(
         [
           { opacity: 0, pointerEvents: "none" },
-          { opacity: 0, pointerEvents: "none", offset: 0.3 },
-          { opacity: 0.1, pointerEvents: "auto", offset: 0.35 },
+          { opacity: 0, pointerEvents: "none", offset: 0.6 },
+          { opacity: 0, pointerEvents: "auto", offset: 0.6 },
           { opacity: 1, pointerEvents: "auto" },
         ],
         { duration: glide.duration },
@@ -119,9 +120,17 @@ function useFlight(root: RefObject<HTMLDivElement | null>, opened: boolean, quie
     }
   })
   useLayoutEffect(() => {
-    if (quiet) flight.current?.finish()
+    if (!quiet) return
+    flight.current?.finish()
+    arrival.current?.finish()
   }, [quiet])
-  useEffect(() => () => flight.current?.cancel(), [])
+  useEffect(
+    () => () => {
+      flight.current?.cancel()
+      arrival.current?.cancel()
+    },
+    [],
+  )
   return { hold, flying: () => !!flight.current }
 }
 

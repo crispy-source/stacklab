@@ -66,9 +66,26 @@ export function VectorPanel({ demos }: { demos: Demos }) {
 }
 
 // Sloturile rezervate se pot alege și pe artefact. Stau între contururi, deci au aceleași transformări ca stratul.
-export function VectorHits({ demos }: { demos: Demos }) {
-  const { capacity, block } = demos.read("vector").state
-  return slots(capacity).map((i) => (
+export function VectorHits({ demos, still }: { demos: Demos; still: boolean }) {
+  const { state, step, serial } = demos.read("vector")
+  const { capacity, block } = state
+  const root = useRef<SVGGElement>(null)
+  const seen = useRef(serial)
+  // La realocare, zona fiecărui element pleacă din blocul vechi odată cu valoarea lui.
+  useLayoutEffect(() => {
+    const fresh = seen.current !== serial
+    seen.current = serial
+    if (!fresh || still || !step) return
+    const running = step.events.flatMap((event) =>
+      event.type === "reallocate"
+        ? travel(event, block).flatMap(({ index, frames, timing }) =>
+            [...root.current!.querySelectorAll(`[data-slot="${index}"]`)].map((slot) => slot.animate(frames, timing)),
+          )
+        : [],
+    )
+    return () => running.forEach((a) => a.cancel())
+  }, [serial, still])
+  const zones = slots(capacity).map((i) => (
     <polygon
       key={i}
       className="atlas-slot"
@@ -80,9 +97,25 @@ export function VectorHits({ demos }: { demos: Demos }) {
       }}
     />
   ))
+  return <g ref={root}>{zones}</g>
 }
 
 const easing = "cubic-bezier(0.2, 0.7, 0.22, 1)"
+
+const appearing = 200
+const moving = 300
+
+// Drumul fiecărui element din blocul vechi în cel nou; același pentru desen și pentru zonele de clic.
+function travel({ moves }: Extract<StepEvent, { type: "reallocate" }>, block: number) {
+  const [fromX, fromY] = blockOrigin(block - 1)
+  const [toX, toY] = blockOrigin(block)
+  const gap = moves.length > 1 ? 240 / (moves.length - 1) : 0
+  return moves.map((move, i) => ({
+    index: move.to.index,
+    frames: [{ transform: `translate(${fromX - toX}px, ${fromY - toY}px)` }, { transform: "translate(0px, 0px)" }],
+    timing: { delay: appearing + i * gap, duration: moving, easing, fill: "backwards" as const },
+  }))
+}
 
 // Realocarea, în ordine: apare blocul nou, elementele se mută pe rând, blocul vechi dispare, apoi intră elementul
 // nou. Cel mult 1,2 s în total. Elementul are deja locul final în DOM, deci o animație anulată lasă starea corectă.
@@ -96,22 +129,12 @@ function animate(node: SVGGElement, step: Step, block: number) {
   let start = 0
   for (const event of step.events) {
     if (event.type === "reallocate") {
-      play(".demo-frames", appear, 0, 200)
-      start = 200
-      const count = event.moves.length
-      if (!count) continue
-      const [fromX, fromY] = blockOrigin(block - 1)
-      const [toX, toY] = blockOrigin(block)
-      const gap = count > 1 ? 240 / (count - 1) : 0
-      event.moves.forEach((move, i) =>
-        play(
-          `[data-item="${move.to.index}"]`,
-          [{ transform: `translate(${fromX - toX}px, ${fromY - toY}px)` }, { transform: "translate(0px, 0px)" }],
-          start + i * gap,
-          300,
-        ),
-      )
-      start += (count - 1) * gap + 300
+      play(".demo-frames", appear, 0, appearing)
+      start = appearing
+      const all = travel(event, block)
+      if (!all.length) continue
+      for (const { index, frames, timing } of all) play(`[data-item="${index}"]`, frames, timing.delay, timing.duration)
+      start = all[all.length - 1].timing.delay + moving
       play(".demo-old", [{ opacity: 1 }, { opacity: 0 }], start, 180)
       start += 180
     } else if (event.type === "insert") {

@@ -249,6 +249,38 @@ test("al cincilea sunet simultan și repetarea sub 45 ms sunt refuzate", async (
   expect(await play(["select"])).toEqual([true])
 })
 
+test("vocile oprite de mut rămân numărate la reluare", async ({ page }) => {
+  await trace(page)
+  await open(page)
+  const play = (list: SoundName[]) =>
+    page.evaluate((all) => all.map((name) => (window as unknown as Hooked).atlasSound.play(name)), list)
+  // Ceasul contextului merge abia după ce ieșirea audio a pornit.
+  await play(["select"])
+  await expect.poll(() => state(page)).toBe("running")
+  await page.waitForTimeout(600)
+  // În aceeași sarcină: patru voci, mut, apoi mai mult decât durata lor cu contextul oprit.
+  const again = await page.evaluate(async () => {
+    const { atlasSound, traced } = window as unknown as Hooked & Traced
+    const button = (name: string) => document.querySelector<HTMLElement>(`[aria-label="${name}"]`)!
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+    const started = ["reallocate", "remove", "insert", "access"].map((n) => atlasSound.play(n as SoundName))
+    button("Oprește sunetul").click()
+    const { context } = traced[0]
+    while (context.state !== "suspended") await wait(5)
+    const left = context.currentTime
+    await wait(700)
+    const stopped = context.currentTime === left
+    button("Pornește sunetul").click()
+    // Numai vocea lungă este sigur neterminată: încap cel mult alte trei.
+    await wait(50)
+    const next = ["remove", "insert", "access", "select"].map((n) => atlasSound.play(n as SoundName))
+    return { started, stopped, next }
+  })
+  expect(again.started).toEqual([true, true, true, true])
+  expect(again.stopped).toBe(true)
+  expect(again.next.filter(Boolean).length).toBeLessThanOrEqual(3)
+})
+
 test("mutul și volumul merg din tastatură, iar preferința rămâne după reîncărcare", async ({ page }) => {
   await trace(page)
   await open(page)

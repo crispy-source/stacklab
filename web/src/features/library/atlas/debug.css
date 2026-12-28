@@ -13,3 +13,9 @@
   font: 12px/1.4 var(--mono);
   overflow-wrap: anywhere;
 }
+/* Deasupra barei de navigare de jos. */
+@media (max-width: 900px) {
+  .atlas-debug {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}

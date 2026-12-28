@@ -86,11 +86,8 @@ function animate(node: SVGGElement, step: Step<DequeState>) {
   // Spre ce parte este capătul folosit.
   const outward = event.end === "front" ? -36 : 36
   // Impulsul vine spre cip la inserare și pleacă la eliminare.
-  const travel = [
-    { opacity: 1, strokeDashoffset: "200" },
-    { opacity: 1, strokeDashoffset: "-1000" },
-  ]
-  play(`[data-pulse="${event.end}"]`, event.type === "insert" ? travel : [...travel].reverse(), 520)
+  const travel = traces[event.end!].map(([x, y]) => ({ opacity: 1, transform: `translate(${x}px, ${y}px)` }))
+  play(`[data-pulse="${event.end}"]`, event.type === "insert" ? travel : travel.reverse(), 520)
   if (event.type === "insert")
     play(
       `[data-item="${event.at}"]`,
@@ -143,7 +140,10 @@ export function DequeArt({ demos, still: quiet, font, minor }: { demos: Demos; s
   return (
     <g ref={root} className="demo-deque" style={{ fontSize: font }}>
       {ends.map((end) => (
-        <path key={end} className="demo-pulse" data-pulse={end} d={traces[end]} pathLength={1000} />
+        <g key={end} className="demo-pulse" data-pulse={end}>
+          <circle r={20} />
+          <circle r={9} />
+        </g>
       ))}
       <g style={{ fontSize: minor }}>
         <text x={400} y={608}>

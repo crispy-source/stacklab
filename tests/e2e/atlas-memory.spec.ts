@@ -56,7 +56,11 @@ const watch = (page: Page, fine = true) =>
       remove.call(this, type, listener, options)
     }
     const media = window.matchMedia.bind(window)
-    window.matchMedia = (query) => (query === "(pointer: fine)" ? ({ matches } as MediaQueryList) : media(query))
+    // Un singur obiect, pe care testul îl poate schimba, ca la trecerea de pe mouse pe atingere.
+    const pointer = Object.assign(new EventTarget(), { matches })
+    ;(window as unknown as { pointer: typeof pointer }).pointer = pointer
+    window.matchMedia = (query) =>
+      query === "(pointer: fine)" ? (pointer as unknown as MediaQueryList) : media(query)
   }, fine)
 const frames = (page: Page) =>
   page.evaluate(() => {
@@ -322,6 +326,59 @@ test("zona de clic acoperă tot ce se vede din strat, dar nu și ce este ascuns"
   await expect(page.locator('g[mask="url(#atlas-under-deque)"]')).toHaveCount(1)
   await page.mouse.click(...strip)
   await expect(label(page, "deque")).toHaveAttribute("aria-current", "true")
+})
+
+test("parallaxul se șterge când dispozitivul trece pe atingere", async ({ page }) => {
+  await watch(page)
+  await open(page)
+  await corner(page, 1, 1)
+  await expect.poll(() => rounded(page, "x")).toEqual([9, 5.5, 2.5])
+  await corner(page, -1, -1)
+  await page.evaluate(() => {
+    const { pointer } = window as unknown as { pointer: EventTarget & { matches: boolean } }
+    pointer.matches = false
+    pointer.dispatchEvent(new Event("change"))
+  })
+  expect((await frames(page)).pending).toBe(0)
+  await ignored(page)
+})
+
+test("contururile cuprind tot ce este opac în straturi și puțin peste", async ({ page }) => {
+  await open(page)
+  const seen = await page.evaluate(async (all) => {
+    const found: Record<string, { outside: number; empty: number }> = {}
+    for (const id of all) {
+      const art = document.querySelector<HTMLImageElement>(`.part-${id} .atlas-cut`)!
+      const canvas = document.createElement("canvas")
+      canvas.width = canvas.height = 1254
+      const context = canvas.getContext("2d", { willReadFrequently: true })!
+      context.drawImage(art, 0, 0, 1254, 1254)
+      const { data } = context.getImageData(0, 0, 1254, 1254)
+      const solid = (x: number, y: number) => data[(y * 1254 + x) * 4 + 3] >= 200
+      const outline = new Path2D("M" + document.querySelector(`[data-zone="${id}"]`)!.getAttribute("points") + "Z")
+      let outside = 0
+      let empty = 0
+      for (let x = 100; x < 1160; x += 2) {
+        const ys: number[] = []
+        for (let y = 0; y < 1254; y++) if (solid(x, y)) ys.push(y)
+        for (const y of ys) if ((y === ys[0] || y === ys.at(-1)) && !context.isPointInPath(outline, x + 0.5, y + 0.5)) outside++
+        // Punctele din contur fără nimic opac la cel mult 9 unități (circa 5 px), pe orizontală sau pe verticală.
+        for (let y = 0; y < 1254; y += 2) {
+          if (solid(x, y) || !context.isPointInPath(outline, x + 0.5, y + 0.5)) continue
+          const near = [1, 2, 3, 4, 5, 6, 7, 8, 9].some(
+            (d) => solid(x - d, y) || solid(x + d, y) || solid(x, y - d) || solid(x, y + d),
+          )
+          if (!near) empty++
+        }
+      }
+      found[id] = { outside, empty }
+    }
+    return found
+  }, ids)
+  for (const id of ids) {
+    expect(seen[id].outside, id).toBe(0)
+    expect(seen[id].empty, id).toBe(0)
+  }
 })
 
 test("fără parallax când pointerul nu este fin", async ({ page }) => {

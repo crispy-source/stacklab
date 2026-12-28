@@ -146,7 +146,8 @@ export function createEngine(heard?: (name: SoundName, at: number) => void) {
   let context: AudioContext | undefined
   let master: GainNode | undefined
   let preference = readPreference()
-  // Momentul la care se termină fiecare voce și ultima pornire a fiecărui sunet, în ms.
+  // Sfârșitul fiecărei voci, în secundele contextului: ceasul lui stă la suspendare, odată cu sunetele.
+  // Ultima pornire a fiecărui sunet este în ms reale.
   let voices: number[] = []
   const last: Partial<Record<SoundName, number>> = {}
 
@@ -160,7 +161,7 @@ export function createEngine(heard?: (name: SoundName, at: number) => void) {
     play(name: SoundName) {
       if (preference.muted || document.hidden || typeof window.AudioContext !== "function") return false
       const now = performance.now()
-      voices = voices.filter((end) => end > now)
+      voices = voices.filter((end) => context && end > context.currentTime)
       if (voices.length >= voiceLimit || now - (last[name] ?? -Infinity) < pause) return false
       try {
         if (!context) {
@@ -173,15 +174,16 @@ export function createEngine(heard?: (name: SoundName, at: number) => void) {
         }
         resume()
         // Puțin în viitor: un moment deja trecut ar tăia atacul.
-        sounds[name](context, master!, context.currentTime + 0.005)
+        const start = context.currentTime + 0.005
+        sounds[name](context, master!, start)
+        voices.push(start + durations[name])
       } catch {
         // Fără sunet, restul funcționează la fel.
         return false
       }
-      // După pornire: crearea contextului poate dura, iar vocea începe abia acum.
+      // După pornire: crearea contextului poate dura, iar sunetul începe abia acum.
       const started = performance.now()
       last[name] = started
-      voices.push(started + durations[name] * 1000)
       heard?.(name, started)
       return true
     },

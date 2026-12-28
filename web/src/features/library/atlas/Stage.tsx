@@ -360,9 +360,21 @@ function useLook(frame: RefObject<HTMLDivElement | null>, on: boolean) {
     const leave = (e: PointerEvent) => {
       if (e.pointerId === mouse) aim(0, 0)
     }
+    // Dispozitivul a trecut pe atingere: straturile revin direct, fără să aștepte un pointerleave.
+    const change = () => {
+      if (fine.matches) return
+      cancelAnimationFrame(pending)
+      pending = last = 0
+      target.fill(0)
+      now.fill(0)
+      node.style.removeProperty("--look-x")
+      node.style.removeProperty("--look-y")
+    }
+    fine.addEventListener("change", change)
     scene.addEventListener("pointermove", move)
     scene.addEventListener("pointerleave", leave)
     return () => {
+      fine.removeEventListener("change", change)
       scene.removeEventListener("pointermove", move)
       scene.removeEventListener("pointerleave", leave)
       cancelAnimationFrame(pending)

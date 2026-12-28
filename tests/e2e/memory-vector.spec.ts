@@ -177,6 +177,35 @@ test("realocarea se vede în ordine și durează cel mult 1,2 s", async ({ page 
   await expect(page.locator(".atlas-demo .demo-old")).toHaveCSS("opacity", "0")
 })
 
+test("în timpul realocării, clicul pe o valoare vizibilă o citește", async ({ page }) => {
+  await open(page, { still: false })
+  await page.addStyleTag({ content: ".atlas-bob, .atlas-tie, .atlas-label { animation: none !important }" })
+  await push(page, 1)
+  await expect(values(page)).toHaveCount(1)
+  await expect.poll(() => animations(page)).toBe(0)
+  for (const time of [60, 190, 330, 480]) {
+    await button(page, "Resetează").click()
+    await push(page, 1)
+    await expect(values(page)).toHaveCount(1)
+    await expect.poll(() => animations(page)).toBe(0)
+    const hit = await page.evaluate(async (at) => {
+      document.querySelector<HTMLElement>(".atlas-demo-action")!.click()
+      while (document.querySelector('[data-meter="capacity"]')!.textContent !== "2") await Promise.resolve()
+      for (const a of document.getAnimations()) {
+        a.pause()
+        a.currentTime = at
+      }
+      const value = document.querySelector('.atlas-demo [data-item="0"] text')!.getBoundingClientRect()
+      const target = document.elementFromPoint(value.x + value.width / 2, value.y + value.height / 2)!
+      const slot = target.getAttribute("data-slot")
+      target.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+      return slot
+    }, time)
+    expect(hit, `${time} ms`).toBe("0")
+    await expect(code(page)).toHaveText("int x = v[0];")
+  }
+})
+
 test("cu mișcarea oprită apare direct starea finală, iar repornirea nu reia animația", async ({ page }) => {
   await open(page)
   await push(page, 4)

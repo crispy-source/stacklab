@@ -22,6 +22,8 @@ import { Stage } from "./Stage"
 import { Body, Head } from "./Inspector"
 import { cards } from "./text"
 import { demonstration } from "./memory/demo"
+import { soundFor } from "./memory/sound"
+import { SoundControl, useSound } from "./memory/SoundControl"
 import { useDemos } from "./memory/useDemos"
 import "./atlas.css"
 
@@ -155,13 +157,15 @@ export default function Atlas() {
     was.current = opened
   }, [opened])
   const flight = useFlight(root, opened, motion.quiet)
-  const demos = useDemos(opened)
+  const sound = useSound()
+  const demos = useDemos(opened, (step) => sound.play(soundFor(step)))
   const narrow = useNarrow()
   const demo = open && demonstration(open.id, demos, motion.quiet || motion.hidden)
 
   function select(p: Piece) {
     // Reselectarea piesei active nu schimbă nimic, nici demonstrația a/b.
     if (p === open) return
+    if (view?.family.id === "memory") sound.play("select")
     flight.hold()
     if (!open) origin.current = p.id
     boost(false)
@@ -391,6 +395,7 @@ export default function Atlas() {
       </section>
       {deck ? (
         <section className="atlas-stage" aria-label={"Artefactul pachetului " + deck.title}>
+          {view?.family.id === "memory" && <SoundControl sound={sound} />}
           {view && (
             <button
               className="atlas-motion"

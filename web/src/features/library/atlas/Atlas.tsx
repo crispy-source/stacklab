@@ -8,6 +8,7 @@ import {
   Pencil,
   Play,
   Plus,
+  RotateCcw,
   SlidersHorizontal,
   Trash2,
   Upload,
@@ -146,6 +147,8 @@ function useFlight(root: RefObject<HTMLDivElement | null>, shown: "closed" | "op
   )
   return { hold, flying: () => !!flight.current }
 }
+
+const packs = (n: number) => (n === 1 ? "1 pachet" : n + " pachete")
 
 export default function Atlas() {
   const { lab, go, start, modal, download, removeDeck } = useLab()
@@ -347,10 +350,18 @@ export default function Atlas() {
         className={"atlas-side" + (open ? " compact" : "") + (unfolded || !deck ? " unfolded" : "")}
         aria-label="Cuprins"
       >
-        {!open && <h1>Bibliotecă</h1>}
         {!open && (
-          <p className="atlas-totals">
-            {lab.decks.length === 1 ? "1 pachet" : lab.decks.length + " pachete"} · {cards(total)}
+          <h1>
+            <button className="atlas-home" title="Toate artefactele" onClick={() => retreat(true)}>
+              Bibliotecă
+            </button>
+          </h1>
+        )}
+        {!open && (
+          <p className="atlas-totals" aria-live="polite">
+            {collection.narrowed
+              ? `${list.length} din ${packs(lab.decks.length)} · ${cards(list.reduce((n, d) => n + collection.found(d).length, 0))}`
+              : `${packs(lab.decks.length)} · ${cards(total)}`}
           </p>
         )}
         {deck && (
@@ -399,6 +410,10 @@ export default function Atlas() {
                   <div>
                     {collection.selects}
                     {collection.criteria.menu}
+                    <button className="atlas-reset" disabled={!collection.dirty} onClick={collection.clear}>
+                      <RotateCcw className="lucide" />
+                      Resetează tot
+                    </button>
                   </div>
                 </details>
               </div>
@@ -442,9 +457,9 @@ export default function Atlas() {
                           {narrowed && (
                             <details className="matches">
                               <summary>
-                                Vezi rezultatele · {d.cards.filter(collection.matches).length}
+                                Vezi rezultatele · {collection.found(d).length}
                               </summary>
-                              {d.cards.filter(collection.matches).map((c) => (
+                              {collection.found(d).map((c) => (
                                 <div key={c.id}>
                                   <button onClick={() => go("editor", d, c)}>{c.question}</button>
                                   <Provenance source={details(c).source} />
@@ -502,7 +517,7 @@ export default function Atlas() {
             </button>
           )}
           {overview ? (
-            <Overview decks={lab.decks} open={near} />
+            <Overview decks={list} open={near} />
           ) : view ? (
             <Stage
               key={view.family.id}

@@ -259,7 +259,9 @@
   font-size: 13.5px;
 }
 
-/* CORE are etichetele sus, unde ar sta glisorul: rămâne doar mutul, iar volumul se reglează din celelalte familii. */
-.atlas-stage:has(.family-core) .atlas-sound input {
-  display: none;
+/* CORE are etichetele sus: artefactul coboară puțin, ca volumul să aibă loc deasupra lor. */
+@media (min-width: 901px) {
+  .atlas-frame.family-core {
+    translate: 0 36px;
+  }
 }

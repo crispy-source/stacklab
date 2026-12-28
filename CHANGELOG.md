@@ -4,6 +4,16 @@ Modificările sunt grupate după efectul lor asupra utilizatorilor. Structura ur
 
 ## Nepublicate
 
+### Adăugate
+
+- Butonul „Bibliotecă” duce la vederea de ansamblu.
+- Contoarele din cuprins urmează căutarea și filtrele, iar „Resetează tot” le readuce la zero.
+- Volumul se poate regla și la CORE.
+
+### Corectate
+
+- În ansamblu, un artefact se alege numai cu cursorul pe el.
+
 ## [0.4.0] - 2026-12-28
 
 **Atlas** · Pre-release

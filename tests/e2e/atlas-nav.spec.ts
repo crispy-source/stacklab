@@ -321,7 +321,7 @@ for (const [first, third] of [
 test("MEMORY: linia urmează stratul la un capăt și stă lângă etichetă la celălalt", async ({ page }) => {
   await open(page, "Containere STL")
   await clickAndHold(page, "vector")
-  const scale = (await lineEnds(page, "vector", 1115, 285)).unit
+  const scale = (await lineEnds(page, "vector", 1045, 290)).unit
   const heights: number[] = []
   for (const [time, bob] of [
     [0, 0],
@@ -339,9 +339,9 @@ test("MEMORY: linia urmează stratul la un capăt și stă lângă etichetă la 
       [time, bob],
     )
     for (const [id, ax, ay] of [
-      ["vector", 1115, 285],
-      ["deque", 1113, 570],
-      ["map", 1116, 825],
+      ["vector", 1045, 290],
+      ["deque", 1045, 565],
+      ["map", 1045, 825],
     ] as const) {
       const line = await lineEnds(page, id, ax, ay)
       const frame = `${id}, ${time} ms`
@@ -373,6 +373,22 @@ test("LOGIC: seva coroanei pornește din rădăcinile de pe cip, nu de pe placă
     expect(Math.abs(x - 627) / 160 + Math.abs(y - 828) / 60).toBeLessThanOrEqual(1)
     expect(lowest).toBeLessThan(888)
   }
+})
+
+test("LOGIC: seva urmează rădăcinile desenate", async ({ page }) => {
+  await open(page, "Iteratori și algoritmi")
+  // Pentru fiecare rădăcină, x-ul traseului la înălțimea cerută.
+  const found = await page.evaluate(() =>
+    [...document.querySelectorAll<SVGPathElement>(".atlas-seva g:first-child path")].slice(0, 2).map((path, i) => {
+      const height = [820, 849][i]
+      const length = path.getTotalLength()
+      const points = Array.from({ length: 4001 }, (_, n) => path.getPointAtLength((length * n) / 4000))
+      return points.reduce((a, b) => (Math.abs(b.y - height) < Math.abs(a.y - height) ? b : a)).x
+    }),
+  )
+  expect(found).toHaveLength(2)
+  expect(Math.abs(found[0] - 650), "rădăcina din (628, 873)").toBeLessThanOrEqual(4)
+  expect(Math.abs(found[1] - 612), "rădăcina din (607, 866)").toBeLessThanOrEqual(4)
 })
 
 for (const [name, id, width, height] of [
@@ -410,20 +426,18 @@ test("linia Clase se termină sub eticheta ei și când camera se deplasează", 
   await still(page)
   for (const id of ["clase", "tipuri", "referinte"]) {
     await label(page, id).click()
-    const gap = await page.evaluate(() => {
-      const square = document.querySelector(".atlas-square")!.getBoundingClientRect()
-      const name = document.querySelector('[data-piece="clase"]')!.getBoundingClientRect()
-      const line = document.querySelector('[data-anchor="clase"]')!.previousElementSibling!.previousElementSibling!
-      const end = Number(line.getAttribute("d")!.split("L").at(-1)!.split(" ")[0])
-      return Math.abs(square.x + (square.width * end) / 1254 - (name.x + name.width / 2))
-    })
-    expect(gap, id).toBeLessThan(2)
+    // Segmentul vizibil, de la ancoră până sub etichetă.
+    const line = await lineEnds(page, "clase", 627, 355)
+    expect(near(line.start, line.art), id).toBeLessThan(2)
+    expect(line.start[1] - line.end[1], id).toBeGreaterThan(10)
+    expect(near(line.end, [line.name.x, line.name.y + 40 * line.unit]), id).toBeLessThan(2)
   }
 })
 
 for (const [x, y] of [
   [360, 483],
   [310, 425],
+  [440, 365],
 ])
   test(`brațul stâng al galaxiei O(n²) răspunde la clic în (${x}, ${y}) din inspecția O(1)`, async ({ page }) => {
     await open(page, "Complexitate și dispatch")

@@ -18,13 +18,17 @@ export type Point = readonly [number, number]
 export type Piece = {
   id: string
   name: string
-  part: string
+  // Piesa fizică din ilustrație; galaxiile NEXUS nu au un nume de piesă.
+  part?: string
+  // Textul mic al etichetei.
+  hint: string
   concepts: Topic[]
   text: string
   code: string
   outline: Point[]
   anchor: Point
-  // Poziția etichetei și alinierea ei față de acel punct.
+  // Poziția etichetei și alinierea ei față de acel punct. În coloana din dreapta („start”) contează numai x:
+  // înălțimea vine din ancora proiectată (labels.ts).
   label: Point
   align: "start" | "center" | "end"
   camera: { x: number; y: number; z: number }
@@ -44,6 +48,9 @@ export type Family = {
 }
 
 const rest = { x: 627, y: 627, z: 1 }
+// Apropierea în inspecție: obiectul întreg rămâne în cadru, cu toate cele trei piese.
+const layered = { x: 625, y: 610, z: 1.18 }
+const tree = { x: 615, y: 595, z: 1.18 }
 const points = (s: string) => s.split(" ").map((p) => p.split(",").map(Number) as unknown as Point)
 
 export const families: Family[] = [
@@ -60,6 +67,7 @@ export const families: Family[] = [
         id: "tipuri",
         name: "Tipuri",
         part: "Radiator",
+        hint: "ce valori încap și ce poți face cu ele",
         concepts: ["variables", "expressions", "integers"],
         text: "Tipul unei variabile stabilește ce valori poate păstra și ce operații poți face cu ea. Pentru o temperatură cu zecimale alege double; într-un int, partea zecimală s-ar pierde.",
         code: "double temperatura = 42.5;\nbool rece = temperatura < 50;  // true",
@@ -74,6 +82,7 @@ export const families: Family[] = [
         id: "clase",
         name: "Clase",
         part: "Procesor",
+        hint: "aceeași descriere, obiecte independente",
         concepts: ["classes"],
         text: "O clasă descrie ce date și ce operații au obiectele ei. Obiectele a și b urmează aceeași descriere, dar fiecare își păstrează propria frecvență: dacă o modifici pe a lui a, b rămâne neschimbat.",
         code: "class Cip { public: int MHz; };\nCip a, b;\na.MHz = b.MHz = 800;\na.MHz += 200;  // a: 1000, b: 800",
@@ -87,6 +96,7 @@ export const families: Family[] = [
         id: "referinte",
         name: "Referințe",
         part: "Soclu",
+        hint: "alt nume pentru același obiect",
         concepts: ["references"],
         text: "O referință este un alt nume pentru un obiect care există deja. Orice modificare făcută prin referință se vede în obiectul original.",
         code: "int pini = 8;\nint& alias = pini;\nalias += 4;  // pini este 12",
@@ -111,42 +121,45 @@ export const families: Family[] = [
         id: "vector",
         name: "vector",
         part: "Sticlă optică",
+        hint: "elementele stau unul după altul",
         concepts: ["containers"],
         text: "Un vector ține elementele unul după altul în memorie, de aceea ajungi direct la oricare dintre ele după index.",
         code: "std::vector<int> v(3, 0);\nv[1] = 7;  // 0, 7, 0",
         outline: points("133,265 160,250 690,100 1110,262 1120,278 1118,335 642,514 600,512 135,332"),
-        anchor: [1115, 285],
-        label: [1190, 285],
+        anchor: [1045, 290],
+        label: [1190, 290],
         align: "start",
-        camera: rest,
+        camera: layered,
         match: /\bvector\b/,
       },
       {
         id: "deque",
         name: "deque",
         part: "Controler",
+        hint: "adaugi și scoți la ambele capete",
         concepts: ["containers"],
         text: "Un deque este o coadă cu două capete: poți adăuga și scoate elemente eficient atât la început, cât și la sfârșit.",
         code: "std::deque<int> d;\nd.push_back(4);\nd.push_front(2);  // 2, 4",
         outline: points("138,552 395,434 600,512 642,514 882,426 1115,552 1115,598 655,815 610,815 138,592"),
-        anchor: [1113, 570],
-        label: [1190, 570],
+        anchor: [1045, 565],
+        label: [1190, 565],
         align: "start",
-        camera: rest,
+        camera: layered,
         match: /\bdeque\b/,
       },
       {
         id: "map",
         name: "map",
         part: "Bază",
+        hint: "fiecare cheie are o valoare",
         concepts: ["containers"],
         text: "Un map asociază fiecărei chei o valoare și ține cheile ordonate. O cheie apare o singură dată, deci a doua operație modifică valoarea existentă.",
         code: "std::map<int, int> m;\nm[7] = 10;\nm[7] += 2;  // m[7] este 12",
         outline: points("130,800 340,693 610,818 655,818 892,705 1120,805 1120,866 662,1146 610,1148 130,882"),
-        anchor: [1116, 825],
+        anchor: [1045, 825],
         label: [1190, 825],
         align: "start",
-        camera: rest,
+        camera: layered,
         // „unordered_map” nu se potrivește: „_” face parte din cuvânt.
         match: /\bmap\b/,
       },
@@ -165,40 +178,43 @@ export const families: Family[] = [
         id: "iteratori",
         name: "Iteratori",
         part: "Coroană",
+        hint: "o poziție într-un container",
         concepts: ["iterators"],
         text: "Un iterator indică poziția unui element dintr-un container. Parcurgerea pornește de la begin() și se oprește la end(), poziția de după ultimul element.",
         code: "std::vector<int> v(3, 2);\nint s = 0;\nfor (auto i = v.begin(); i != v.end(); ++i)\n  s += *i;  // 6",
         outline: points("40,385 80,300 190,215 300,235 430,260 490,330 570,330 580,225 700,120 860,68 1050,130 1170,230 1150,292 990,315 850,320 720,420 630,480 560,520 470,480 430,440 260,500 110,500"),
-        anchor: [1045, 165],
-        label: [1205, 165],
+        anchor: [1040, 190],
+        label: [1190, 190],
         align: "start",
-        camera: rest,
+        camera: tree,
       },
       {
         id: "cautare",
         name: "Căutare",
         part: "Ramificație",
+        hint: "renunți mereu la o jumătate",
         concepts: ["search"],
         text: "Căutarea binară cere un șir ordonat: compară valoarea căutată cu elementul din mijloc și renunță la jumătatea în care ea nu poate fi. În șirul de mai jos, 7 este mai mare decât 5, deci continui în dreapta.",
         code: "int v[] = {1, 3, 5, 7, 9};\nbool gasit = std::binary_search(v, v + 5, 7);",
         outline: points("700,540 790,435 870,390 1000,430 1170,520 1160,562 1000,592 880,600 790,592 725,630 690,602"),
-        anchor: [1110, 510],
-        label: [1205, 510],
+        anchor: [1040, 510],
+        label: [1190, 510],
         align: "start",
-        camera: rest,
+        camera: tree,
       },
       {
         id: "sortare",
         name: "Sortare",
         part: "Rădăcini",
+        hint: "valorile, în ordinea cerută",
         concepts: ["sort"],
         text: "Sortarea rearanjează valorile într-o ordine dată. Dacă nu ceri altceva, std::sort le așază crescător.",
         code: "int v[] = {4, 1, 3};\nstd::sort(v, v + 3);  // 1, 3, 4",
         outline: points("160,860 460,745 540,720 720,720 800,745 1090,852 1090,915 640,1125 590,1125 160,915"),
-        anchor: [1060, 870],
-        label: [1205, 870],
+        anchor: [1040, 870],
+        label: [1190, 870],
         align: "start",
-        camera: rest,
+        camera: tree,
       },
     ],
   },
@@ -214,41 +230,41 @@ export const families: Family[] = [
       {
         id: "o1",
         name: "O(1)",
-        part: "Galaxia de sus",
+        hint: "Timp constant",
         concepts: ["cost"],
-        text: "O(1) înseamnă că numărul de pași nu crește odată cu datele. Accesul prin index într-un vector costă la fel, oricât de lung ar fi vectorul.",
+        text: "O(1) nu înseamnă „rapid”, ci un număr de pași mărginit, independent de n. Accesul prin index într-un vector este O(1), oricât de lung ar fi vectorul.",
         code: "int x = v[0];  // v nu este gol",
         outline: points("150,195 230,118 380,88 520,120 605,178 520,250 370,292 230,282 150,235"),
-        anchor: [515, 165],
-        label: [1190, 150],
+        anchor: [515, 185],
+        label: [1190, 185],
         align: "start",
-        camera: { x: 610, y: 610, z: 1.14 },
+        camera: { x: 625, y: 600, z: 1.14 },
       },
       {
         id: "on2",
         name: "O(n²)",
-        part: "Galaxia centrală",
+        hint: "Creștere pătratică",
         concepts: ["cost"],
-        text: "Două bucle imbricate, fiecare cu n pași, vizitează n · n perechi. Dacă dublezi n, numărul de perechi devine de patru ori mai mare.",
+        text: "Două bucle imbricate, fiecare cu n pași, execută corpul de n · n ori. Dacă dublezi n, numărul de execuții devine de patru ori mai mare.",
         code: "for (int i = 0; i < n; ++i)\n  for (int j = 0; j < n; ++j)\n    viziteaza(i, j);",
-        outline: points("450,420 560,290 760,245 990,280 1135,390 1112,500 980,592 760,642 600,610 500,540 390,540 320,512 262,455 232,405 250,378 300,392 350,412 400,430"),
+        outline: points("420,345 560,290 760,245 990,280 1135,390 1112,500 980,592 760,642 600,610 500,540 390,540 320,512 262,455 232,405 250,378 300,392 350,412 400,430"),
         anchor: [1060, 385],
-        label: [1190, 390],
+        label: [1190, 385],
         align: "start",
-        camera: { x: 655, y: 620, z: 1.14 },
+        camera: { x: 650, y: 605, z: 1.12 },
       },
       {
         id: "on",
         name: "O(n)",
-        part: "Galaxia de jos",
+        hint: "Creștere liniară",
         concepts: ["cost"],
-        text: "O parcurgere completă vizitează fiecare element o dată. Dacă dublezi numărul de elemente, se dublează și numărul de vizite.",
+        text: "O parcurgere completă vizitează fiecare element o dată: n elemente, n vizite. Dacă dublezi n, se dublează și numărul de vizite.",
         code: "for (int i = 0; i < n; ++i)\n  viziteaza(i);",
         outline: points("330,680 430,650 620,655 820,678 920,722 830,762 620,778 420,742 340,712"),
         anchor: [765, 732],
-        label: [1190, 715],
+        label: [1190, 732],
         align: "start",
-        camera: { x: 627, y: 640, z: 1.14 },
+        camera: { x: 625, y: 610, z: 1.12 },
       },
     ],
   },

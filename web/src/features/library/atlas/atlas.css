@@ -338,6 +338,12 @@ main:has(.atlas) {
   inherits: true;
   initial-value: 0;
 }
+/* Înălțimea etichetei, în unitățile desenului; aceeași pentru etichetă și pentru capătul liniei. */
+@property --by {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 /* Scara cadrului în timpul deplasării între vederea generală și inspecție (Atlas.tsx, useFlight). */
 @property --flip {
   syntax: "<number>";
@@ -357,6 +363,13 @@ main:has(.atlas) {
     --part-x var(--ease),
     --part-y var(--ease),
     --part-k var(--ease);
+}
+.atlas-tie {
+  transition:
+    --part-x var(--ease),
+    --part-y var(--ease),
+    --part-k var(--ease),
+    --by var(--ease);
 }
 .atlas-camera,
 .atlas-map,
@@ -382,23 +395,33 @@ main:has(.atlas) {
   transform: translate(calc(var(--part-x) * 1px), calc(var(--part-y) * 1px)) scale(var(--part-k));
   transform-origin: 627px 619.5px;
 }
-/* --px, --py: ancora după transformările piesei, levitație și cameră. --qx: capătul de lângă etichetă. */
+/* --px, --py: ancora după transformările piesei, levitație și cameră. --qx, --qy: capătul de lângă etichetă. */
 .atlas-tie > * {
   --px: calc(627 + var(--cam-x) + ((var(--ax) - 627) * var(--part-k) + var(--part-x)) * var(--cam-z));
   --py: calc(
     627 + var(--cam-y) + ((var(--ay) - 619.5) * var(--part-k) - 7.5 + var(--part-y) + var(--lift, 0)) * var(--cam-z)
   );
   --qx: calc(var(--bx) + var(--part-x) * 0.4);
+  --qy: calc(var(--by) + var(--drop) + var(--rise, 0));
+}
+/* Etichetele din coloană levitează odată cu ancora lor; --rise mută la fel eticheta și capătul liniei de lângă ea.
+   Pașii de 2 unități (cel mult 1 px) le lasă nemișcate în majoritatea cadrelor: textul nu tremură, ținta nu fuge. */
+.family-memory :is(.atlas-label, .atlas-tie > *),
+.family-nexus :is(.atlas-label, .atlas-tie > *) {
+  --rise: round(nearest, var(--lift, 0) * var(--cam-z), 2);
 }
 .atlas-slope {
   transform: matrix(
     calc(var(--qx) - var(--px)),
-    calc(var(--by) - var(--py)),
-    calc(var(--py) - var(--by)),
+    calc(var(--qy) - var(--py)),
+    calc(var(--py) - var(--qy)),
     calc(var(--qx) - var(--px)),
     var(--px),
     var(--py)
   );
+}
+.atlas-tail {
+  transform: translate(calc(var(--qx) * 1px), calc(var(--qy) * 1px));
 }
 
 /* Mișcarea proprie a fiecărei familii. „translate” în procente are același sens în HTML și în SVG.
@@ -412,14 +435,15 @@ main:has(.atlas) {
 .family-memory .atlas-bob {
   animation: atlas-layer 5.4s ease-in-out infinite;
 }
-/* Aceeași levitație, dar numai pentru capătul dinspre piesă: durate și curbe identice cu cele de mai sus. */
+/* Aceeași levitație pentru capătul dinspre piesă și, în coloană, pentru etichetă: durate și curbe identice cu
+   cele de mai sus. */
 .family-core .atlas-tie {
   animation: atlas-drift-lift 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
-.family-nexus .atlas-tie {
+.family-nexus :is(.atlas-tie, .atlas-label) {
   animation: atlas-drift-lift 13s ease-in-out infinite;
 }
-.family-memory .atlas-tie {
+.family-memory :is(.atlas-tie, .atlas-label) {
   animation: atlas-layer-lift 5.4s ease-in-out infinite;
 }
 .family-memory .bob-deque {
@@ -724,7 +748,7 @@ main:has(.atlas) {
   position: absolute;
   /* Eticheta urmează depărtarea piesei în aceeași proporție ca --qx. */
   left: calc((var(--x) + var(--part-x) * 0.4 / 12.54) * 1%);
-  top: calc(var(--y) * 1%);
+  top: calc((var(--by) + var(--rise, 0)) / 12.54 * 1%);
   translate: 0 -50%;
   /* Textul își păstrează mărimea cât cadrul se scalează. */
   scale: calc(1 / var(--flip));
@@ -738,9 +762,10 @@ main:has(.atlas) {
   border: 0;
   white-space: nowrap;
   overflow-wrap: normal;
-  line-height: 1.3;
+  line-height: 1.2;
   transition:
     --part-x var(--ease),
+    --by var(--ease),
     color 0.2s;
 }
 .atlas-label[data-align="center"] {
@@ -750,11 +775,40 @@ main:has(.atlas) {
 }
 .atlas-name {
   font: 500 18px var(--mono);
+  white-space: nowrap;
 }
-.atlas-label small {
+.atlas-label small,
+.atlas-hint {
   color: var(--muted);
   font-size: 12.5px;
   font-weight: 400;
+}
+@media (min-width: 901px) {
+  /* Coloana din dreapta: lățimea care încape și la 1280 px. Cu cel mult două rânduri de text mic, eticheta
+     rămâne sub cei 56 px dintre etichete. */
+  .atlas-label[data-align="start"] {
+    width: max-content;
+    max-width: 122px;
+    padding-right: 2px;
+    text-align: left;
+    white-space: normal;
+  }
+  /* CORE: etichetele laterale au textul pe două rânduri; spațiul de jos lasă capătul liniei sub el. */
+  .family-core .atlas-label:not([data-piece="clase"]) {
+    width: 124px;
+    padding: 1px 2px 18px;
+    white-space: normal;
+  }
+  /* Scenă mică: etichetele CORE se îngustează și stau cu baza pe capătul liniei. */
+  .family-core.tight .atlas-label[data-align="center"] {
+    width: max-content;
+    max-width: clamp(90px, 19cqw, 116px);
+    min-width: min-content;
+    padding: 1px 2px;
+    white-space: normal;
+    translate: -50% -100%;
+    transform-origin: 50% 100%;
+  }
 }
 .atlas-label:hover,
 .atlas-label.hot {
@@ -1107,7 +1161,7 @@ main:has(.atlas) {
   .atlas.inspecting .atlas-label {
     min-height: 32px;
   }
-  .atlas.inspecting .atlas-label:not([aria-current]) small {
+  .atlas.inspecting .atlas-label:not([aria-current]) :is(small, .atlas-hint) {
     /* Ascuns doar vizual: rămâne în numele accesibil al etichetei. */
     position: absolute;
     width: 1px;
@@ -1239,12 +1293,15 @@ main:has(.atlas) {
   .atlas-label[data-align="center"] {
     position: static;
     translate: none;
-    flex-direction: row;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-content: center;
     align-items: center;
-    gap: 12px;
+    column-gap: 12px;
     width: 100%;
-    min-height: 48px;
+    min-height: 56px;
+    text-align: left;
+    white-space: normal;
     border-bottom: 1px solid var(--stroke);
     border-radius: 0;
   }
@@ -1253,8 +1310,10 @@ main:has(.atlas) {
     font: 600 13px var(--mono);
     color: var(--accent);
   }
-  .atlas-label small {
-    margin-left: auto;
+  .atlas-label :is(small, .atlas-hint) {
+    grid-column: 3;
+    justify-self: end;
+    text-align: right;
   }
   .atlas-legend {
     position: static;

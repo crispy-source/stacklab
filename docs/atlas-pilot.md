@@ -66,3 +66,24 @@ editare, ștergere, eliminarea demonstrativelor, sesiuni în curs. Fără `?atla
   MEMORY 20,6 ms, LOGIC 18,3 ms, NEXUS 115 ms; layout shift 0,0412; transfer 7,33 MiB. NEXUS este vizibil
   mai costisitor și trebuie verificat pe hardware real înainte de integrare.
 - Performanța nu a fost verificată pe hardware-ul țintă (inclusiv Intel UHD); nu se promite 60 FPS.
+
+## MEMORY interactiv
+
+Codul stă în `web/src/features/library/atlas/memory/`:
+
+| Fișier | Rol |
+|---|---|
+| `model.ts` | operațiile pure pentru `vector`, `deque` și `map`; verificate cu programe C++ reale (`tests/e2e/memory-model.spec.ts`, cere `g++`) |
+| `useDemos.ts` | starea fiecărei demonstrații cât este deschisă inspecția; `onStep` este singurul loc prin care trece un pas |
+| `Panel.tsx`, `Vector.tsx`, `Deque.tsx`, `Map.tsx` | comenzile și desenele din straturi |
+| `geometry.ts` | coordonatele desenelor, în unitățile ilustrației |
+| `sound.ts`, `SoundControl.tsx` | sunetele procedurale, volumul și mutul (`localStorage`, cheia `stacklab.atlas.sound`) |
+
+Dublarea capacității din `vector` este cea din libstdc++. Blocurile `deque` și ordinea comparațiilor din `map` sunt
+reprezentări conceptuale; interfața o spune.
+
+`?atlas&debug` deschide inspectorul de performanță: FPS, median, P95, cadre peste 20 ms, rendererul raportat și un buton
+care copiază JSON. Fără `debug`, codul lui nu se încarcă. Un renderer software (SwiftShader, llvmpipe) nu spune nimic
+despre performanța pe placa video.
+
+Verificare rapidă: `bash tools/atlas/dev.sh`. Suita completă: `bash tools/atlas/test.sh`.

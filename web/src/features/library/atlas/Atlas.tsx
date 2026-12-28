@@ -1,5 +1,5 @@
 // Biblioteca în vederea Atlas (pilot, activ numai cu ?atlas).
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
 import {
   ChevronDown,
   Download,
@@ -27,6 +27,10 @@ import { soundFor } from "./memory/sound"
 import { SoundControl, useSound } from "./memory/SoundControl"
 import { useDemos } from "./memory/useDemos"
 import "./atlas.css"
+
+// Se încarcă numai cu ?atlas&debug.
+const Debug = lazy(() => import("./Debug"))
+const debug = new URLSearchParams(location.search).has("debug")
 
 // Alegerile țin doar cât este deschisă pagina; nimic nou nu ajunge în stocare.
 let remembered: number | undefined
@@ -503,6 +507,11 @@ export default function Atlas() {
         <svg className="atlas-link" aria-hidden="true">
           <path d={link} />
         </svg>
+      )}
+      {debug && (
+        <Suspense>
+          <Debug />
+        </Suspense>
       )}
     </div>
   )

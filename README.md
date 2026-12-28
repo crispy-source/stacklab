@@ -128,7 +128,7 @@ După `npm run wasm` și `npm run build`, rulează `npm run serve` și verifică
 
 ## Direcții de dezvoltare
 
-[v0.4.0 — Atlas](RELEASE_NOTES.md) este un pre-release. Următoarea prioritate este modernizarea interfeței și a experienței de studiu. **Memory Lab** și **Debug Arena** sunt planificate pentru explorarea memoriei și exersarea depanării.
+[v0.4.0 — Atlas](RELEASE_NOTES.md) este un pre-release. Următoarea prioritate este modernizarea experienței de studiu. **Memory Lab** și **Debug Arena** sunt planificate pentru explorarea memoriei și exersarea depanării.
 
 [Jurnalul modificărilor](CHANGELOG.md) · [Planul de dezvoltare](docs/PLAN_DE_DEZVOLTARE.md)
 

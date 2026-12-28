@@ -4,7 +4,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white">
   <img alt="React" src="https://img.shields.io/badge/React-20232A?style=for-the-badge&amp;logo=react&amp;logoColor=61DAFB">
   <img alt="WebAssembly" src="https://img.shields.io/badge/WebAssembly-654FF0?style=for-the-badge&amp;logo=webassembly&amp;logoColor=white">
-  <img alt="Pre-release v0.3.0" src="https://img.shields.io/badge/Pre--release-v0.3.0-BEF264?style=for-the-badge">
+  <img alt="Pre-release v0.4.0" src="https://img.shields.io/badge/Pre--release-v0.4.0-BEF264?style=for-the-badge">
 </p>
 <p align="center">
   <a href="https://crispy-source.github.io/stacklab/"><img alt="Accesează aplicația" src="https://img.shields.io/badge/Acceseaz%C4%83%20aplica%C8%9Bia-BEF264?style=for-the-badge"></a>
@@ -61,13 +61,13 @@ La căutarea binară, fiecare comparație arată cum se restrânge intervalul de
 
 ## Instalare
 
-Pentru studiu, recomandăm instalarea versiunii **v0.3.0** prin tagul Git corespunzător.
+Pentru studiu, recomandăm instalarea versiunii **v0.4.0** prin tagul Git corespunzător.
 
 Mediul verificat folosește Linux, Bash, GCC 13, CMake 3.28 (minimum 3.20), Node.js 24 cu npm 11 și Emscripten 4.0.20. Pe Ubuntu, instalează mai întâi Node.js și npm.
 
 ```bash
 sudo apt install git python3 build-essential cmake nlohmann-json3-dev
-git clone --branch v0.3.0 --single-branch https://github.com/crispy-source/stacklab.git
+git clone --branch v0.4.0 --single-branch https://github.com/crispy-source/stacklab.git
 cd stacklab
 npm ci
 git clone --depth 1 https://github.com/emscripten-core/emsdk.git .tools/emsdk
@@ -99,7 +99,7 @@ Motorul [C++20](src/core) gestionează pachetele, cardurile și sesiunile. CMake
 
 ## Dezvoltare și testare
 
-Pentru dezvoltare, înlocuiește `--branch v0.3.0` cu `--branch develop` în comanda de clonare.
+Pentru dezvoltare, înlocuiește `--branch v0.4.0` cu `--branch develop` în comanda de clonare.
 
 După compilarea WebAssembly, `npm run build` verifică TypeScript și generează aplicația de producție în `build/site/`. Playwright pornește automat serverul de previzualizare pe portul 8175.
 
@@ -128,7 +128,7 @@ După `npm run wasm` și `npm run build`, rulează `npm run serve` și verifică
 
 ## Direcții de dezvoltare
 
-[v0.3.0 — Învățare interactivă](RELEASE_NOTES.md) este un pre-release. Următoarea prioritate este modernizarea interfeței și a experienței de studiu. **Memory Lab** și **Debug Arena** sunt planificate pentru explorarea memoriei și exersarea depanării.
+[v0.4.0 — Atlas](RELEASE_NOTES.md) este un pre-release. Următoarea prioritate este modernizarea interfeței și a experienței de studiu. **Memory Lab** și **Debug Arena** sunt planificate pentru explorarea memoriei și exersarea depanării.
 
 [Jurnalul modificărilor](CHANGELOG.md) · [Planul de dezvoltare](docs/PLAN_DE_DEZVOLTARE.md)
 

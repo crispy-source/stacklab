@@ -12,6 +12,7 @@ Modificările sunt grupate după efectul lor asupra utilizatorilor. Structura ur
 
 ### Corectate
 
+- Artefactele apar mult mai repede în Bibliotecă.
 - În ansamblu, un artefact se alege numai cu cursorul pe el.
 
 ## [0.4.0] - 2026-12-28

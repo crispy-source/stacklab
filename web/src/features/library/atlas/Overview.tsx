@@ -1,7 +1,7 @@
 // Biblioteca văzută de departe: toate artefactele odată. Alegerea unuia apropie camera de el.
-import type { CSSProperties } from "react"
+import { useEffect, type CSSProperties } from "react"
 import type { Deck } from "../../../services/model"
-import { badgeOf, chapterOf } from "./pieces"
+import { badgeOf, chapterOf, families } from "./pieces"
 import { cards } from "./text"
 
 export function Overview({ decks, open }: { decks: Deck[]; open: (deck: Deck, from: DOMRect) => void }) {
@@ -13,6 +13,17 @@ export function Overview({ decks, open }: { decks: Deck[]; open: (deck: Deck, fr
     const badge = !chapterOf(d) && badgeOf(d)
     return badge ? [{ deck: d, badge }] : []
   })
+  // Ilustrațiile mari vin în fundal, după cele mici, ca apropierea să le găsească gata.
+  useEffect(() => {
+    const wait = setTimeout(() => {
+      for (const src of families.flatMap((f) => (f.layers ? Object.values(f.layers) : [f.image!]))) {
+        const image = new Image()
+        image.fetchPriority = "low"
+        image.src = src
+      }
+    }, 300)
+    return () => clearTimeout(wait)
+  }, [])
   return (
     <div className="atlas-far">
       <ul className="atlas-worlds" aria-label="Artefacte">
@@ -24,12 +35,7 @@ export function Overview({ decks, open }: { decks: Deck[]; open: (deck: Deck, fr
               onClick={(e) => open(deck, e.currentTarget.querySelector(".atlas-globe")!.getBoundingClientRect())}
             >
               <span className="atlas-globe" aria-hidden="true">
-                {/* MEMORY nu are imagine întreagă: straturile, suprapuse de jos în sus. */}
-                {(family.layers ? [...family.pieces].reverse().map((p) => family.layers![p.id]) : [family.image!]).map(
-                  (src) => (
-                    <img key={src} src={src} alt="" draggable={false} />
-                  ),
-                )}
+                <img src={family.far} alt="" draggable={false} />
               </span>
               <strong>{family.title}</strong>
               <span>

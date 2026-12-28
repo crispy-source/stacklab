@@ -7,7 +7,7 @@ import "./sims.css"
 type Run = { state: any; step?: Step<any>; serial: number }
 
 // Stările țin cât este deschisă inspecția, ca la MEMORY.
-export function useSims(open: boolean) {
+export function useSims(open: boolean, onStep: () => void) {
   const [all, set] = useState<Record<string, Run>>({})
   // Clicurile rapide pornesc din ultima stare, chiar înaintea redesenării.
   const latest = useRef(all)
@@ -17,7 +17,7 @@ export function useSims(open: boolean) {
   }, [open])
   const read = (id: string): Run => latest.current[id] ?? { state: sims[id].start, serial: 0 }
   const write = (id: string, run: Run) => commit({ ...latest.current, [id]: run })
-  return { read, write }
+  return { read, write, onStep }
 }
 type Sims = ReturnType<typeof useSims>
 
@@ -67,6 +67,7 @@ function SimPanel({ id, store }: { id: string; store: Sims }) {
             const now = store.read(id)
             const { after = now.state, code, note } = action.run(now.state)
             const refused = after === now.state ? (true as const) : undefined
+            store.onStep()
             store.write(id, {
               state: after,
               step: { code, note, before: now.state, after, refused },

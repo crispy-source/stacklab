@@ -53,9 +53,14 @@ for (const [width, height] of [
       await expect(kicker).toHaveAttribute("data-family", family)
       await expect(pack(page, title).locator("img")).toHaveJSProperty("complete", true)
     }
-    for (const title of others) {
+    for (const [title, family, short] of [
+      [others[0], "BAC", "Informatică"],
+      [others[1], "ADMITERE", "Informatică"],
+      [others[2], "DEEP", "Aprofundare C++"],
+    ]) {
       await expect(pack(page, title)).toBeInViewport({ ratio: 1 })
-      await expect(pack(page, title)).toContainText(title)
+      await expect(pack(page, title).locator(".atlas-family")).toHaveAttribute("data-family", family)
+      await expect(pack(page, title)).toContainText(short)
     }
     await expect(page.locator(".atlas-link")).toHaveCount(0)
     await expect(page.getByRole("button", { name: "Exersează" })).toHaveCSS("background-color", "rgb(233, 236, 234)")

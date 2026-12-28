@@ -17,13 +17,13 @@ import { Welcome } from "../../../components/collection"
 import { Provenance } from "../../../components/source"
 import type { Deck } from "../../../services/model"
 import { details, Filter, useCollection, useImport, useRemoveSamples } from "../collection"
-import { chapterOf, pieceCards, viewOf, type Piece } from "./pieces"
+import { badgeOf, chapterOf, pieceCards, viewOf, type Family, type Piece } from "./pieces"
 import { Stage } from "./Stage"
 import { Body, Head } from "./Inspector"
 import { cards } from "./text"
 import { useMedia } from "./media"
 import { demonstration } from "./memory/demo"
-import { soundFor } from "./memory/sound"
+import { soundFor, type SoundName } from "./memory/sound"
 import { SoundControl, useSound } from "./memory/SoundControl"
 import { useDemos } from "./memory/useDemos"
 import { simulation, useSims } from "./sims/Sim"
@@ -65,6 +65,14 @@ function useMotion() {
 
 // Același prag ca în atlas.css.
 const narrowQuery = "(max-width: 900px)"
+
+// Sunetul fiecărei familii: la selectarea unei piese și la un pas din demonstrația ei.
+const voices: Record<Family["id"], [select: SoundName, step: SoundName]> = {
+  core: ["chip", "chipStep"],
+  memory: ["select", "access"],
+  logic: ["sap", "sapStep"],
+  nexus: ["star", "starStep"],
+}
 
 // Aceleași valori ca --ease din atlas.css, ca scena și camera să se miște împreună.
 const glide = { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.22, 1)" }
@@ -176,7 +184,7 @@ export default function Atlas() {
   const flight = useFlight(root, !opened ? "closed" : bare ? "bare" : "open", motion.quiet || motion.hidden)
   const sound = useSound()
   const demos = useDemos(opened, (step) => sound.play(soundFor(step)))
-  const sims = useSims(opened)
+  const sims = useSims(opened, () => view && sound.play(voices[view.family.id][1]))
   const narrow = useMedia(narrowQuery)
   const demo = open && (demonstration(open.id, demos, motion.quiet || motion.hidden) ?? simulation(open.id, sims))
 
@@ -188,7 +196,7 @@ export default function Atlas() {
       return strip(false)
     }
     strip(false)
-    if (view?.family.id === "memory") sound.play("select")
+    if (view) sound.play(voices[view.family.id][0])
     flight.hold()
     if (!open) origin.current = p.id
     unfold(false)
@@ -310,7 +318,7 @@ export default function Atlas() {
           <div className="atlas-index">
             <ol>
               {numbered.map((d) => {
-                const own = chapterOf(d)
+                const own = badgeOf(d)
                 return (
                   <li key={d.id}>
                     <button
@@ -318,11 +326,11 @@ export default function Atlas() {
                       aria-current={d === deck}
                       aria-label={d.title}
                       title={d.title}
-                      style={own && ({ "--family": own.family.accent } as CSSProperties)}
+                      style={own && ({ "--family": own.accent } as CSSProperties)}
                       onClick={(e) => jump(d, e.currentTarget)}
                     >
-                      {own && <img src={own.family.thumb} alt="" />}
-                      {own && <span className="atlas-family" data-family={own.family.title} />}
+                      {own && <img src={own.thumb} alt="" />}
+                      {own && <span className="atlas-family" data-family={own.title} />}
                       <span className="atlas-short">{own ? own.short : d.title}</span>
                     </button>
                   </li>
@@ -362,12 +370,12 @@ export default function Atlas() {
                     <h2 data-count={String(decks.length).padStart(2, "0")}>{title}</h2>
                     <ol>
                       {decks.map((d) => {
-                        const own = chapterOf(d)
+                        const own = badgeOf(d)
                         return (
                         <li key={d.id}>
                           <button
                             className={"atlas-row" + (own ? " chapter" : "")}
-                            style={own && ({ "--family": own.family.accent } as CSSProperties)}
+                            style={own && ({ "--family": own.accent } as CSSProperties)}
                             aria-current={d === deck}
                             onClick={() => {
                               remembered = d.id
@@ -376,10 +384,10 @@ export default function Atlas() {
                               unfold(false)
                             }}
                           >
-                            {own && <img src={own.family.thumb} alt="" />}
+                            {own && <img src={own.thumb} alt="" />}
                             <span className="atlas-order">{number(d)}</span>
                             <span className="atlas-title">
-                              {own && <span className="atlas-family" data-family={own.family.title} aria-hidden="true" />}
+                              {own && <span className="atlas-family" data-family={own.title} aria-hidden="true" />}
                               {d.title}
                             </span>
                             <span className="atlas-total">{d.cards.length}</span>
@@ -434,7 +442,7 @@ export default function Atlas() {
       </section>
       {deck ? (
         <section className="atlas-stage" aria-label={"Artefactul pachetului " + deck.title}>
-          {view?.family.id === "memory" && <SoundControl sound={sound} />}
+          {view && <SoundControl sound={sound} />}
           {view && (
             <button
               className="atlas-motion"

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test"
 import { catalog, material } from "../../content/samples"
+import { openDeck } from "./library"
 
 for (const width of [390, 1440])
   test("surse în bibliotecă și studiu la " + width, async ({ page }, info) => {
@@ -12,7 +13,7 @@ for (const width of [390, 1440])
     await page.setViewportSize({ width, height: 900 })
     await page.goto("./")
     await page.getByRole("navigation").getByText("Bibliotecă").click()
-    await page.getByRole("button", { name: "Admitere · Informatică", exact: true }).click()
+    await openDeck(page, "Admitere · Informatică")
     const row = page.locator(".cardLine").filter({ hasText: "UniBuc 2026" }).first()
     await expect(row.locator(".cardSource a")).toHaveCount(2)
     await row.scrollIntoViewIfNeeded()

@@ -33,7 +33,7 @@ export function Search({ lab, go }: { lab: Lab; go: (p: Page, d?: Deck, c?: Card
         results.push({ key: "d" + d.id, kind: "Pachet", title: d.title, where: d.cards.length + " carduri", open: () => go("deck", d) })
     for (const d of lab.decks)
       for (const c of d.cards) {
-        if (results.length >= 9) break
+        if (results.length >= 50) break
         if (matches(c.question, c.answer, c.code, c.explanation, ...c.tags))
           results.push({ key: d.id + ":" + c.id, kind: "Card", title: c.question, where: d.title, open: () => go("editor", d, c) })
       }

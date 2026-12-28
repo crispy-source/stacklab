@@ -178,13 +178,6 @@ export function VectorArt({ demos, still, font, minor }: { demos: Demos; still: 
   )
   return (
     <g ref={root} className="demo-vector" style={{ fontSize: font }}>
-      {/* În planul sticlei, deasupra blocurilor; „STL” rămâne liber. */}
-      <g className="demo-counts" transform="translate(318 280) rotate(-14.7)" style={{ fontSize: minor }}>
-        <text data-count="size">size {items.length}</text>
-        <text data-count="capacity" x={minor * 5}>
-          capacity {capacity}
-        </text>
-      </g>
       {moved && moved.from > 0 && (
         <g key={"old" + block} className="demo-old">
           {slots(moved.from).map((i) => frame(blockOrigin(block - 1), i))}

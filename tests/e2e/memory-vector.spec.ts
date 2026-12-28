@@ -75,8 +75,6 @@ test("cu mouse-ul: push_back, size și capacity, v[i], refuz și resetare", asyn
   await expect(note(page)).toContainText("libstdc++")
   await expect(panel(page).locator('[data-meter="size"]')).toHaveText("3")
   await expect(panel(page).locator('[data-meter="capacity"]')).toHaveText("4")
-  await expect(page.locator('.atlas-demo [data-count="size"]')).toHaveText("size 3")
-  await expect(page.locator('.atlas-demo [data-count="capacity"]')).toHaveText("capacity 4")
 
   // Patru sloturi rezervate, trei ocupate; se deosebesc prin contur și valoare, nu numai prin culoare.
   await expect(page.locator(".atlas-demo .demo-frames polygon")).toHaveCount(4)
@@ -105,7 +103,6 @@ test("cu mouse-ul: push_back, size și capacity, v[i], refuz și resetare", asyn
   await expect(states(page)).toHaveText([show(vectorStart)])
   await expect(page.locator(".atlas-demo polygon")).toHaveCount(0)
   await expect(page.locator("[data-slot]")).toHaveCount(0)
-  await expect(page.locator('.atlas-demo [data-count="capacity"]')).toHaveText("capacity 0")
 })
 
 test("la 8 elemente push_back este oprit, cu explicație", async ({ page }) => {
@@ -126,8 +123,6 @@ test("zece clicuri rapide pe push_back dau exact starea modelului", async ({ pag
   await push(page, 10)
   await expect(states(page)).toHaveText([show(pushed(8)), show(pushed(8))])
   await expect(values(page)).toHaveText(pushed(10).items.map(String))
-  await expect(page.locator('.atlas-demo [data-count="size"]')).toHaveText("size 8")
-  await expect(page.locator('.atlas-demo [data-count="capacity"]')).toHaveText("capacity 8")
 
   // Și cu o redesenare între clicuri: fiecare animație este înlocuită de următoarea.
   await button(page, "Resetează").click()

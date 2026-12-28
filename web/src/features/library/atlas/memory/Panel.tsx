@@ -2,23 +2,25 @@
 import type { ReactNode } from "react"
 import { RotateCcw } from "lucide-react"
 import { highlighted } from "../Inspector"
-import { show, type State, type Step } from "./model"
+import { show as contents } from "./model"
 import "./demo.css"
 
-export function Panel({
+export function Panel<S>({
   name,
   declaration,
   state,
   step,
   meters,
+  show = contents as unknown as (state: S) => string,
   notice,
   reset,
   children,
 }: {
   name: string
   declaration: string
-  state: State
-  step?: Step
+  state: S
+  step?: { code: string; note: string; before: S; after: S; refused?: true }
+  show?: (state: S) => string
   // Mărimi citite separat, de exemplu size și capacity.
   meters?: [string, number][]
   notice?: ReactNode
@@ -26,7 +28,7 @@ export function Panel({
   // Butoanele operațiilor.
   children: ReactNode
 }) {
-  const states: [string, State][] = step
+  const states: [string, S][] = step
     ? [
         ["Înainte", step.before],
         ["După", step.after],
@@ -53,7 +55,7 @@ export function Panel({
         </dl>
       )}
       <div className="atlas-demo-result" aria-live="polite" aria-atomic="true">
-        <p className="atlas-demo-kind">
+        <p className={"atlas-demo-kind" + (step?.refused ? " refused" : "")}>
           {!step ? "Declarație" : step.refused ? "Refuzat: nu se execută" : "Cod executat"}
         </p>
         <pre>
@@ -67,7 +69,7 @@ export function Panel({
             </div>
           ))}
         </dl>
-        <p className="atlas-demo-note">{step?.note ?? "Alege o operație."}</p>
+        {step && <p className="atlas-demo-note">{step.note}</p>}
       </div>
     </section>
   )

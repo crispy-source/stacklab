@@ -48,6 +48,19 @@
 .atlas-demo-panel dt {
   color: var(--muted);
 }
+/* Panoul arată numai comenzile, codul și explicația pasului. Restul se vede pe artefact,
+   dar rămâne în pagină pentru cititoarele de ecran. */
+.atlas-demo-caption,
+.atlas-demo-kind:not(.refused),
+.atlas-demo-panel dl.atlas-demo-states,
+.atlas-demo-panel:is([aria-label$="deque"], [aria-label$="map"]) dl.atlas-demo-meters {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .atlas-demo-meters {
   display: flex;
   gap: 24px;
@@ -93,9 +106,6 @@
   paint-order: stroke;
   text-anchor: middle;
   dominant-baseline: central;
-}
-.atlas-demo .demo-counts text {
-  text-anchor: start;
 }
 .demo-free {
   fill: #02181a99;

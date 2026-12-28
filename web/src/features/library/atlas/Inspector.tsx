@@ -1,6 +1,6 @@
 // Inspectorul de concept: explicație, micro-laborator, nivel real și exerciții.
 import { useState, type ReactNode } from "react"
-import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 import hljs from "highlight.js/lib/core"
 import cpp from "highlight.js/lib/languages/cpp"
 import "highlight.js/styles/github-dark.css"
@@ -8,7 +8,7 @@ import { useLab } from "../../../context"
 import type { Deck } from "../../../services/model"
 import { overview, stages } from "../../../services/knowledge"
 import { topics, type Topic } from "../../../../../content/exercise"
-import { conceptCards, specific, type Family, type Piece } from "./pieces"
+import { conceptCards, type Family, type Piece } from "./pieces"
 import { cards, exercises } from "./text"
 
 hljs.registerLanguage("cpp", cpp)
@@ -55,17 +55,10 @@ export function Head({
 export function Body({
   deck,
   piece,
-  boosted,
-  boost,
-  demonstrated,
   children,
 }: {
   deck: Deck
   piece: Piece
-  boosted: boolean
-  boost: (on: boolean) => void
-  // Piesa are o demonstrație cu cod propriu, deci exemplul static nu se mai repetă.
-  demonstrated?: boolean
   // Panoul demonstrației; pe mobil stă sub artefact, nu aici.
   children?: ReactNode
 }) {
@@ -76,36 +69,12 @@ export function Body({
   const current = node(chosen)
   const name = topics[chosen][0]
   const available = conceptCards(deck, chosen).length
-  const examples = specific(deck, piece)
   // Containerele și complexitatea au un singur nivel pentru toate cele trei piese.
   const shared = chosen === "containers" || chosen === "cost"
   return (
     <section className="atlas-body">
       <p className="atlas-text">{piece.text}</p>
       {children}
-      {piece.id === "clase" && (
-        <div className="atlas-lab">
-          <output aria-live="polite">
-            <span className={boosted ? "on" : ""}>a = {boosted ? 1000 : 800} MHz</span>
-            <span>b = 800 MHz</span>
-          </output>
-          <div className="actions">
-            <button className="atlas-apply" aria-disabled={boosted} onClick={() => boost(true)}>
-              Aplică +200 MHz
-            </button>
-            <button onClick={() => boost(false)}>
-              <RotateCcw />
-              Resetează
-            </button>
-          </div>
-          <small>Este doar o demonstrație: nu modifică un procesor real și nu îți schimbă nivelul.</small>
-        </div>
-      )}
-      {!demonstrated && (
-        <pre tabIndex={0}>
-          <code dangerouslySetInnerHTML={{ __html: highlighted(piece.code) }} />
-        </pre>
-      )}
       {piece.concepts.length > 1 && (
         <ul className="atlas-concepts" aria-label="Concepte">
           {piece.concepts.map((id) => (
@@ -140,21 +109,6 @@ export function Body({
           {current.stage !== current.highestStage && " · Competența actuală: " + stages[current.stage]}
         </small>
       </div>
-      {examples.length > 0 && (
-        <div className="atlas-examples">
-          <p>
-            Dintre cardurile temei, {examples.length === 1 ? "unul menționează" : examples.length + " menționează"}{" "}
-            {piece.name}:
-          </p>
-          <ul>
-            {examples.slice(0, 3).map((c) => (
-              <li key={c.id}>
-                <span>{c.question}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       <div className="atlas-practice">
         <button className="primary" disabled={!available} onClick={() => start(deck, true, name)}>
           Exersează <ArrowRight />

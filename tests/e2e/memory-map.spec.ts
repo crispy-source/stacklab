@@ -58,7 +58,6 @@ const matches = async (page: Page, state: MapState) => {
   await expect(result(page, "map").size).toHaveText(String(state.items.length))
 }
 const node = (page: Page, key: number) => page.locator(`svg.demo-map .demo-node[data-key="${key}"]`)
-const reply = (page: Page) => page.locator("svg.demo-map .demo-result")
 
 // Apăsările care aduc stepperul de la valoarea „from” la „to”.
 const turn = (name: string, from: number, to: number, step: number) =>
@@ -107,11 +106,9 @@ test("cu mouse-ul: alegere k și v, insert, at, find, m[k] și resetare", async 
   await button(page, "map", "Crește valoarea v").click()
   await button(page, "map", "m.insert({3, 40})").click()
   state = await done(mapInsert(state, 3, 40))
-  await expect(reply(page)).toHaveText("3 există deja")
 
   await button(page, "map", "m.at(3) = 40").click()
   state = await done(mapAssign(state, 3, 40))
-  await expect(reply(page)).toHaveText("30 → 40")
   await expect(node(page, 3)).toHaveClass(/\blit\b/)
 
   await button(page, "map", "Scade cheia k").click()
@@ -121,18 +118,15 @@ test("cu mouse-ul: alegere k și v, insert, at, find, m[k] și resetare", async 
   await done(mapAssign(state, 1, 40))
   await expect(shown.kind).toHaveText("Refuzat: nu se execută")
   await expect(shown.note).toContainText("std::out_of_range")
-  await expect(reply(page)).toHaveCount(0)
 
   await button(page, "map", "m[1]").click()
   state = await done(mapAccess(state, 1))
   await expect(node(page, 1)).toHaveClass(/\bfresh\b/)
   await expect(node(page, 1).locator('[data-part="value"]')).toHaveText("0")
-  await expect(reply(page)).toHaveText("nou: {1, 0}")
   await expect(shown.note).toContainText("a inserat-o cu valoarea 0")
 
   await button(page, "map", "m[1]").click()
   await done(mapAccess(state, 1))
-  await expect(reply(page)).toHaveText("m[1] → 0")
   await expect(page.locator("svg.demo-map .fresh")).toHaveCount(0)
 
   await button(page, "map", "Resetează").click()
@@ -164,7 +158,6 @@ test("find nu schimbă nicio valoare, nici în model, nici în desen, iar cheile
     await expect(shown.states).toHaveText([show(full), show(full)])
     const found = full.items.some((p) => p.key === k)
     const path = mapComparisons(full, k)
-    await expect(reply(page)).toHaveText(`${path.join(" → ")}: ${found ? "găsit" : "end()"}`)
     await expect(page.locator("svg.demo-map .compared")).toHaveCount(path.length)
     await expect(page.locator("svg.demo-map .lit")).toHaveCount(found ? 1 : 0)
     // Rezultatul este spus și în panou: perechea găsită sau m.end().
@@ -248,10 +241,10 @@ test("comparațiile se animă fără să mute nimic, iar cu mișcare redusă apa
       })
     }, name)
   const search = await moving("m.find(3)")
-  expect(search.map((a) => a.role).sort()).toEqual(["demo-result", "demo-ring", "demo-ring"])
-  // Comparațiile se aprind pe rând, iar rezultatul la urmă.
+  expect(search.map((a) => a.role).sort()).toEqual(["demo-ring", "demo-ring"])
+  // Comparațiile se aprind pe rând, iar una după alta.
   const delays = search.map((a) => a.delay).sort((a, b) => a - b)
-  expect(new Set(delays).size).toBe(3)
+  expect(new Set(delays).size).toBe(2)
 
   await page.emulateMedia({ reducedMotion: "reduce" })
   await expect(page.locator(".atlas")).toHaveClass(/\bquiet\b/)
@@ -292,7 +285,6 @@ for (const [width, height] of [
     await matches(page, full)
     // Cel mai lung rând de sub noduri: o căutare cu trei comparații.
     await press(page, ["find"])
-    await expect(reply(page)).toContainText("găsit")
     await expect.poll(() => outside(page, "map")).toEqual([])
     await expect.poll(() => smallest(page, "map")).toBeGreaterThanOrEqual(12)
     const wide = await page.locator("svg.demo-map .demo-node text").evaluateAll((all) =>

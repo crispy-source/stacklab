@@ -140,6 +140,48 @@ function Sap({ selected }: { selected?: string }) {
   )
 }
 
+// Centrul și mărimea aurei aurii pentru fiecare piesă LOGIC.
+const halos: Record<string, [number, number, number, number]> = {
+  iteratori: [600, 290, 470, 250],
+  cautare: [890, 505, 300, 140],
+  sortare: [627, 910, 500, 230],
+}
+
+// Apare la selecție: două inele care se deschid, o lumină care respiră și scântei care urcă.
+function Aura({ id }: { id: string }) {
+  const [x, y, rx, ry] = halos[id]
+  return (
+    <svg className="atlas-fx atlas-pulse atlas-aura" viewBox="0 0 1254 1254">
+      <defs>
+        <radialGradient id="atlas-gold">
+          <stop offset="0" stopColor="#ffe7a3" stopOpacity="0.55" />
+          <stop offset="0.55" stopColor="#ffb454" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#ffb454" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse className="aura-glow" cx={x} cy={y} rx={rx} ry={ry} fill="url(#atlas-gold)" />
+      {[0, 1].map((i) => (
+        <ellipse key={i} className="aura-ring" cx={x} cy={y} rx={rx} ry={ry} style={{ animationDelay: i * 0.22 + "s" }} />
+      ))}
+      {Array.from({ length: 28 }, (_, i) => {
+        // Spirală de aur: scânteile se împrăștie uniform, fără numere aleatoare.
+        const spread = Math.sqrt((i + 1) / 28)
+        const turn = i * 2.39996
+        return (
+          <circle
+            key={i}
+            className="aura-mote"
+            cx={x + Math.cos(turn) * rx * spread * 0.9}
+            cy={y + Math.sin(turn) * ry * spread}
+            r={2 + (i % 3)}
+            style={{ animationDelay: -(i % 9) * 0.42 + "s" }}
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
 function Impulses() {
   return (
     <svg className="atlas-fx atlas-pulse atlas-impulses" viewBox="0 0 1254 1254">
@@ -185,12 +227,12 @@ function Stars({ selected }: { selected?: string }) {
 function Art({
   family,
   selected,
-  boosted,
+  chips,
   drawing,
 }: {
   family: Family
   selected?: Piece
-  boosted: boolean
+  chips: { a: number; b: number }
   // Desenul demonstrației piesei alese.
   drawing?: ReactNode
 }) {
@@ -225,7 +267,7 @@ function Art({
                 <div key={p.id} className={"atlas-part part-" + p.id} style={part(p)}>
                   {image("atlas-cut", { clipPath: cuts[p.id] })}
                   {p.id === "clase" && (
-                    <div className={"atlas-boost" + (boosted ? " on" : "")}>
+                    <div className={"atlas-boost" + (chips.a > 800 ? " on" : "")}>
                       {image("atlas-die")}
                       <i />
                     </div>
@@ -270,23 +312,34 @@ function Art({
                 />
               ))}
             {family.id === "logic" && <Sap selected={selected?.id} />}
+            {family.id === "logic" && selected && <Aura key={selected.id} id={selected.id} />}
             {family.id === "nexus" &&
               galaxies.map((g) => (
-                <img
+                <div
                   key={g.id}
                   className={"atlas-lit atlas-galaxy" + (selected?.id === g.id ? " on" : selected ? " off" : "")}
-                  style={
-                    {
-                      maskImage: glow([galaxyZone(g)]),
-                      "--hue": g.hue + "deg",
-                    } as CSSProperties
-                  }
-                  src={family.image}
-                  alt=""
-                  draggable={false}
-                />
+                  style={{ maskImage: glow([galaxyZone(g)]), "--hue": g.hue + "deg" } as CSSProperties}
+                >
+                  <img
+                    style={
+                      {
+                        transformOrigin: `${pct(g.x)} ${pct(g.y)}`,
+                        "--angle": g.angle + "deg",
+                        "--flat": Math.max(g.ratio, 0.3),
+                      } as CSSProperties
+                    }
+                    src={family.image}
+                    alt=""
+                    draggable={false}
+                  />
+                </div>
               ))}
             {family.id === "nexus" && <Stars selected={selected?.id} />}
+            {!family.layers && (
+              <svg className="atlas-fx atlas-demo atlas-sim" viewBox="0 0 1254 1254" aria-hidden="true">
+                {drawing}
+              </svg>
+            )}
           </div>
         </div>
       </div>
@@ -389,7 +442,7 @@ export function Stage({
   pieces,
   notes,
   selected,
-  boosted,
+  chips,
   still,
   select,
   demo,
@@ -400,7 +453,7 @@ export function Stage({
   // Numărul de carduri pe piesă, numai pentru pachetele fără ilustrație proprie.
   notes?: Record<string, string>
   selected?: Piece
-  boosted?: boolean
+  chips: { a: number; b: number }
   // Mișcare oprită, redusă sau pagină ascunsă: fără parallax.
   still?: boolean
   select: (piece: Piece) => void
@@ -480,7 +533,7 @@ export function Stage({
       onErrorCapture={() => fail(true)}
     >
       <div className="atlas-square">
-        <Art family={family} selected={selected} boosted={!!boosted} drawing={demo?.art(least)} />
+        <Art family={family} selected={selected} chips={chips} drawing={demo?.art(least)} />
         {failed && <p className="atlas-broken">Ilustrația nu s-a putut încărca. Etichetele rămân utilizabile.</p>}
         <svg className="atlas-map" viewBox="0 0 1254 1254" aria-hidden="true">
           {/* Fără CORE, imaginea este decupată la pătratul scenei; zonele de clic au aceleași limite. */}
@@ -549,14 +602,12 @@ export function Stage({
             <svg viewBox="0 0 1254 1254">
               <path d="M505 1005V1045 M750 1005V1045" />
             </svg>
-            <span className={boosted ? "on" : ""} style={at([495, 1090])}>
-              <b>a</b>
-              {boosted ? 1000 : 800} MHz
-            </span>
-            <span style={at([760, 1090])}>
-              <b>b</b>
-              800 MHz
-            </span>
+            {(["a", "b"] as const).map((id) => (
+              <span key={id} className={chips[id] > 800 ? "on" : ""} style={at([id === "a" ? 495 : 760, 1090])}>
+                <b>{id}</b>
+                {chips[id]} MHz
+              </span>
+            ))}
           </div>
         )}
       </div>

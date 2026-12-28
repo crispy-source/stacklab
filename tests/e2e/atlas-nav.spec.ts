@@ -405,36 +405,6 @@ test("LOGIC: seva urmează rădăcinile desenate", async ({ page }) => {
   expect(Math.abs(found[1] - 612), "rădăcina din (607, 866)").toBeLessThanOrEqual(4)
 })
 
-for (const [name, id, width, height] of [
-  ["desktop", "map", 1440, 900],
-  ["mobil", "deque", 390, 844],
-] as const)
-  test(`exemplele din inspector nu arată rânduri tăiate: ${id}, ${name}`, async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    await page.goto("./?atlas")
-    await ready(page)
-    if (name === "mobil") await page.locator(".atlas-current").click()
-    await page.locator(".atlas-row", { hasText: "Containere STL" }).click()
-    await ready(page)
-    await label(page, id).click()
-    await expect(page.locator(".atlas-examples li").first()).toBeVisible()
-    const sliced = await page.evaluate(async () => {
-      await document.fonts.ready
-      return [...document.querySelectorAll(".atlas-examples li")].flatMap((item) => {
-        const clip = [item, ...item.querySelectorAll("*")].find((e) => getComputedStyle(e).overflowY === "hidden")
-        if (!clip) return ["fără limită de rânduri"]
-        const { bottom } = clip.getBoundingClientRect()
-        const text = document.createRange()
-        text.selectNodeContents(item)
-        // Un rând care începe înainte de margine și se termină după ea se vede tăiat.
-        return [...text.getClientRects()]
-          .filter((r) => r.height < 40 && r.top < bottom - 2 && r.bottom > bottom + 2)
-          .map(() => item.textContent)
-      })
-    })
-    expect(sliced).toEqual([])
-  })
-
 test("linia Clase se termină sub eticheta ei și când camera se deplasează", async ({ page }) => {
   await open(page)
   await still(page)
@@ -568,19 +538,20 @@ test("defect 5: reselectarea componentei active nu resetează demonstrația", as
   await open(page)
   await still(page)
   await label(page, "clase").click()
-  await page.getByRole("button", { name: "Aplică +200 MHz" }).click()
-  const output = page.locator(".atlas-lab output")
+  await page.getByRole("button", { name: "a.MHz += 200" }).click()
+  const output = page.locator(".atlas-chips span")
   for (const again of [
     () => label(page, "clase").click(),
     () => tab(page, "Clase").click(),
     () => clickPiece(page, families[0].pieces[1]),
   ]) {
     await again()
-    await expect(output).toHaveText("a = 1000 MHzb = 800 MHz")
+    await expect(output).toHaveText(["a1000 MHz", "b800 MHz"])
   }
   await tab(page, "Tipuri").click()
   await tab(page, "Clase").click()
-  await expect(output).toHaveText("a = 800 MHzb = 800 MHz")
+  // Ca la MEMORY, starea ține cât este deschisă inspecția.
+  await expect(output).toHaveText(["a1000 MHz", "b800 MHz"])
 })
 
 test("defect 6: un card cu mai multe teme se numără o singură dată în Tipuri", async ({ page }) => {

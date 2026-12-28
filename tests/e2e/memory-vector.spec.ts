@@ -212,14 +212,14 @@ test("la schimbarea componentei animațiile se anulează, iar starea rămâne c�
       .filter((a) => (a.effect as KeyframeEffect).target?.closest(".atlas-demo"))
     const tabs = [...document.querySelectorAll<HTMLElement>(".atlas-switch button")]
     tabs.find((t) => t.textContent === "deque")!.click()
-    await until(() => !document.querySelector(".atlas-demo *"))
+    await until(() => !document.querySelector("svg.demo-vector *"))
     return { before: running.length, after: running.filter((a) => a.playState !== "idle").length }
   })
   expect(left.before).toBeGreaterThan(0)
   expect(left.after).toBe(0)
-  // Celelalte componente își păstrează exemplul static.
+  // Panoul vector dispare; deque are demonstrația lui, deci un singur bloc de cod, fără exemplul static.
   await expect(panel(page)).toHaveCount(0)
-  await expect(page.locator(".atlas-body pre")).toContainText("d.push_front(2);")
+  await expect(page.locator(".atlas-body pre")).toHaveText("std::deque<int> d{4, 7};")
 
   await tab(page, "vector").click()
   await expect(states(page)).toHaveText([show(pushed(4)), show(pushed(5))])

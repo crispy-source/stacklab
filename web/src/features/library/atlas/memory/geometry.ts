@@ -1,4 +1,4 @@
-// Sloturile vectorului în planul sticlei (SPEC-ATLAS-MEMORY, secțiunea 6), în unitățile ilustrației (1254 × 1254).
+// Coordonatele desenelor MEMORY (SPEC-ATLAS-MEMORY, secțiunea 6), în unitățile ilustrației (1254 × 1254).
 // Fără importuri: testele verifică direct aceste coordonate.
 
 export type Point = readonly [number, number]
@@ -33,3 +33,41 @@ export function slotCenter(origin: Point, index: number, share = 1): Point {
   const [x, y] = slotStart(origin, index)
   return [x + (pitch[0] * share + depth[0]) / 2, y + (pitch[1] * share + depth[1]) / 2]
 }
+
+// deque: un singur rând pe axa y = 558, între x 415 și 845. Cinci locuri de bloc, cu spațiu între ele.
+export const dequeAxis = 558
+export const cellWidth = 19.5
+const cellHeight = 40
+export const blockStep = 4 * cellWidth + 9.5
+
+// Colțul din stânga-sus al celulei „cell” (0–3) din blocul aflat pe locul „slot” (0–4).
+export const cellStart = (slot: number, cell: number): Point => [
+  416 + slot * blockStep + cell * cellWidth,
+  dequeAxis - cellHeight / 2,
+]
+
+export function box([x, y]: Point, width: number, height: number): Point[] {
+  return [
+    [x, y],
+    [x + width, y],
+    [x + width, y + height],
+    [x, y + height],
+  ]
+}
+
+export const cellCorners = (slot: number, cell: number) => box(cellStart(slot, cell), cellWidth, cellHeight)
+export const blockCorners = (slot: number) => {
+  const [x, y] = cellStart(slot, 0)
+  return box([x, y - 5], 4 * cellWidth, cellHeight + 10)
+}
+
+// Traseele plăcii dinspre capete spre cip.
+export const traces = {
+  front: "M265 600L375 562L480 572",
+  back: "M1025 590L915 562L818 570",
+} as const
+
+// map: noduri în cavitatea bazei, centrate în (630, 872).
+export const mapCenter: Point = [630, 872]
+export const nodeWidth = 54
+export const nodeX = (index: number, count: number) => mapCenter[0] + (index - (count - 1) / 2) * 62

@@ -16,6 +16,9 @@ export type DequeState = {
   readonly first: number
   // Câte inserări s-au făcut: alege următoarea valoare din listă.
   readonly pushed: number
+  // Primul bloc din fereastra desenată (dequeView blocuri). Se mută numai la pop, când altfel n-ar mai rămâne
+  // loc pentru inserări la ambele capete; o inserare nu o mută niciodată.
+  readonly view: number
 }
 export type Pair = { readonly key: number; readonly value: number }
 export type MapState = {
@@ -56,7 +59,7 @@ export type Step<S extends State = State> = {
 }
 
 export const vectorStart: VectorState = { kind: "vector", items: [], capacity: 0, block: 0 }
-export const dequeStart: DequeState = { kind: "deque", items: [4, 7], first: 1, pushed: 0 }
+export const dequeStart: DequeState = { kind: "deque", items: [4, 7], first: 1, pushed: 0, view: -2 }
 export const mapStart: MapState = {
   kind: "map",
   items: [
@@ -74,6 +77,7 @@ export const vectorLimit = 8
 export const dequeLimit = 8
 export const mapLimit = 6
 export const blockSize = 4
+export const dequeView = 5
 export const dequeCaption = "Reprezentare conceptuală: mărimea și așezarea blocurilor depind de implementare"
 
 const vectorValues = [3, 8, 1, 6, 4, 9, 2, 7]
@@ -189,6 +193,13 @@ export function vectorRead(state: VectorState, index: number): Step<VectorState>
 
 // deque
 
+// Fereastra cuprinde toate blocurile la care se mai poate ajunge numai prin inserări, la oricare capăt.
+function viewAfter(view: number, first: number, size: number) {
+  const lowest = Math.floor((first + size - dequeLimit) / blockSize)
+  const highest = Math.floor((first + dequeLimit - 1) / blockSize)
+  return Math.min(Math.max(view, highest - dequeView + 1), lowest)
+}
+
 export function dequePush(state: DequeState, end: End): Step<DequeState> {
   const { items, first, pushed } = state
   const op = end === "front" ? "push_front" : "push_back"
@@ -206,6 +217,7 @@ export function dequePush(state: DequeState, end: End): Step<DequeState> {
     items: end === "front" ? [value, ...items] : [...items, value],
     first: end === "front" ? first - 1 : first,
     pushed: pushed + 1,
+    view: state.view,
   }
   const at = end === "front" ? after.first : first + items.length
   let note = `${value} intră la ${end === "front" ? "început" : "sfârșit"}.`
@@ -233,11 +245,14 @@ export function dequePop(state: DequeState, end: End): Step<DequeState> {
     items: end === "front" ? items.slice(1) : items.slice(0, -1),
     first: end === "front" ? first + 1 : first,
     pushed,
+    view: viewAfter(state.view, end === "front" ? first + 1 : first, items.length - 1),
   }
   const at = end === "front" ? first : first + items.length - 1
-  const rest = after.items.length
+  let rest = after.items.length
     ? "Referințele la elementele rămase sunt în continuare valabile."
     : "Deque-ul a rămas gol."
+  if (after.items.length && after.view !== state.view)
+    rest += " Desenul a alunecat ca să rămână loc la ambele capete; elementele nu se mută în memorie."
   return done(
     op,
     code,
@@ -308,18 +323,35 @@ export function mapAssign(state: MapState, key: number, value: number): Step<Map
   )
 }
 
+// Cheile comparate la căutare, într-un arbore echilibrat: înjumătățirea cheilor ordonate. Este un exemplu
+// conceptual; structura din spatele std::map ține de implementare.
+export function mapComparisons({ items }: MapState, key: number) {
+  const seen: number[] = []
+  let low = 0
+  let high = items.length - 1
+  while (low <= high) {
+    const middle = (low + high) >> 1
+    seen.push(items[middle].key)
+    if (items[middle].key === key) break
+    if (items[middle].key < key) low = middle + 1
+    else high = middle - 1
+  }
+  return seen
+}
+
 export function mapFind(state: MapState, key: number): Step<MapState> {
   const code = `auto it = m.find(${key});`
   if (!isKey(key)) return refuse("find", code, state, badKey)
   const pair = lookup(state, key)
+  const result = pair
+    ? `find găsește cheia ${key}: it indică perechea {${key}, ${pair.value}}.`
+    : `Cheia ${key} nu există: find întoarce m.end().`
   return done(
     "find",
     code,
     state,
     state,
-    pair
-      ? `find găsește cheia ${key}: it indică perechea {${key}, ${pair.value}}. Căutarea durează un timp logaritmic și nu modifică map-ul.`
-      : `Cheia ${key} nu există: find întoarce m.end(). Căutarea durează un timp logaritmic și nu modifică map-ul.`,
+    `${result} Căutarea durează un timp logaritmic și nu modifică map-ul. Chei comparate, într-un arbore echilibrat luat ca exemplu: ${mapComparisons(state, key).join(", apoi ")}.`,
     [{ type: "search", key, found: !!pair }],
   )
 }

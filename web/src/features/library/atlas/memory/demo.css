@@ -35,6 +35,7 @@
   width: 68px;
   padding: 0 10px;
 }
+.atlas-demo-caption,
 .atlas-demo-limit,
 .atlas-demo-kind {
   color: var(--muted);
@@ -118,6 +119,99 @@
 }
 /* Blocul vechi se vede numai cât durează mutarea. */
 .demo-old {
+  opacity: 0;
+}
+/* deque și map: comenzi în două coloane, respectiv stepper pentru cheie și valoare. */
+.atlas-demo-ends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.atlas-demo-ends button {
+  width: 100%;
+}
+.atlas-demo-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  width: 100%;
+}
+.atlas-demo-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 16px var(--mono);
+}
+.atlas-demo-stepper button {
+  font-size: 20px;
+}
+.atlas-demo-stepper output {
+  min-width: 2.5ch;
+  text-align: center;
+}
+
+/* Blocurile deque: contur continuu în jurul celor 4 celule; cele libere sunt punctate. */
+.demo-block-frame {
+  fill: #02181acc;
+  stroke: #8fe9e4;
+  stroke-width: 3;
+}
+/* Cifrele stau pe fața plină a celulei: conturul întunecat ar acoperi celula vecină. */
+.atlas-demo .demo-item text,
+.atlas-demo .demo-old text,
+.atlas-demo .demo-node text {
+  stroke: none;
+}
+.demo-deque .demo-old polygon {
+  fill: #0c5f5c;
+  stroke: #bffcf7;
+  stroke-width: 3;
+}
+.demo-pulse {
+  fill: none;
+  stroke: #eafffd;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 200 1200;
+  opacity: 0;
+}
+
+/* Nodurile map. Comparația se vede prin contur punctat, rezultatul prin fața deschisă, nodul nou și prin contur gros. */
+.demo-link,
+.demo-node line {
+  stroke: #8fe9e4;
+  stroke-width: 3;
+}
+.demo-box {
+  fill: #0c5f5c;
+  stroke: #bffcf7;
+  stroke-width: 3;
+}
+.demo-ring {
+  fill: none;
+  stroke: none;
+}
+.demo-node.compared .demo-ring {
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-dasharray: 10 6;
+}
+.demo-node.lit .demo-box,
+.demo-node.fresh .demo-box {
+  fill: #f4f7f6;
+  stroke: #fff;
+}
+.demo-node.fresh .demo-box {
+  stroke: #bef264;
+  stroke-width: 7;
+}
+.atlas-demo .demo-node.lit text,
+.atlas-demo .demo-node.fresh text {
+  fill: #08191a;
+}
+/* Impulsurile de jos ar trece peste noduri. */
+.family-memory.focus-map .atlas-impulses g:nth-child(n + 5) {
   opacity: 0;
 }
 .atlas-map g polygon.atlas-slot {

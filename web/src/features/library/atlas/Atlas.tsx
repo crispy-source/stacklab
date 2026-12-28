@@ -1,12 +1,23 @@
 // Biblioteca în vederea Atlas (pilot, activ numai cu ?atlas).
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
-import { ChevronDown, Download, Ellipsis, Pencil, Play, Plus, SlidersHorizontal, Trash2, Upload } from "lucide-react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
+import {
+  ChevronDown,
+  Download,
+  Ellipsis,
+  Pause,
+  Pencil,
+  Play,
+  Plus,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+} from "lucide-react"
 import { useLab } from "../../../context"
 import { Welcome } from "../../../components/collection"
 import { Provenance } from "../../../components/source"
 import type { Deck } from "../../../services/model"
 import { details, Filter, useCollection, useImport, useRemoveSamples } from "../collection"
-import { pieceCards, sampleIndex, viewOf, type Piece } from "./pieces"
+import { chapterOf, pieceCards, viewOf, type Piece } from "./pieces"
 import { Stage } from "./Stage"
 import { Body, Head } from "./Inspector"
 import { cards } from "./text"
@@ -41,6 +52,56 @@ function useMotion() {
   return { quiet: off || reduced, reduced, hidden, toggle }
 }
 
+// Aceleași valori ca --ease din atlas.css, ca scena și camera să se miște împreună.
+const glide = { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.22, 1)" }
+
+// Deschiderea inspecției schimbă coloanele, deci și locul scenei. Cadrul pornește din dreptunghiul afișat la clic (FLIP);
+// imaginea, contururile, ancorele, liniile și etichetele sunt în el, deci rămân lipite.
+function useFlight(root: RefObject<HTMLDivElement | null>, opened: boolean, quiet: boolean) {
+  const from = useRef<DOMRect>(undefined)
+  const flight = useRef<Animation>(undefined)
+  const was = useRef(opened)
+  const [, land] = useState(0)
+  const frame = () => root.current?.querySelector(".atlas-frame")
+
+  // Se cheamă înaintea fiecărei schimbări de pachet sau de componentă.
+  const hold = () => {
+    from.current = frame()?.getBoundingClientRect()
+  }
+  useLayoutEffect(() => {
+    const start = from.current
+    from.current = undefined
+    const flying = !!flight.current
+    const moved = was.current !== opened
+    was.current = opened
+    if (!start || !(moved || flying)) return
+    flight.current?.cancel()
+    flight.current = undefined
+    const target = frame()
+    if (!target || quiet) return
+    const end = target.getBoundingClientRect()
+    const [x, y, k] = [start.left - end.left, start.top - end.top, start.width / end.width]
+    if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5 && Math.abs(k - 1) < 0.001) return
+    const animation = target.animate(
+      [
+        { transform: `translate(${x}px, ${y}px) scale(${k})`, "--flip": k },
+        { transform: "translate(0px, 0px) scale(1)", "--flip": 1 },
+      ],
+      glide,
+    )
+    flight.current = animation
+    animation.onfinish = () => {
+      flight.current = undefined
+      land((n) => n + 1)
+    }
+  })
+  useLayoutEffect(() => {
+    if (quiet) flight.current?.finish()
+  }, [quiet])
+  useEffect(() => () => flight.current?.cancel(), [])
+  return { hold, flying: () => !!flight.current }
+}
+
 export default function Atlas() {
   const { lab, go, start, modal, download, removeDeck } = useLab()
   const collection = useCollection()
@@ -62,29 +123,58 @@ export default function Atlas() {
   const numbered = [...lab.decks].sort((a, b) => a.id - b.id)
   const number = (d: Deck) => String(numbered.indexOf(d) + 1).padStart(2, "0")
 
-  function select(p: Piece) {
-    // Reselectarea piesei active nu schimbă nimic, nici demonstrația a/b.
-    if (p === open) return
-    if (!open) origin.current = p.id
-    boost(false)
-    inspect(p)
-  }
-  function close() {
-    inspect(undefined)
-    boost(false)
-  }
-
   const opened = !!open
   const was = useRef(false)
-  useEffect(() => {
+  // Derularea și focusul au loc înainte ca zborul să măsoare poziția finală.
+  useLayoutEffect(() => {
     if (opened) {
       root.current?.querySelector<HTMLElement>(".atlas-back")?.focus({ preventScroll: true })
       window.scrollTo(0, 0)
     } else if (was.current) {
-      root.current?.querySelector<HTMLElement>(`[data-piece="${origin.current}"]`)?.focus()
+      const find = (selector: string) => root.current?.querySelector<HTMLElement>(selector)
+      const fold = find(".atlas-current")
+      const row = fold?.offsetParent ? fold : find('.atlas-row[aria-current="true"]')
+      ;(find(`[data-piece="${origin.current}"]`) ?? row)?.focus()
     }
     was.current = opened
   }, [opened])
+  const flight = useFlight(root, opened, motion.quiet)
+
+  function select(p: Piece) {
+    // Reselectarea piesei active nu schimbă nimic, nici demonstrația a/b.
+    if (p === open) return
+    flight.hold()
+    if (!open) origin.current = p.id
+    boost(false)
+    unfold(false)
+    inspect(p)
+  }
+  function close() {
+    flight.hold()
+    inspect(undefined)
+    boost(false)
+    unfold(false)
+  }
+  // Alt pachet, ales în inspecție: se deschide prima lui componentă; fără artefact, revine vederea generală.
+  function jump(d: Deck, row: HTMLElement) {
+    flight.hold()
+    const fold = root.current?.querySelector<HTMLElement>(".atlas-current")
+    unfold(false)
+    // Pe mobil lista se pliază, deci focusul trece pe butonul ei.
+    if (fold?.offsetParent) {
+      fold.focus()
+      window.scrollTo(0, 0)
+    } else row.focus({ preventScroll: true }) // Safari nu focalizează butonul la clic.
+    if (d === deck) return
+    const first = viewOf(d)?.pieces[0]
+    remembered = d.id
+    pick(d.id)
+    // Un pachet ascuns de căutare sau de filtre nu ar putea rămâne ales.
+    if (!list.includes(d)) collection.reset()
+    origin.current = first?.id ?? ""
+    boost(false)
+    inspect(first)
+  }
 
   useEffect(() => {
     function key(e: KeyboardEvent) {
@@ -104,7 +194,8 @@ export default function Atlas() {
     const box = root.current
     const row = box?.querySelector('.atlas-row[aria-current="true"]')
     const square = box?.querySelector(".atlas-square")
-    if (!box || !row || !square || !view) return connect("")
+    // Cât zboară scena nu există un capăt stabil; la aterizare componenta se redesenează și linia revine.
+    if (opened || flight.flying() || !box || !row || !square || !view) return connect("")
     const base = box.getBoundingClientRect()
     const from = row.getBoundingClientRect()
     const to = square.getBoundingClientRect()
@@ -121,7 +212,7 @@ export default function Atlas() {
     return () => observer.disconnect()
   })
 
-  const chapter = (d: Deck) => sampleIndex(d) >= 0 && sampleIndex(d) < 4
+  const chapter = (d: Deck) => !!chapterOf(d)
   // O sortare aleasă ordonează toată lista, deci grupele dispar.
   const groups: [string, Deck[]][] =
     collection.sort === "id"
@@ -132,6 +223,7 @@ export default function Atlas() {
         ]
       : [["Toate pachetele", list]]
   const total = lab.decks.reduce((n, d) => n + d.cards.length, 0)
+  const moving = motion.reduced ? "Mișcare redusă de sistem" : motion.quiet ? "Pornește mișcarea" : "Oprește mișcarea"
 
   return (
     <div
@@ -142,19 +234,49 @@ export default function Atlas() {
       style={{ "--accent": view?.family.accent ?? "#bef264" } as CSSProperties}
     >
       {/* Fără pachete nu există buton de pliere, deci importul și exportul rămân la vedere. */}
-      {!open && (
-        <section className={"atlas-side" + (unfolded || !deck ? " unfolded" : "")} aria-label="Cuprins">
-          <h1>Bibliotecă</h1>
+      {/* În inspecție cuprinsul devine banda îngustă de pachete; pe mobil, aceeași listă pliabilă. */}
+      <section
+        className={"atlas-side" + (open ? " compact" : "") + (unfolded || !deck ? " unfolded" : "")}
+        aria-label="Cuprins"
+      >
+        {!open && <h1>Bibliotecă</h1>}
+        {!open && (
           <p className="atlas-totals">
             {lab.decks.length === 1 ? "1 pachet" : lab.decks.length + " pachete"} · {cards(total)}
           </p>
-          {deck && (
-            <button className="atlas-current" aria-expanded={unfolded} onClick={() => unfold(!unfolded)}>
-              <span>{number(deck)}</span>
-              {deck.title}
-              <ChevronDown />
-            </button>
-          )}
+        )}
+        {deck && (
+          <button className="atlas-current" aria-expanded={unfolded} onClick={() => unfold(!unfolded)}>
+            <span>{number(deck)}</span>
+            {deck.title}
+            <ChevronDown />
+          </button>
+        )}
+        {open ? (
+          <div className="atlas-index">
+            <ol>
+              {numbered.map((d) => {
+                const own = chapterOf(d)
+                return (
+                  <li key={d.id}>
+                    <button
+                      className="atlas-row"
+                      aria-current={d === deck}
+                      aria-label={d.title}
+                      title={d.title}
+                      style={own && ({ "--family": own.family.accent } as CSSProperties)}
+                      onClick={(e) => jump(d, e.currentTarget)}
+                    >
+                      {own && <img src={own.family.thumb} alt="" />}
+                      {own && <span className="atlas-family" data-family={own.family.title} />}
+                      <span className="atlas-short">{own ? own.short : d.title}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+        ) : (
           <div className="atlas-index">
             {transfer.input}
             {transfer.error && <p role="alert">{transfer.error}</p>}
@@ -192,6 +314,7 @@ export default function Atlas() {
                             aria-current={d === deck}
                             onClick={() => {
                               remembered = d.id
+                              flight.hold()
                               pick(d.id)
                               unfold(false)
                             }}
@@ -245,16 +368,19 @@ export default function Atlas() {
               </details>
             </div>
           </div>
-        </section>
-      )}
-      {open && view && (
-        <Head family={view.family} pieces={view.pieces} piece={open} select={select} close={close} />
-      )}
+        )}
+      </section>
       {deck ? (
         <section className="atlas-stage" aria-label={"Artefactul pachetului " + deck.title}>
           {view && (
-            <button className="atlas-motion" aria-disabled={motion.reduced} onClick={motion.toggle}>
-              {motion.reduced ? "Mișcare redusă de sistem" : motion.quiet ? "Pornește mișcarea" : "Oprește mișcarea"}
+            <button
+              className="atlas-motion"
+              aria-label={moving}
+              title={moving}
+              aria-disabled={motion.reduced}
+              onClick={motion.toggle}
+            >
+              {motion.quiet ? <Play className="lucide" /> : <Pause className="lucide" />}
             </button>
           )}
           {view ? (
@@ -335,7 +461,13 @@ export default function Atlas() {
           <Welcome />
         </section>
       )}
-      {open && deck && <Body key={open.id} deck={deck} piece={open} boosted={boosted} boost={boost} />}
+      {open && view && deck && (
+        // Alt pachet începe cu panoul derulat sus.
+        <div key={deck.id} className="atlas-panel">
+          <Head family={view.family} pieces={view.pieces} piece={open} select={select} close={close} />
+          <Body key={open.id} deck={deck} piece={open} boosted={boosted} boost={boost} />
+        </div>
+      )}
       {!open && (
         <svg className="atlas-link" aria-hidden="true">
           <path d={link} />

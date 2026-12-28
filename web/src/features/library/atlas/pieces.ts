@@ -4,6 +4,11 @@ import core from "../../../assets/atlas/alpha/core.webp"
 import memory from "../../../assets/atlas/alpha/memory.webp"
 import logic from "../../../assets/atlas/alpha/logic.webp"
 import nexus from "../../../assets/atlas/alpha/nexus.webp"
+// Miniaturile benzii de pachete din inspecție.
+import coreThumb from "../../../../public/assets/families/core-t3.webp"
+import memoryThumb from "../../../../public/assets/families/memory-t3.webp"
+import logicThumb from "../../../../public/assets/families/logic-t3.webp"
+import nexusThumb from "../../../../public/assets/families/nexus-t3.webp"
 import { basePacks, catalog, samples } from "../../../../../content/samples"
 import { topics, type Topic } from "../../../../../content/exercise"
 import type { Card, Deck } from "../../../services/model"
@@ -30,6 +35,9 @@ export type Family = {
   title: string
   accent: string
   image: string
+  thumb: string
+  // Titlul scurt al capitolului, pentru banda îngustă.
+  short: string
   // Punctul în care se oprește legătura din cuprins.
   entry: Point
   pieces: Piece[]
@@ -44,6 +52,8 @@ export const families: Family[] = [
     title: "CORE",
     accent: "#bef264",
     image: core,
+    thumb: coreThumb,
+    short: "Fundamente",
     entry: [45, 640],
     pieces: [
       {
@@ -55,10 +65,10 @@ export const families: Family[] = [
         code: "double temperatura = 42.5;\nbool rece = temperatura < 50;  // true",
         outline: points("390,135 300,160 200,240 110,350 55,465 30,590 42,730 90,860 170,970 270,1060 390,1112 510,1048 500,1022 400,955 335,860 320,790 345,720 345,575 318,500 332,420 390,320 470,255 515,222 505,200"),
         anchor: [185, 330],
-        label: [90, 115],
+        label: [150, 115],
         align: "center",
         // În CORE camera doar se deplasează (z = 1): scalată împreună cu procesorul, ancorele n-ar mai urmări imaginea.
-        camera: { x: 560, y: 627, z: 1 },
+        camera: { x: 600, y: 627, z: 1 },
       },
       {
         id: "clase",
@@ -82,9 +92,9 @@ export const families: Family[] = [
         code: "int pini = 8;\nint& alias = pini;\nalias += 4;  // pini este 12",
         outline: points("865,135 955,160 1055,240 1140,350 1198,465 1225,590 1213,730 1165,860 1085,970 985,1060 865,1112 743,1046 752,1022 818,960 818,930 890,850 940,760 950,620 940,450 888,345 820,262 745,205 742,180"),
         anchor: [1065, 325],
-        label: [1165, 115],
+        label: [1100, 115],
         align: "center",
-        camera: { x: 695, y: 627, z: 1 },
+        camera: { x: 655, y: 627, z: 1 },
       },
     ],
   },
@@ -93,6 +103,8 @@ export const families: Family[] = [
     title: "MEMORY",
     accent: "#55d6d0",
     image: memory,
+    thumb: memoryThumb,
+    short: "Containere",
     entry: [128, 575],
     pieces: [
       {
@@ -145,6 +157,8 @@ export const families: Family[] = [
     title: "LOGIC",
     accent: "#ffb454",
     image: logic,
+    thumb: logicThumb,
+    short: "Algoritmi",
     entry: [160, 880],
     pieces: [
       {
@@ -193,6 +207,8 @@ export const families: Family[] = [
     title: "NEXUS",
     accent: "#b4a1ff",
     image: nexus,
+    thumb: nexusThumb,
+    short: "Complexitate",
     entry: [265, 960],
     pieces: [
       {
@@ -248,7 +264,14 @@ export function sampleIndex(d: Deck) {
   return best ? score.indexOf(best) : -1
 }
 
-export const conceptCards = (d: Deck, concept: Topic) => eligible(d, { topic: topics[concept][0] })
+// Capitolul unui pachet, cu titlul scurt; un capitol redenumit își păstrează titlul.
+export function chapterOf(d: Deck) {
+  const i = sampleIndex(d)
+  if (i < 0 || i >= basePacks.length) return
+  return { family: families[i], short: d.title === samples[i].title ? families[i].short : d.title }
+}
+
+export const conceptCards =(d: Deck, concept: Topic) => eligible(d, { topic: topics[concept][0] })
 
 // Un card cu mai multe teme ale aceleiași piese se numără o singură dată.
 export const pieceCards = (d: Deck, p: Piece) => [...new Set(p.concepts.flatMap((c) => conceptCards(d, c)))]

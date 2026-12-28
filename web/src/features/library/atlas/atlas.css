@@ -1,17 +1,35 @@
 /* Atlas: o singură suprafață grafit, fără carduri. Numele au prefix atlas-. */
 main:has(.atlas) {
   padding: calc(var(--top) + 12px) 28px 12px;
+  /* Viewportul CORE iese lateral din scenă și nu trebuie să lățească pagina. */
+  overflow-x: clip;
 }
 .atlas {
   --lime: #bef264;
   --h: max(560px, calc(100svh - var(--top) - 24px));
   --ease: 0.52s cubic-bezier(0.2, 0.7, 0.22, 1);
+  /* Cât ocupă legenda la baza scenei. */
+  --band: 84px;
   position: relative;
   display: grid;
   grid-template-columns: clamp(270px, 24vw, 340px) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
   align-items: start;
   column-gap: 36px;
+}
+/* Inspecție: bandă de pachete, scenă, panou. */
+.atlas.inspecting {
+  --band: 0px;
+  grid-template-columns: 132px minmax(0, 1fr) clamp(310px, calc(25vw + 20px), 380px);
+  column-gap: 16px;
+}
+.atlas .primary {
+  background: #e9ecea;
+  border-color: #e9ecea;
+  color: #15181a;
+}
+.atlas .primary:enabled:hover {
+  background: #fff;
+  border-color: #fff;
 }
 .atlas ol,
 .atlas ul {
@@ -39,7 +57,7 @@ main:has(.atlas) {
 
 /* Cuprins */
 .atlas-side {
-  grid-area: 1 / 1 / 3 / 2;
+  grid-area: 1 / 1;
   min-width: 0;
   padding-top: 14px;
 }
@@ -150,24 +168,86 @@ main:has(.atlas) {
   justify-items: start;
 }
 
+/* Banda îngustă de pachete și panoul din dreapta derulează singure; ce iese din scenă trece pe sub ele. */
+.atlas-side.compact,
+.atlas-panel {
+  position: relative;
+  z-index: 2;
+  height: var(--h);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--bg);
+}
+.atlas-side.compact {
+  padding: 0 2px 0 0;
+}
+.atlas-side.compact .atlas-row {
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-content: center;
+  gap: 4px 6px;
+  min-height: 48px;
+  padding: 7px 6px;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+.atlas-side.compact .atlas-row:focus-visible {
+  outline-offset: -3px;
+}
+.atlas-row img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.atlas-side.compact .atlas-row .atlas-family {
+  font: 600 12px var(--mono);
+  color: var(--family);
+}
+/* Familia este un reper vizual, nu parte din numele butonului (titlul complet), deci nu stă în text. */
+.atlas-family::before {
+  content: attr(data-family);
+}
+.atlas-short {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
 /* Scena */
 .atlas-stage {
-  grid-area: 1 / 2 / 3 / 3;
+  grid-area: 1 / 2;
   position: relative;
   height: var(--h);
   min-width: 0;
   container-type: inline-size;
 }
+/* În dreapta obiectului rămân 124 px pentru etichete (0,96 din latură este începutul lor). */
 .atlas-frame {
-  --s: min(calc(var(--h) - 30px), 84cqw, 860px);
+  --s: min(calc(var(--h) - 80px), calc((100cqw - 124px) * 1.04), 860px);
   position: absolute;
   width: var(--s);
   height: var(--s);
-  top: calc(var(--h) * 0.47 - var(--s) / 2);
-  left: max(0px, calc(42cqw - var(--s) / 2));
+  top: max(0px, calc((var(--h) - var(--band) - var(--s)) / 2));
+  left: max(0px, calc((100cqw - var(--s) * 0.96 - 120px) / 2));
 }
+/* Etichetele CORE stau deasupra obiectului, deci el poate ocupa toată lățimea. */
 .atlas-frame.family-core {
+  --s: min(calc(var(--h) - 80px), calc(100cqw - 10px), 860px);
   left: max(0px, calc(50cqw - var(--s) / 2));
+}
+/* În scenele înguste, etichetele laterale depărtate (0,9 din latură plus jumătate de lățime, 60 px) rămân în scenă. */
+.atlas.inspecting .atlas-frame.family-core {
+  --s: min(calc(var(--h) - 80px), calc(100cqw - 10px), calc(124.7cqw - 150px), 860px);
+}
+.family-core {
+  --tint: #161c0e;
+}
+.family-memory {
+  --tint: #0a2224;
+}
+.family-logic {
+  --tint: #24160b;
+}
+.family-nexus {
+  --tint: #181131;
 }
 .atlas-square {
   position: relative;
@@ -179,6 +259,10 @@ main:has(.atlas) {
   inset: 0;
   /* Straturile scalate (procesorul, zoomul) nu trebuie să lățească pagina. */
   overflow: clip;
+  /* Clicurile pe piese le prind contururile; marginile ieșite în lateral nu acoperă cuprinsul. */
+  pointer-events: none;
+  /* Nuanța familiei în spatele obiectului, stinsă complet înaintea marginilor. */
+  background: radial-gradient(closest-side, var(--tint) 25%, transparent);
 }
 /* Lumina de podea stă doar sub obiect și se stinge înaintea marginilor. */
 .atlas-viewport::before {
@@ -254,7 +338,14 @@ main:has(.atlas) {
   inherits: true;
   initial-value: 0;
 }
+/* Scara cadrului în timpul deplasării între vederea generală și inspecție (Atlas.tsx, useFlight). */
+@property --flip {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 .atlas-frame {
+  transform-origin: 0 0;
   transition:
     --cam-x var(--ease),
     --cam-y var(--ease),
@@ -635,6 +726,9 @@ main:has(.atlas) {
   left: calc((var(--x) + var(--part-x) * 0.4 / 12.54) * 1%);
   top: calc(var(--y) * 1%);
   translate: 0 -50%;
+  /* Textul își păstrează mărimea cât cadrul se scalează. */
+  scale: calc(1 / var(--flip));
+  transform-origin: 0 50%;
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
@@ -651,6 +745,7 @@ main:has(.atlas) {
 }
 .atlas-label[data-align="center"] {
   translate: -50% -50%;
+  transform-origin: 50% 50%;
   align-items: center;
 }
 .atlas-name {
@@ -693,13 +788,16 @@ main:has(.atlas) {
   top: 0;
   right: 0;
   z-index: 3;
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: 12px;
-  font-weight: 450;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   color: var(--muted);
   background: transparent;
   border-color: var(--stroke);
+}
+.atlas-motion[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
 }
 .atlas-link {
   position: absolute;
@@ -725,6 +823,8 @@ main:has(.atlas) {
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 8px 20px;
+  padding-top: 10px;
+  border-top: 1px solid var(--stroke);
   pointer-events: none;
 }
 .atlas-legend > * {
@@ -782,16 +882,14 @@ main:has(.atlas) {
 }
 
 /* Inspector */
-.atlas-head,
-.atlas-body {
+.atlas-panel {
+  grid-area: 1 / 3;
   min-width: 0;
-  grid-column: 1;
-}
-.atlas-head {
-  grid-row: 1;
+  overscroll-behavior: contain;
+  padding: 0 6px 0 14px;
+  border-left: 1px solid var(--stroke);
 }
 .atlas-body {
-  grid-row: 2;
   padding-bottom: 12px;
 }
 .atlas-back {
@@ -801,7 +899,7 @@ main:has(.atlas) {
 .atlas-switch {
   display: flex;
   gap: 4px;
-  margin: 4px 0 14px;
+  margin: 4px 0 10px;
 }
 .atlas-switch button {
   flex: 1;
@@ -810,15 +908,32 @@ main:has(.atlas) {
   border-width: 0 0 2px;
   border-radius: 0;
   font-family: var(--mono);
+  font-size: 17px;
   color: var(--muted);
 }
 .atlas-switch button[aria-pressed="true"] {
+  font-weight: 600;
   color: var(--accent);
   border-color: var(--accent);
 }
+/* Numele piesei active se vede în comutator; titlul rămâne pentru structura paginii. */
 .atlas-head h1 {
-  margin: 2px 0 10px;
-  font-size: 34px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.atlas-where {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* Pe coloana din dreapta a obiectului, numărul de carduri trece pe rândul lui. */
+.atlas-label[data-align="start"] .atlas-share {
+  display: block;
 }
 .atlas-text {
   color: #d3dbe1;
@@ -919,13 +1034,14 @@ main:has(.atlas) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
+  gap: 6px 10px;
 }
 .atlas-practice button:disabled {
   opacity: 0.45;
 }
 .atlas-practice small {
   width: 100%;
+  overflow-wrap: anywhere;
 }
 /* Numărul stă pe rândul butonului „Exersează”; linkul are rândul lui. */
 .atlas-count {
@@ -957,6 +1073,47 @@ main:has(.atlas) {
 @media (max-width: 800px) {
   main:has(.atlas) {
     padding-bottom: calc(105px + env(safe-area-inset-bottom));
+  }
+}
+
+/* La ieșirea din inspecție, artefactul se desprinde de sub cuprins, cum la intrare se desprinde de sub panou. */
+@media (min-width: 901px) {
+  .atlas-side:not(.compact) {
+    position: relative;
+    z-index: 2;
+    min-height: var(--h);
+    background: var(--bg);
+  }
+}
+
+/* Desktop îngust: scena are nevoie de loc între bandă și panou. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .atlas.inspecting {
+    grid-template-columns: 112px minmax(0, 1fr) 310px;
+    column-gap: 10px;
+  }
+  /* Numărul de carduri ar lăți eticheta peste coloanele vecine; rămâne în numele accesibil. */
+  .atlas.inspecting .atlas-share {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Obiectul este mic: etichetele nu se ating numai dacă sunt joase, iar cele inactive arată doar numele. */
+@media (min-width: 901px) and (max-width: 960px) {
+  .atlas.inspecting .atlas-label {
+    min-height: 32px;
+  }
+  .atlas.inspecting .atlas-label:not([aria-current]) small {
+    /* Ascuns doar vizual: rămâne în numele accesibil al etichetei. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -998,11 +1155,27 @@ main:has(.atlas) {
     display: flex;
     flex-direction: column;
   }
+  .atlas-side.compact,
+  .atlas-panel {
+    height: auto;
+    overflow: visible;
+  }
+  .atlas-side.compact {
+    padding: 0;
+  }
+  .atlas-panel {
+    margin-top: 16px;
+    padding: 4px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--stroke);
+  }
+  /* În colțul de jos al scenei (pătratul are latura cât lățimea), departe de numerele pieselor. */
   .atlas-motion {
-    position: static;
-    align-self: flex-end;
-    min-height: 44px;
-    margin-top: 8px;
+    top: calc(min(100cqw, 560px) - 44px);
+    right: calc((100cqw - min(100cqw, 560px)) / 2);
+  }
+  .atlas-label[data-align="start"] .atlas-share {
+    display: inline;
   }
   .atlas-frame,
   .atlas-frame.family-core {

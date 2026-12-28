@@ -290,29 +290,38 @@ test("preferința de mișcare redusă este respectată și explicată", async ({
 test("ilustrațiile sunt cele aprobate și se încarcă doar familia deschisă", async ({ page }) => {
   const images = new Map<string, Promise<Buffer>>()
   page.on("response", (r) => {
-    const name = /assets\/(core|memory|logic|nexus)-[^/]*\.webp$/.exec(r.url())?.[1]
+    // MEMORY are trei straturi în locul imaginii întregi.
+    const name = /assets\/(core|memory|logic|nexus|vector|deque|map)-[^/]*\.webp$/.exec(r.url())?.[1]
     if (name) images.set(name, r.body())
   })
   await open(page)
   expect([...images.keys()]).toEqual(["core"])
-  for (const family of families.slice(1)) {
+  await choose(page, families[1].title)
+  await ready(page)
+  expect([...images.keys()].sort()).toEqual(["core", "deque", "map", "vector"])
+  for (const family of families.slice(2)) {
     await choose(page, family.title)
     await ready(page)
   }
+  expect([...images.keys()].sort()).toEqual(["core", "deque", "logic", "map", "nexus", "vector"])
   for (const [name, hash] of Object.entries(hashes)) {
-    // Sursa din repo este cea aprobată, iar imaginea transparentă, pusă peste negru, este identică cu ea.
+    // Sursa din repo este cea aprobată, iar imaginile transparente, puse peste negru, sunt identice cu ea.
     const source = readFileSync(`web/src/assets/atlas/${name}.png`)
     expect(createHash("sha256").update(source).digest("hex"), name).toBe(hash)
-    const served = await images.get(name)!
+    // De jos în sus.
+    const parts = name === "memory" ? ["map", "deque", "vector"] : [name]
+    const served = await Promise.all(parts.map((part) => images.get(part)!))
     const { worst, clear } = await page.evaluate(
       async ([a, b]) => {
-        const pixels = async (data: string, type: string, black: boolean) => {
-          const blob = await (await fetch(`data:${type};base64,${data}`)).blob()
-          const image = await createImageBitmap(blob)
-          const context = new OffscreenCanvas(image.width, image.height).getContext("2d")!
-          if (black) context.fillRect(0, 0, image.width, image.height)
-          context.drawImage(image, 0, 0)
-          return context.getImageData(0, 0, image.width, image.height).data
+        const pixels = async (data: string[], type: string, black: boolean) => {
+          const layers = await Promise.all(
+            data.map(async (d) => createImageBitmap(await (await fetch(`data:${type};base64,${d}`)).blob())),
+          )
+          const { width, height } = layers[0]
+          const context = new OffscreenCanvas(width, height).getContext("2d")!
+          if (black) context.fillRect(0, 0, width, height)
+          for (const layer of layers) context.drawImage(layer, 0, 0)
+          return context.getImageData(0, 0, width, height).data
         }
         const [approved, shown, own] = [
           await pixels(a, "image/png", true),
@@ -328,7 +337,7 @@ test("ilustrațiile sunt cele aprobate și se încarcă doar familia deschisă",
         }
         return { worst, clear: clear / (approved.length / 4) }
       },
-      [source.toString("base64"), served.toString("base64")],
+      [[source.toString("base64")], served.map((s) => s.toString("base64"))],
     )
     expect(worst, name).toBeLessThanOrEqual(2)
     // Fundalul chiar este transparent.
@@ -451,7 +460,7 @@ test("axe nu găsește probleme în Atlas și în inspector", async ({ page }) =
 test("fără ?atlas aplicația rămâne cea originală", async ({ page }) => {
   const images: string[] = []
   page.on("request", (r) => {
-    if (/assets\/(core|memory|logic|nexus)-[^/]*\.(png|webp)/.test(r.url())) images.push(r.url())
+    if (/assets\/(core|memory|logic|nexus|vector|deque|map)-[^/]*\.(png|webp)/.test(r.url())) images.push(r.url())
   })
   await page.goto("./")
   await expect(page.locator(".feature")).toBeVisible()

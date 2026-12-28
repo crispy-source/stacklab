@@ -1,7 +1,10 @@
 // Harta Atlas: texte, concepte și geometrie în coordonatele ilustrațiilor (1254 × 1254).
 // Contururile sunt aproximări trasate pe PNG-urile aprobate; aplicația folosește copiile lor transparente (tools/atlas/alpha.py).
 import core from "../../../assets/atlas/alpha/core.webp"
-import memory from "../../../assets/atlas/alpha/memory.webp"
+// MEMORY nu are imagine întreagă în aplicație: trei straturi independente (docs/atlas-memory-layers.md).
+import vectorLayer from "../../../assets/atlas/layers/vector.webp"
+import dequeLayer from "../../../assets/atlas/layers/deque.webp"
+import mapLayer from "../../../assets/atlas/layers/map.webp"
 import logic from "../../../assets/atlas/alpha/logic.webp"
 import nexus from "../../../assets/atlas/alpha/nexus.webp"
 // Miniaturile benzii de pachete din inspecție.
@@ -38,7 +41,9 @@ export type Family = {
   id: "core" | "memory" | "logic" | "nexus"
   title: string
   accent: string
-  image: string
+  // Ori imaginea întreagă, ori câte un strat pentru fiecare piesă.
+  image?: string
+  layers?: Record<string, string>
   thumb: string
   // Titlul scurt al capitolului, pentru banda îngustă.
   short: string
@@ -49,7 +54,8 @@ export type Family = {
 
 const rest = { x: 627, y: 627, z: 1 }
 // Apropierea în inspecție: obiectul întreg rămâne în cadru, cu toate cele trei piese.
-const layered = { x: 625, y: 610, z: 1.18 }
+// MEMORY stă puțin spre stânga, ca etichetele să înceapă în dreapta sticlei și a plăcii.
+const layered = { x: 646, y: 607, z: 1.18 }
 const tree = { x: 615, y: 595, z: 1.18 }
 const points = (s: string) => s.split(" ").map((p) => p.split(",").map(Number) as unknown as Point)
 
@@ -112,7 +118,8 @@ export const families: Family[] = [
     id: "memory",
     title: "MEMORY",
     accent: "#55d6d0",
-    image: memory,
+    // Contururile deque și map cuprind și partea completată, care se vede numai când stratul de deasupra se ridică.
+    layers: { vector: vectorLayer, deque: dequeLayer, map: mapLayer },
     thumb: memoryThumb,
     short: "Containere",
     entry: [128, 575],
@@ -127,7 +134,7 @@ export const families: Family[] = [
         code: "std::vector<int> v(3, 0);\nv[1] = 7;  // 0, 7, 0",
         outline: points("133,265 160,250 690,100 1110,262 1120,278 1118,335 642,514 600,512 135,332"),
         anchor: [1045, 290],
-        label: [1190, 290],
+        label: [1216, 290],
         align: "start",
         camera: layered,
         match: /\bvector\b/,
@@ -140,9 +147,9 @@ export const families: Family[] = [
         concepts: ["containers"],
         text: "Un deque este o coadă cu două capete: poți adăuga și scoate elemente eficient atât la început, cât și la sfârșit.",
         code: "std::deque<int> d;\nd.push_back(4);\nd.push_front(2);  // 2, 4",
-        outline: points("138,552 395,434 600,512 642,514 882,426 1115,552 1115,598 655,815 610,815 138,592"),
+        outline: points("138,552 505,396 595,432 640,433 735,400 1115,552 1115,598 655,815 610,815 138,592"),
         anchor: [1045, 565],
-        label: [1190, 565],
+        label: [1216, 565],
         align: "start",
         camera: layered,
         match: /\bdeque\b/,
@@ -155,9 +162,9 @@ export const families: Family[] = [
         concepts: ["containers"],
         text: "Un map asociază fiecărei chei o valoare și ține cheile ordonate. O cheie apare o singură dată, deci a doua operație modifică valoarea existentă.",
         code: "std::map<int, int> m;\nm[7] = 10;\nm[7] += 2;  // m[7] este 12",
-        outline: points("130,800 340,693 610,818 655,818 892,705 1120,805 1120,866 662,1146 610,1148 130,882"),
+        outline: points("130,800 452,658 640,736 828,658 1120,805 1120,878 660,1122 612,1122 130,882"),
         anchor: [1045, 825],
-        label: [1190, 825],
+        label: [1216, 825],
         align: "start",
         camera: layered,
         // „unordered_map” nu se potrivește: „_” face parte din cuvânt.

@@ -1,13 +1,12 @@
 // Artefactul: ilustrația aprobată, piesele ei, zonele de clic și etichetele.
 // Camera și depărtarea pieselor sunt proprietăți CSS înregistrate; numai ele au tranziție. Imaginea, contururile,
 // ancorele și liniile se calculează din aceleași valori interpolate, deci rămân lipite și la întreruperi.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
 import { labelHeights } from "./labels"
 import type { Family, Piece, Point } from "./pieces"
 
 const pct = (n: number) => +(n / 12.54).toFixed(3) + "%"
 const round = (n: number) => +n.toFixed(2)
-const polygon = (p: Point[]) => "polygon(" + p.map(([x, y]) => pct(x) + " " + pct(y)).join(",") + ")"
 const at = ([x, y]: Point) => ({ "--x": x / 12.54, "--y": y / 12.54 }) as CSSProperties
 
 // Împărțiri ale întregului PNG: decupajele nu pierd nimic din ilustrație.
@@ -15,51 +14,25 @@ const cuts: Record<string, string> = {
   tipuri: "polygon(0 0,46% 0,46% 26%,35% 26%,29.4% 32.8%,29.4% 66%,35% 74%,46% 74%,46% 100%,0 100%)",
   clase: "polygon(29.4% 32.8%,35% 26%,63% 26%,69.7% 34.6%,69.7% 66%,63% 74%,35% 74%,29.4% 66%)",
   referinte: "polygon(100% 0,54% 0,54% 26%,63% 26%,69.7% 34.6%,69.7% 66%,63% 74%,54% 74%,54% 100%,100% 100%)",
-  vector: polygon([
-    [0, 0],
-    [1254, 0],
-    [1254, 420],
-    [1118, 337],
-    [642, 515],
-    [600, 513],
-    [135, 334],
-    [0, 420],
-  ]),
-  deque: polygon([
-    [0, 420],
-    [135, 334],
-    [600, 513],
-    [642, 515],
-    [1118, 337],
-    [1254, 420],
-    [1254, 700],
-    [1115, 600],
-    [655, 816],
-    [610, 816],
-    [138, 594],
-    [0, 700],
-  ]),
-  map: polygon([
-    [0, 700],
-    [138, 594],
-    [610, 816],
-    [655, 816],
-    [1115, 600],
-    [1254, 700],
-    [1254, 1254],
-    [0, 1254],
-  ]),
 }
 
-// Centrul în jurul căruia se mărește procesorul.
-const chip = [627, 619.5] as const
+// MEMORY: deplasarea verticală a straturilor (vector, deque, map) pentru fiecare piesă aleasă, în limitele
+// specificației. Aceleași limite sunt în atlas.css, unde se adaugă parallaxul.
+const apart: Record<string, Record<string, number>> = {
+  vector: { vector: -38, deque: 6, map: 14 },
+  deque: { vector: -44, deque: 0, map: 40 },
+  map: { vector: -16, deque: -8, map: 40 },
+}
+// Mijlocul fiecărui strat: scala stratului ales pornește din el, deci nu îl mută în sus sau în jos.
+const middles: Record<string, number> = { vector: 310, deque: 619.5, map: 920 }
 
 // Depărtarea pieselor în inspector. Aceleași valori mută decupajele, contururile și ancorele.
-function spread(id: string, selected?: string) {
+// oy: înălțimea din care se scalează piesa; implicit centrul procesorului.
+function spread(id: string, selected?: string): { dx: number; dy: number; k: number; oy?: number } {
   const still = { dx: 0, dy: 0, k: 1 }
+  if (id in middles)
+    return { dx: 0, dy: apart[selected ?? ""]?.[id] ?? 0, k: selected === id ? 1.02 : 1, oy: middles[id] }
   if (!selected) return still
-  if (id === "vector") return { ...still, dy: -28 }
-  if (id === "map") return { ...still, dy: 28 }
   if (id === "clase") return { ...still, k: selected === "clase" ? 1.4 : 1 }
   if (id !== "tipuri" && id !== "referinte") return still
   // Depărtare mică: între banda de pachete și panou, piesele laterale trebuie să rămână în scenă.
@@ -68,8 +41,8 @@ function spread(id: string, selected?: string) {
 }
 
 const slide = (id: string, selected?: string) => {
-  const { dx, dy, k } = spread(id, selected)
-  return { "--part-x": round(dx), "--part-y": round(dy), "--part-k": k } as CSSProperties
+  const { dx, dy, k, oy } = spread(id, selected)
+  return { "--part-x": round(dx), "--part-y": round(dy), "--part-k": k, "--oy": oy } as CSSProperties
 }
 const rest = { x: 627, y: 627, z: 1 }
 // Cât stă numărul deasupra ancorei pe mobil.
@@ -79,9 +52,9 @@ const aim = ({ x, y, z }: Piece["camera"]) =>
 
 // Unde ajunge un punct al piesei după depărtare și apropiere; aceeași formulă ca în atlas.css (--px, --py).
 function moved([x, y]: Point, id: string, selected?: Piece): Point {
-  const { dx, dy, k } = spread(id, selected?.id)
-  const px = k !== 1 ? chip[0] + (x - chip[0]) * k : x + dx
-  const py = k !== 1 ? chip[1] + (y - chip[1]) * k : y + dy
+  const { dx, dy, k, oy = 619.5 } = spread(id, selected?.id)
+  const px = 627 + (x - 627) * k + dx
+  const py = oy + (y - oy) * k + dy
   const camera = selected?.camera ?? rest
   return [round(627 + (px - camera.x) * camera.z), round(627 + (py - camera.y) * camera.z)]
 }
@@ -209,6 +182,11 @@ function Stars({ selected }: { selected?: string }) {
 
 function Art({ family, selected, boosted }: { family: Family; selected?: Piece; boosted: boolean }) {
   const [state, set] = useState<"loading" | "ready" | "failed">("loading")
+  // Cu straturi, ilustrația este gata numai după ce au sosit toate.
+  const arrived = useRef(0)
+  const layer = () => {
+    if (++arrived.current === family.pieces.length) set((s) => (s === "failed" ? s : "ready"))
+  }
   const image = (className: string, style?: CSSProperties) => (
     <img className={className} style={style} src={family.image} alt="" draggable={false} />
   )
@@ -218,15 +196,17 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
       <div className="atlas-art">
         <div className="atlas-camera">
           <div className={"atlas-float" + (family.id === "core" || family.id === "nexus" ? " atlas-bob" : "")}>
-            <img
-              className="atlas-full"
-              style={family.id === "nexus" ? { maskImage: outside, maskComposite: "intersect" } : undefined}
-              src={family.image}
-              alt=""
-              draggable={false}
-              onLoad={() => set("ready")}
-              onError={() => set("failed")}
-            />
+            {!family.layers && (
+              <img
+                className="atlas-full"
+                style={family.id === "nexus" ? { maskImage: outside, maskComposite: "intersect" } : undefined}
+                src={family.image}
+                alt=""
+                draggable={false}
+                onLoad={() => set("ready")}
+                onError={() => set("failed")}
+              />
+            )}
             {family.id === "core" &&
               family.pieces.map((p) => (
                 <div key={p.id} className={"atlas-part part-" + p.id} style={part(p)}>
@@ -239,17 +219,26 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
                   )}
                 </div>
               ))}
-            {family.id === "memory" &&
+            {family.layers &&
               // De jos în sus, ca placa de deasupra să rămână în față.
               [...family.pieces].reverse().map((p) => (
                 <div key={p.id} className={"atlas-part part-" + p.id} style={part(p)}>
                   <div className={"atlas-layer atlas-bob bob-" + p.id}>
-                    {image("atlas-cut", { clipPath: cuts[p.id] })}
+                    <img
+                      className="atlas-cut"
+                      src={family.layers![p.id]}
+                      alt=""
+                      draggable={false}
+                      onLoad={layer}
+                      onError={() => set("failed")}
+                    />
                     {p.id === "vector" && (
                       <div className="atlas-sheen atlas-pulse">
                         <i />
                       </div>
                     )}
+                    {/* Locul demonstrațiilor: desenul se mută odată cu stratul. */}
+                    <svg className={"atlas-demo demo-" + p.id} viewBox="0 0 1254 1254" aria-hidden="true" />
                   </div>
                 </div>
               ))}
@@ -311,12 +300,70 @@ function useSize() {
   return [frame, size] as const
 }
 
+const within = (n: number) => Math.max(-1, Math.min(1, n))
+
+// Parallax la cursor (MEMORY): un singur cadru programat, care se oprește la țintă. Scrie numai --look-x și --look-y,
+// între -1 și 1, pe cadru; amplitudinea și limitele fiecărui strat sunt în atlas.css. React nu se redesenează.
+function useLook(frame: RefObject<HTMLDivElement | null>, on: boolean) {
+  useEffect(() => {
+    const node = frame.current
+    const scene = node?.parentElement
+    if (!on || !node || !scene) return
+    const fine = matchMedia("(pointer: fine)")
+    const target = [0, 0]
+    const now = [0, 0]
+    let mouse: number | undefined
+    let pending = 0
+    let last = 0
+    const step = (time: number) => {
+      // Netezire după timpul scurs: nu depășește ținta, oricare ar fi rata cadrelor.
+      const share = 1 - Math.exp(-(last ? time - last : 16) / 110)
+      let moving = false
+      target.forEach((goal, i) => {
+        now[i] += (goal - now[i]) * share
+        if (Math.abs(goal - now[i]) < 0.005) now[i] = goal
+        else moving = true
+      })
+      node.style.setProperty("--look-x", now[0].toFixed(3))
+      node.style.setProperty("--look-y", now[1].toFixed(3))
+      last = moving ? time : 0
+      pending = moving ? requestAnimationFrame(step) : 0
+    }
+    const aim = (x: number, y: number) => {
+      if (x === target[0] && y === target[1]) return
+      target[0] = x
+      target[1] = y
+      pending ||= requestAnimationFrame(step)
+    }
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || !fine.matches) return
+      const { left, top, width, height } = node.getBoundingClientRect()
+      mouse = e.pointerId
+      aim(within(((e.clientX - left) / width) * 2 - 1), within(((e.clientY - top) / height) * 2 - 1))
+    }
+    // Pe ecrane cu mouse și atingere, ridicarea degetului nu recentrează ce urmărește cursorul.
+    const leave = (e: PointerEvent) => {
+      if (e.pointerId === mouse) aim(0, 0)
+    }
+    scene.addEventListener("pointermove", move)
+    scene.addEventListener("pointerleave", leave)
+    return () => {
+      scene.removeEventListener("pointermove", move)
+      scene.removeEventListener("pointerleave", leave)
+      cancelAnimationFrame(pending)
+      node.style.removeProperty("--look-x")
+      node.style.removeProperty("--look-y")
+    }
+  }, [on])
+}
+
 export function Stage({
   family,
   pieces,
   notes,
   selected,
   boosted,
+  still,
   select,
 }: {
   family: Family
@@ -325,6 +372,8 @@ export function Stage({
   notes?: Record<string, string>
   selected?: Piece
   boosted?: boolean
+  // Mișcare oprită, redusă sau pagină ascunsă: fără parallax.
+  still?: boolean
   select: (piece: Piece) => void
 }) {
   const [hot, point] = useState("")
@@ -335,9 +384,14 @@ export function Stage({
   })
   const marked = (id: string) => (hot === id || selected?.id === id ? "hot" : "")
   const [frame, size] = useSize()
+  useLook(frame, family.id === "memory" && !still)
   const unit = size.side / 1254
   // CORE are etichetele în rând, deasupra obiectului; celelalte familii, într-o coloană în dreapta.
   const column = family.id !== "core"
+  // În MEMORY, imaginea depășește pătratul (.atlas-viewport din atlas.css); zonele de clic au aceeași margine.
+  const margin = family.layers ? 0.035 * 1254 : 0
+  // De jos în sus, ca straturile: ce este acoperit nu primește clicul. Celelalte familii nu se suprapun.
+  const stacked = family.layers ? [...pieces].reverse() : pieces
   const tight = !column && unit > 0 && (size.side < roomy || !!notes)
   // Poziția așezată a ancorelor; pe durata tranziției, cx și cy vin din atlas.css.
   const anchors = pieces.map((p) => moved(p.anchor, p.id, selected))
@@ -396,13 +450,31 @@ export function Stage({
           {/* Fără CORE, imaginea este decupată la pătratul scenei; zonele de clic au aceleași limite. */}
           {column && (
             <clipPath id="atlas-limits">
-              <rect width={1254} height={1254} />
+              <rect y={-margin} width={1254} height={1254 + 2 * margin} />
             </clipPath>
           )}
+          {/* Conturul unui strat nu se desenează peste straturile de deasupra lui. */}
+          {family.layers &&
+            stacked.slice(0, -1).map((p, i) => (
+              <mask key={p.id} id={"atlas-under-" + p.id} maskUnits="userSpaceOnUse" x={-100} y={-100} width={1454} height={1454}>
+                <rect x={-100} y={-100} width={1454} height={1454} fill="#fff" />
+                {stacked.slice(i + 1).map((above) => (
+                  <g key={above.id} className={"atlas-bob bob-" + above.id}>
+                    <g className="atlas-zone" style={slide(above.id, selected?.id)}>
+                      <polygon points={above.outline.join(" ")} />
+                    </g>
+                  </g>
+                ))}
+              </mask>
+            ))}
           <g clipPath={column ? "url(#atlas-limits)" : undefined}>
             <g className="atlas-view">
-              {pieces.map((p) => (
-                <g key={p.id} className={marked(p.id)}>
+              {stacked.map((p, i) => (
+                <g
+                  key={p.id}
+                  className={marked(p.id)}
+                  mask={family.layers && marked(p.id) && i < stacked.length - 1 ? `url(#atlas-under-${p.id})` : undefined}
+                >
                   <g className={"atlas-bob bob-" + p.id}>
                     <g className="atlas-zone" style={slide(p.id, selected?.id)}>
                       <polygon data-zone={p.id} points={p.outline.join(" ")} onClick={() => select(p)} {...hover(p.id)} />

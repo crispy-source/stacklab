@@ -68,3 +68,21 @@ test("golul din jurul unui artefact nu îl alege", async ({ page }) => {
   await page.mouse.click(globe.x + globe.width / 2, globe.y + globe.height / 2)
   await expect(page.locator(".atlas-frame")).toHaveClass(/family-core/)
 })
+
+test("ansamblul arată variante mici, iar ilustrația mare întârziată are loc ținut", async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  await page.route(/\/assets\/(core|logic|nexus)-(?!t\d)[^/]*\.webp$/, async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto("./")
+  await page.getByRole("navigation").getByText("Bibliotecă").click()
+  const images = page.locator(".atlas-globe img")
+  await expect(images).toHaveCount(4)
+  await expect.poll(() => images.evaluateAll((list) => list.every((i) => (i as HTMLImageElement).naturalWidth === 640))).toBe(true)
+  await page.locator(".atlas-world", { hasText: "CORE" }).click({ force: true })
+  await expect(page.locator('.atlas-viewport[data-state="loading"] .atlas-camera')).toHaveCSS("background-image", /far-core/)
+  release()
+  await expect(page.locator(".atlas-viewport")).toHaveAttribute("data-state", "ready")
+})

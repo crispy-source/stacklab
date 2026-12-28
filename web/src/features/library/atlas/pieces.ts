@@ -8,6 +8,10 @@ import mapLayer from "../../../assets/atlas/layers/map.webp"
 import logic from "../../../assets/atlas/alpha/logic.webp"
 import nexus from "../../../assets/atlas/alpha/nexus.webp"
 // Miniaturile benzii de pachete din inspecție.
+import coreFar from "../../../assets/atlas/far/far-core.webp"
+import memoryFar from "../../../assets/atlas/far/far-memory.webp"
+import logicFar from "../../../assets/atlas/far/far-logic.webp"
+import nexusFar from "../../../assets/atlas/far/far-nexus.webp"
 import coreThumb from "../../../../public/assets/families/core-t3.webp"
 import memoryThumb from "../../../../public/assets/families/memory-t3.webp"
 import logicThumb from "../../../../public/assets/families/logic-t3.webp"
@@ -48,6 +52,8 @@ export type Family = {
   image?: string
   layers?: Record<string, string>
   thumb: string
+  // Varianta mică, pentru vederea de ansamblu și pentru cât se încarcă ilustrația mare.
+  far: string
   // Titlul scurt al capitolului, pentru banda îngustă.
   short: string
   // Punctul în care se oprește legătura din cuprins.
@@ -69,6 +75,7 @@ export const families: Family[] = [
     accent: "#bef264",
     image: core,
     thumb: coreThumb,
+    far: coreFar,
     short: "Fundamente",
     entry: [45, 640],
     pieces: [
@@ -125,6 +132,7 @@ export const families: Family[] = [
     // vede numai când stratul de deasupra se ridică.
     layers: { vector: vectorLayer, deque: dequeLayer, map: mapLayer },
     thumb: memoryThumb,
+    far: memoryFar,
     short: "Containere",
     entry: [128, 575],
     pieces: [
@@ -182,6 +190,7 @@ export const families: Family[] = [
     accent: "#ffb454",
     image: logic,
     thumb: logicThumb,
+    far: logicFar,
     short: "Algoritmi",
     entry: [160, 880],
     pieces: [
@@ -235,6 +244,7 @@ export const families: Family[] = [
     accent: "#b4a1ff",
     image: nexus,
     thumb: nexusThumb,
+    far: nexusFar,
     short: "Complexitate",
     entry: [265, 960],
     pieces: [

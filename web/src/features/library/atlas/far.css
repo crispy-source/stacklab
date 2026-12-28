@@ -268,3 +268,8 @@
 .atlas-world > span:last-child {
   pointer-events: auto;
 }
+
+/* Până sosește ilustrația mare, în locul ei stă varianta mică, deja încărcată. */
+.atlas-viewport[data-state="loading"] .atlas-camera {
+  background: var(--far) center / 100% 100% no-repeat;
+}

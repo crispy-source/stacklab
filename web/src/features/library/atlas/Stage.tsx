@@ -247,7 +247,7 @@ function Art({
   )
   const part = (p: Piece) => slide(p.id, selected?.id)
   return (
-    <div className="atlas-viewport" aria-hidden="true" data-state={state}>
+    <div className="atlas-viewport" aria-hidden="true" data-state={state} style={{ "--far": `url("${family.far}")` } as CSSProperties}>
       <div className="atlas-art">
         <div className="atlas-camera">
           <div className={"atlas-float" + (family.id === "core" || family.id === "nexus" ? " atlas-bob" : "")}>

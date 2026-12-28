@@ -1,5 +1,5 @@
 // Inspectorul de concept: explicație, micro-laborator, nivel real și exerciții.
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react"
 import hljs from "highlight.js/lib/core"
 import cpp from "highlight.js/lib/languages/cpp"
@@ -14,6 +14,8 @@ import { cards, exercises } from "./text"
 hljs.registerLanguage("cpp", cpp)
 
 const roman = ["I", "II", "III", "IV", "V"]
+
+export const highlighted = (code: string) => hljs.highlight(code, { language: "cpp" }).value
 
 export function Head({
   family,
@@ -55,11 +57,17 @@ export function Body({
   piece,
   boosted,
   boost,
+  demonstrated,
+  children,
 }: {
   deck: Deck
   piece: Piece
   boosted: boolean
   boost: (on: boolean) => void
+  // Piesa are o demonstrație cu cod propriu, deci exemplul static nu se mai repetă.
+  demonstrated?: boolean
+  // Panoul demonstrației; pe mobil stă sub artefact, nu aici.
+  children?: ReactNode
 }) {
   const { lab, go, start } = useLab()
   const [chosen, choose] = useState<Topic>(piece.concepts[0])
@@ -74,6 +82,7 @@ export function Body({
   return (
     <section className="atlas-body">
       <p className="atlas-text">{piece.text}</p>
+      {children}
       {piece.id === "clase" && (
         <div className="atlas-lab">
           <output aria-live="polite">
@@ -92,9 +101,11 @@ export function Body({
           <small>Este doar o demonstrație: nu modifică un procesor real și nu îți schimbă nivelul.</small>
         </div>
       )}
-      <pre tabIndex={0}>
-        <code dangerouslySetInnerHTML={{ __html: hljs.highlight(piece.code, { language: "cpp" }).value }} />
-      </pre>
+      {!demonstrated && (
+        <pre tabIndex={0}>
+          <code dangerouslySetInnerHTML={{ __html: highlighted(piece.code) }} />
+        </pre>
+      )}
       {piece.concepts.length > 1 && (
         <ul className="atlas-concepts" aria-label="Concepte">
           {piece.concepts.map((id) => (

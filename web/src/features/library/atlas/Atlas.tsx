@@ -21,6 +21,8 @@ import { chapterOf, pieceCards, viewOf, type Piece } from "./pieces"
 import { Stage } from "./Stage"
 import { Body, Head } from "./Inspector"
 import { cards } from "./text"
+import { demonstration } from "./memory/demo"
+import { useDemos } from "./memory/useDemos"
 import "./atlas.css"
 
 // Alegerile țin doar cât este deschisă pagina; nimic nou nu ajunge în stocare.
@@ -50,6 +52,20 @@ function useMotion() {
     set(stopped)
   }
   return { quiet: off || reduced, reduced, hidden, toggle }
+}
+
+// Același prag ca în atlas.css.
+const narrowQuery = "(max-width: 900px)"
+
+function useNarrow() {
+  const [narrow, set] = useState(() => matchMedia(narrowQuery).matches)
+  useEffect(() => {
+    const media = matchMedia(narrowQuery)
+    const change = () => set(media.matches)
+    media.addEventListener("change", change)
+    return () => media.removeEventListener("change", change)
+  }, [])
+  return narrow
 }
 
 // Aceleași valori ca --ease din atlas.css, ca scena și camera să se miște împreună.
@@ -139,6 +155,9 @@ export default function Atlas() {
     was.current = opened
   }, [opened])
   const flight = useFlight(root, opened, motion.quiet)
+  const demos = useDemos(opened)
+  const narrow = useNarrow()
+  const demo = open && demonstration(open.id, demos, motion.quiet || motion.hidden)
 
   function select(p: Piece) {
     // Reselectarea piesei active nu schimbă nimic, nici demonstrația a/b.
@@ -397,7 +416,10 @@ export default function Atlas() {
               boosted={boosted}
               still={motion.quiet || motion.hidden}
               select={select}
-            />
+              demo={demo}
+            >
+              {narrow && demo?.panel}
+            </Stage>
           ) : (
             <div className="atlas-neutral">
               {deck.cards.length ? (
@@ -466,7 +488,9 @@ export default function Atlas() {
         // Alt pachet începe cu panoul derulat sus.
         <div key={deck.id} className="atlas-panel">
           <Head family={view.family} pieces={view.pieces} piece={open} select={select} close={close} />
-          <Body key={open.id} deck={deck} piece={open} boosted={boosted} boost={boost} />
+          <Body key={open.id} deck={deck} piece={open} boosted={boosted} boost={boost} demonstrated={!!demo}>
+            {!narrow && demo?.panel}
+          </Body>
         </div>
       )}
       {!open && (

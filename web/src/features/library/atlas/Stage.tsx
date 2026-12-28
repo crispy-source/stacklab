@@ -3,6 +3,7 @@
 // ancorele și liniile se calculează din aceleași valori interpolate, deci rămân lipite și la întreruperi.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 import { labelHeights } from "./labels"
+import { useMedia } from "./media"
 import type { Demonstration } from "./memory/demo"
 import type { Family, Piece, Point } from "./pieces"
 
@@ -64,7 +65,7 @@ function moved([x, y]: Point, id: string, selected?: Piece): Point {
 // Cele două rădăcini de pe cip se unesc la baza trunchiului, în (626, 766).
 const roots = [
   "M628 873 C630 852 652 838 650 820 C648 800 628 788 626 766 ",
-  "M607 866 C608 860 612 856 612 849 C611 835 596 822 604 804 C616 790 625 782 626 766 ",
+  "M607 866 C608 860 612 856 612 849 C604 842 574 818 604 804 C616 790 625 782 626 766 ",
 ]
 const trunk =
   "C628 746 648 733 668 719 C696 700 712 680 710 650 C698 612 660 598 625 575 C590 550 568 520 556 490 "
@@ -403,17 +404,19 @@ export function Stage({
   })
   const marked = (id: string) => (hot === id || selected?.id === id ? "hot" : "")
   const [frame, size] = useSize()
+  // În ferestrele în care scena trece de „roomy” numai într-una din vederi, eticheta ar sări la intrarea în inspecție.
+  const compact = useMedia("(max-width: 1279px)")
   useLook(frame, family.id === "memory" && !still)
   const unit = size.side / 1254
   // Textul din desen rămâne de cel puțin 12 px și în scenele mici; 1,2 este camera înmulțită cu scala stratului.
-  const font = unit ? Math.max(34, Math.ceil(12.5 / (unit * 1.2))) : 34
+  const least = unit ? Math.ceil(12.5 / (unit * 1.2)) : 0
   // CORE are etichetele în rând, deasupra obiectului; celelalte familii, într-o coloană în dreapta.
   const column = family.id !== "core"
   // În MEMORY, imaginea depășește pătratul (.atlas-viewport din atlas.css); zonele de clic au aceeași margine.
   const margin = family.layers ? 0.035 * 1254 : 0
   // De jos în sus, ca straturile: ce este acoperit nu primește clicul. Celelalte familii nu se suprapun.
   const stacked = family.layers ? [...pieces].reverse() : pieces
-  const tight = !column && unit > 0 && (size.side < roomy || !!notes)
+  const tight = !column && unit > 0 && (size.side < roomy || !!notes || compact)
   // Poziția așezată a ancorelor; pe durata tranziției, cx și cy vin din atlas.css.
   const anchors = pieces.map((p) => moved(p.anchor, p.id, selected))
   const wanted = anchors.map(([, y]) => y)
@@ -465,7 +468,7 @@ export function Stage({
       onErrorCapture={() => fail(true)}
     >
       <div className="atlas-square">
-        <Art family={family} selected={selected} boosted={!!boosted} drawing={demo?.art(font)} />
+        <Art family={family} selected={selected} boosted={!!boosted} drawing={demo?.art(least)} />
         {failed && <p className="atlas-broken">Ilustrația nu s-a putut încărca. Etichetele rămân utilizabile.</p>}
         <svg className="atlas-map" viewBox="0 0 1254 1254" aria-hidden="true">
           {/* Fără CORE, imaginea este decupată la pătratul scenei; zonele de clic au aceleași limite. */}

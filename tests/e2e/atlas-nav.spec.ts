@@ -274,13 +274,18 @@ const lineEnds = (page: Page, id: string, ax: number, ay: number) =>
       const circle = dot.getBoundingClientRect()
       const name = document.querySelector(`[data-piece="${piece}"]`)!.getBoundingClientRect()
       const tail = dot.parentElement!.querySelector(".atlas-tail")!.getBoundingClientRect()
-      // Segmentul unitate (0,0)–(1,0), dus de matrice între cele două capete.
-      const m = new DOMMatrix(getComputedStyle(dot.parentElement!.querySelector(".atlas-slope")!).transform)
+      // Capetele segmentului chiar desenat, nu cele calculate din matrice.
+      const slope = dot.parentElement!.querySelector<SVGPathElement>(".atlas-slope")!
+      const screen = slope.getScreenCTM()!
+      const tip = (at: number) => {
+        const { x: px, y: py } = slope.getPointAtLength(at).matrixTransform(screen)
+        return [px, py]
+      }
       return {
         unit,
         top: square.y,
-        start: [square.x + m.e * unit, square.y + m.f * unit],
-        end: [square.x + (m.e + m.a) * unit, square.y + (m.f + m.b) * unit],
+        start: tip(0),
+        end: tip(slope.getTotalLength()),
         art: [art.x + (art.width * x) / 1254, art.y + (art.height * y) / 1254],
         dot: [circle.x + circle.width / 2, circle.y + circle.height / 2],
         tail: tail.y + tail.height / 2,
@@ -368,6 +373,15 @@ test("LOGIC: seva coroanei pornește din rădăcinile de pe cip, nu de pe placă
     }),
   )
   expect(paths).toHaveLength(2)
+  // A doua rădăcină urmează desenul: la y = 820 este la x ≈ 590.
+  const across = await page.evaluate(() => {
+    const path = document.querySelectorAll<SVGPathElement>(".atlas-seva g:first-child path")[1]
+    for (let at = 0; ; at++) {
+      const point = path.getPointAtLength(at)
+      if (point.y <= 820) return point.x
+    }
+  })
+  expect(Math.abs(across - 590)).toBeLessThan(4)
   for (const { x, y, lowest } of paths) {
     // Fața de sus a cipului este un romb în jurul punctului (627, 828).
     expect(Math.abs(x - 627) / 160 + Math.abs(y - 828) / 60).toBeLessThanOrEqual(1)

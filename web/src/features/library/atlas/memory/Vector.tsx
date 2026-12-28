@@ -131,7 +131,7 @@ function animate(node: SVGGElement, step: Step, block: number) {
   return running
 }
 
-export function VectorArt({ demos, still, font }: { demos: Demos; still: boolean; font: number }) {
+export function VectorArt({ demos, still, font, minor }: { demos: Demos; still: boolean; font: number; minor: number }) {
   const { state, step, serial } = demos.read("vector")
   const { items, capacity, block } = state
   const root = useRef<SVGGElement>(null)
@@ -156,9 +156,9 @@ export function VectorArt({ demos, still, font }: { demos: Demos; still: boolean
   return (
     <g ref={root} className="demo-vector" style={{ fontSize: font }}>
       {/* În planul sticlei, deasupra blocurilor; „STL” rămâne liber. */}
-      <g className="demo-counts" transform="translate(318 280) rotate(-14.7)">
+      <g className="demo-counts" transform="translate(318 280) rotate(-14.7)" style={{ fontSize: minor }}>
         <text data-count="size">size {items.length}</text>
-        <text data-count="capacity" x={font * 5}>
+        <text data-count="capacity" x={minor * 5}>
           capacity {capacity}
         </text>
       </g>

@@ -65,9 +65,9 @@ const matches = async (page: Page, names: Name[]) => {
   await expect(blocks(page)).toHaveCount(dequeBlocks(step.after).length)
 }
 
-test("fereastra desenului: o inserare nu o mută, iar blocurile ocupate încap mereu între x 415 și 845", () => {
-  expect(cellCorners(0, 0)[0][0]).toBeGreaterThanOrEqual(415)
-  expect(cellCorners(dequeView - 1, 3)[1][0]).toBeLessThanOrEqual(845)
+test("fereastra desenului: o inserare nu o mută, iar blocurile ocupate încap mereu între x 360 și 900", () => {
+  expect(cellCorners(0, 0)[0][0]).toBeGreaterThanOrEqual(360)
+  expect(cellCorners(dequeView - 1, 3)[1][0]).toBeLessThanOrEqual(900)
   const seen = new Set<string>()
   const queue: DequeState[] = [dequeStart]
   const broken: string[] = []

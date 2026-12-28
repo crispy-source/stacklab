@@ -166,6 +166,10 @@ export function createEngine(heard?: (name: SoundName, at: number) => void) {
         if (!context) {
           context = new window.AudioContext()
           master = output(context, preference.volume)
+          // Un resume() cerut înainte poate ajunge după suspend(): contextul nu rămâne pornit la mut sau ascuns.
+          context.onstatechange = () => {
+            if (context?.state === "running" && (preference.muted || document.hidden)) suspend()
+          }
         }
         resume()
         // Puțin în viitor: un moment deja trecut ar tăia atacul.

@@ -170,3 +170,45 @@ test("cu mișcarea oprită, scena trece direct în poziția finală", async ({ p
   expect(Math.abs(after.x - end.x - end.width / 2)).toBeLessThan(1)
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
 })
+
+test("la intrarea în inspecție, panoul nu acoperă etichetele și nu le ia clicurile", async ({ page }) => {
+  for (const width of [1440, 1280]) {
+    await open(page, width, width === 1440 ? 900 : 800, "Containere STL")
+    await page.locator('[data-piece="vector"]').click()
+    for (const time of [0, 60, 120, 150, 200, 300]) {
+      const blocked = await page.evaluate((at) => {
+        for (const a of document.getAnimations()) {
+          if (a.effect?.getComputedTiming().iterations === Infinity) continue
+          a.pause()
+          a.currentTime = at
+        }
+        const panel = document.querySelector(".atlas-panel")!
+        const area = panel.getBoundingClientRect()
+        const shown = Number(getComputedStyle(panel).opacity) > 0
+        return [...document.querySelectorAll(".atlas-label")]
+          .filter((e) => {
+            const r = e.getBoundingClientRect()
+            const [x, y] = [r.x + r.width / 2, r.y + r.height / 2]
+            return !e.contains(document.elementFromPoint(x, y)) || (shown && x > area.left)
+          })
+          .map((e) => e.getAttribute("data-piece"))
+      }, time)
+      expect(blocked, `${width} px, ${time} ms`).toEqual([])
+    }
+    // Panoul rămâne complet vizibil la sfârșit.
+    await page.evaluate(() => document.getAnimations().forEach((a) => a.play()))
+    await expect(page.locator(".atlas-panel")).toHaveCSS("opacity", "1")
+  }
+})
+
+test("zborul scenei se termină când fila devine ascunsă", async ({ page }) => {
+  await open(page, 1440, 900, "Containere STL")
+  await page.locator('[data-piece="vector"]').click()
+  const flying = () => page.evaluate(() => document.querySelector(".atlas-frame")!.getAnimations().filter((a) => a.constructor === Animation).length)
+  expect(await flying()).toBe(1)
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true })
+    document.dispatchEvent(new Event("visibilitychange"))
+  })
+  await expect.poll(flying, { timeout: 200, intervals: [20] }).toBe(0)
+})

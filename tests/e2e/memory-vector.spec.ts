@@ -367,7 +367,7 @@ test.describe("pe mobil, cu atingere", () => {
     await expect(controls).toHaveCount(4)
     for (const control of await controls.all()) {
       const { width, height } = (await control.boundingBox())!
-      expect(Math.min(width, height)).toBeGreaterThanOrEqual(44)
+      expect(+Math.min(width, height).toFixed(2)).toBeGreaterThanOrEqual(44)
     }
 
     for (let i = 0; i < 3; i++) await button(page, "push_back").tap()

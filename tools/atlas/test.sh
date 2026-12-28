@@ -10,7 +10,7 @@ run() { # nume, port, argumente Playwright
     --output="test-results/$name" > "test-results/$name.log" 2>&1
 }
 run chromium "${PORT_CHROMIUM:-8181}" --workers=5; c=$?
-run firefox "${PORT_FIREFOX:-8182}" tests/e2e/atlas --browser=firefox --workers=4; f=$?
+run firefox "${PORT_FIREFOX:-8182}" tests/e2e/atlas tests/e2e/memory --browser=firefox --workers=4; f=$?
 for name in chromium firefox; do
   echo "=== $name"
   grep -vE '^(.\[[0-9;]*[A-Za-z])*\[[0-9]+/' "test-results/$name.log" | tail -n 70

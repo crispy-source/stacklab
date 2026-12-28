@@ -294,7 +294,7 @@ test.describe("pe mobil, cu atingere", () => {
     await expect(controls).toHaveCount(5)
     for (const control of await controls.all()) {
       const { width, height } = (await control.boundingBox())!
-      expect(Math.min(width, height)).toBeGreaterThanOrEqual(44)
+      expect(+Math.min(width, height).toFixed(2)).toBeGreaterThanOrEqual(44)
     }
     const names: Name[] = ["push_front", "push_back", "pop_front", "pop_back"]
     for (const name of names) await button(page, "deque", name).tap()

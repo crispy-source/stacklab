@@ -100,7 +100,6 @@ test("cu mouse-ul: ambele capete, blocuri de câte 4, eticheta conceptuală și 
   // Exemplul static al piesei nu se repetă.
   await expect(page.locator(".atlas-body pre")).toHaveCount(1)
   await expect(panel(page, "deque").getByText(dequeCaption)).toBeVisible()
-  await expect(page.locator("svg.demo-deque")).toContainText("reprezentare conceptuală")
 
   await button(page, "deque", "push_front").click()
   await expect(shown.code).toHaveText("d.push_front(2);")

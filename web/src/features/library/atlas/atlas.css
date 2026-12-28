@@ -1105,33 +1105,10 @@ main:has(.atlas) {
   border-left: 2px solid var(--accent);
   border-radius: 0 8px 8px 0;
 }
-.atlas-lab {
-  margin-top: 14px;
-  display: grid;
-  gap: 8px;
-}
-.atlas-lab output {
-  display: flex;
-  gap: 24px;
-  font: 16px var(--mono);
-}
-.atlas-lab .on {
-  color: var(--lime);
-}
-.atlas-lab small,
 .atlas-level small,
 .atlas-practice small {
   color: var(--muted);
   font-size: 12.5px;
-}
-.atlas-apply {
-  border-color: var(--lime);
-  color: var(--lime);
-}
-.atlas-apply[aria-disabled="true"] {
-  border-color: var(--stroke);
-  color: var(--muted);
-  cursor: default;
 }
 .atlas-concepts button {
   width: 100%;
@@ -1170,22 +1147,6 @@ main:has(.atlas) {
 .atlas-scale .on {
   border-color: var(--accent);
   color: var(--ink);
-}
-.atlas-examples {
-  font-size: 13px;
-  color: var(--muted);
-  margin-bottom: 14px;
-}
-.atlas-examples li {
-  border-top: 1px solid var(--stroke);
-  padding: 6px 0;
-}
-/* Tăierea se face pe un element fără padding: altfel al treilea rând se vede în padding. */
-.atlas-examples li span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .atlas-practice {
   display: flex;

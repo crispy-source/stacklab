@@ -1,0 +1,148 @@
+/* Efectele de la selecție. Oprirea mișcării din atlas.css le anulează pe toate. */
+
+/* CORE: un tremur scurt, rotit, care se stinge; altul decât depărtarea straturilor din MEMORY. */
+.family-core.focus-tipuri .part-tipuri,
+.family-core.focus-clase .part-clase,
+.family-core.focus-referinte .part-referinte {
+  animation: atlas-tremble 0.7s ease-out 0.12s;
+}
+@keyframes atlas-tremble {
+  0%,
+  100% {
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  12% {
+    rotate: -0.8deg;
+    translate: -0.5% 0;
+  }
+  28% {
+    rotate: 0.65deg;
+    translate: 0.45% -0.2%;
+  }
+  44% {
+    rotate: -0.45deg;
+    translate: -0.3% 0.15%;
+  }
+  60% {
+    rotate: 0.3deg;
+    translate: 0.2% 0;
+  }
+  76% {
+    rotate: -0.15deg;
+    translate: -0.1% 0;
+  }
+}
+
+/* NEXUS: discul ales se învârte încet în planul lui; masca rămâne pe loc. */
+.atlas-float .atlas-galaxy {
+  position: absolute;
+  inset: 0;
+}
+.atlas-float .atlas-galaxy.on img {
+  animation: atlas-spin 36s linear infinite;
+}
+@keyframes atlas-spin {
+  from {
+    transform: rotate(var(--angle)) scaleY(var(--flat)) rotate(0deg) scaleY(calc(1 / var(--flat)))
+      rotate(calc(-1 * var(--angle)));
+  }
+  to {
+    transform: rotate(var(--angle)) scaleY(var(--flat)) rotate(360deg) scaleY(calc(1 / var(--flat)))
+      rotate(calc(-1 * var(--angle)));
+  }
+}
+
+/* LOGIC: aură aurie. */
+.atlas-aura {
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.aura-glow {
+  animation:
+    aura-in 0.6s ease-out,
+    aura-breathe 4s ease-in-out 0.6s infinite;
+}
+.aura-ring {
+  fill: none;
+  stroke: #ffdf8a;
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aura-ring 1.3s ease-out;
+}
+.aura-mote {
+  fill: #ffe7a3;
+  opacity: 0;
+  animation: aura-rise 3.8s ease-in-out infinite;
+}
+@keyframes aura-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes aura-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes aura-ring {
+  0% {
+    opacity: 0.9;
+    scale: 0.35;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.12;
+  }
+}
+@keyframes aura-rise {
+  0% {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  40% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -52px;
+  }
+}
+
+/* Numai artefactul: panoul iese spre dreapta, iar figurile demonstrației se sting. */
+.atlas-panel {
+  transition:
+    translate var(--ease),
+    visibility var(--ease);
+}
+.atlas-demo,
+.atlas-chips {
+  transition: opacity var(--ease);
+}
+.atlas.bare :is(.atlas-demo, .atlas-chips) {
+  opacity: 0;
+  visibility: hidden;
+}
+.atlas.bare .atlas-slot {
+  display: none;
+}
+@media (min-width: 901px) {
+  .atlas.inspecting.bare {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+  .atlas.bare .atlas-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(310px, calc(25vw + 20px), 380px);
+    translate: calc(100% + 60px) 0;
+    visibility: hidden;
+  }
+}
+@media (max-width: 900px) {
+  .atlas.bare :is(.atlas-panel, .atlas-demo-panel) {
+    display: none;
+  }
+}

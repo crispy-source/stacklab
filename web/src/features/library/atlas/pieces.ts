@@ -202,7 +202,7 @@ export const families: Family[] = [
         part: "Ramificație",
         hint: "renunți mereu la o jumătate",
         concepts: ["search"],
-        text: "Căutarea binară cere un șir ordonat: compară valoarea căutată cu elementul din mijloc și renunță la jumătatea în care ea nu poate fi. În șirul de mai jos, 7 este mai mare decât 5, deci continui în dreapta.",
+        text: "Căutarea binară cere un șir ordonat: compară valoarea căutată cu elementul din mijloc și renunță la jumătatea în care ea nu poate fi. Alege x și urmărește, pas cu pas, ce interval rămâne.",
         code: "int v[] = {1, 3, 5, 7, 9};\nbool gasit = std::binary_search(v, v + 5, 7);",
         outline: points("700,540 790,435 870,390 1000,430 1170,520 1160,562 1000,592 880,600 790,592 725,630 690,602"),
         anchor: [1040, 510],

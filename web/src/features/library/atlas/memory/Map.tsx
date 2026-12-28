@@ -88,28 +88,20 @@ export function MapPanel({ demos }: { demos: Demos }) {
   )
 }
 
-// Ce arată desenul despre ultimul pas: nodurile marcate și un rând scurt sub ele.
+// Ce marchează desenul despre ultimul pas.
 function reading(step?: Step<MapState>) {
   const lit: number[] = []
   let compared: number[] = []
   let fresh: number | undefined
-  let text = ""
   for (const event of step?.events ?? []) {
-    if (event.type === "insert") {
-      fresh = event.at
-      text = `nou: {${event.at}, ${event.value}}`
-    } else if (event.type === "access") {
-      lit.push(event.at)
-      if (event.previous !== undefined) text = `${event.previous} → ${event.value}`
-      else if (fresh === undefined)
-        text = step!.op === "insert" ? `${event.at} există deja` : `m[${event.at}] → ${event.value}`
-    } else if (event.type === "search") {
+    if (event.type === "insert") fresh = event.at
+    else if (event.type === "access") lit.push(event.at)
+    else if (event.type === "search") {
       compared = mapComparisons(step!.before, event.key)
       if (event.found) lit.push(event.key)
-      text = `${compared.join(" → ")}: ${event.found ? "găsit" : "end()"}`
     }
   }
-  return { lit, compared, fresh, text }
+  return { lit, compared, fresh }
 }
 
 const easing = "cubic-bezier(0.2, 0.7, 0.22, 1)"
@@ -146,11 +138,7 @@ function animate(node: SVGGElement, step: Step<MapState>) {
   }
   // Comparațiile se aprind pe rând, apoi apare rezultatul.
   compared.forEach((key, i) => play(`[data-key="${key}"] .demo-ring`, appear, 160, i * 180))
-  const after = compared.length * 180
-  if (compared.length) {
-    play(".demo-result", appear, 200, after)
-    return running
-  }
+  if (compared.length) return running
   for (const event of step.events)
     if (event.type === "access")
       play(
@@ -161,7 +149,7 @@ function animate(node: SVGGElement, step: Step<MapState>) {
   return running
 }
 
-export function MapArt({ demos, still: quiet, font, minor }: { demos: Demos; still: boolean; font: number; minor: number }) {
+export function MapArt({ demos, still: quiet, font }: { demos: Demos; still: boolean; font: number }) {
   const { state, step, serial } = demos.read("map")
   const root = useRef<SVGGElement>(null)
   // Ultimul pas deja văzut: la revenirea pe map, desenul apare direct, fără să repete animația.
@@ -174,8 +162,8 @@ export function MapArt({ demos, still: quiet, font, minor }: { demos: Demos; sti
     return () => running.forEach((a) => a.cancel())
   }, [serial, quiet])
 
-  const { lit, compared, fresh, text } = reading(step)
-  const [center, y] = mapCenter
+  const { lit, compared, fresh } = reading(step)
+  const [, y] = mapCenter
   const half = font * 1.25
   const count = state.items.length
   const left = (i: number) => nodeX(i, count) - nodeWidth / 2
@@ -201,11 +189,6 @@ export function MapArt({ demos, still: quiet, font, minor }: { demos: Demos; sti
           </g>
         )
       })}
-      {text && (
-        <text className="demo-result" x={center} y={y + half + minor * 0.9} style={{ fontSize: minor }}>
-          {text}
-        </text>
-      )}
     </g>
   )
 }

@@ -29,11 +29,11 @@ export function demonstration(piece: string, demos: Demos, still: boolean): Demo
   if (piece === "deque")
     return {
       panel: <DequePanel demos={demos} />,
-      art: (least) => <DequeArt demos={demos} still={still} font={fitted(least)} minor={minor(least)} />,
+      art: (least) => <DequeArt demos={demos} still={still} font={fitted(least)} />,
     }
   if (piece === "map")
     return {
       panel: <MapPanel demos={demos} />,
-      art: (least) => <MapArt demos={demos} still={still} font={fitted(least)} minor={minor(least)} />,
+      art: (least) => <MapArt demos={demos} still={still} font={fitted(least)} />,
     }
 }

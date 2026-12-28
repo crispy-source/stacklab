@@ -1,5 +1,5 @@
 // Biblioteca în vederea Atlas (pilot, activ numai cu ?atlas).
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react"
 import {
   ChevronDown,
   Download,
@@ -26,7 +26,9 @@ import { demonstration } from "./memory/demo"
 import { soundFor } from "./memory/sound"
 import { SoundControl, useSound } from "./memory/SoundControl"
 import { useDemos } from "./memory/useDemos"
+import { simulation, useSims } from "./sims/Sim"
 import "./atlas.css"
+import "./fx.css"
 
 // Se încarcă numai cu ?atlas&debug.
 const Debug = lazy(() => import("./Debug"))
@@ -69,11 +71,11 @@ const glide = { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.22, 1)" }
 
 // Deschiderea inspecției schimbă coloanele, deci și locul scenei. Cadrul pornește din dreptunghiul afișat la clic (FLIP);
 // imaginea, contururile, ancorele, liniile și etichetele sunt în el, deci rămân lipite.
-function useFlight(root: RefObject<HTMLDivElement | null>, opened: boolean, quiet: boolean) {
+function useFlight(root: RefObject<HTMLDivElement | null>, shown: "closed" | "open" | "bare", quiet: boolean) {
   const from = useRef<DOMRect>(undefined)
   const flight = useRef<Animation>(undefined)
   const arrival = useRef<Animation>(undefined)
-  const was = useRef(opened)
+  const was = useRef(shown)
   const [, land] = useState(0)
   const frame = () => root.current?.querySelector(".atlas-frame")
 
@@ -85,15 +87,15 @@ function useFlight(root: RefObject<HTMLDivElement | null>, opened: boolean, quie
     const start = from.current
     from.current = undefined
     const flying = !!flight.current
-    const moved = was.current !== opened
-    was.current = opened
+    const moved = was.current !== shown
+    was.current = shown
     if (!start || !(moved || flying)) return
     flight.current?.cancel()
     flight.current = undefined
     const target = frame()
     if (!target || quiet) return
     // Panoul apare după ce scena i-a eliberat locul; până atunci nu acoperă etichetele și nu le ia clicurile.
-    if (moved && opened)
+    if (moved && shown === "open")
       arrival.current = root.current!.querySelector(".atlas-panel")?.animate(
         [
           { opacity: 0, pointerEvents: "none" },
@@ -142,8 +144,9 @@ export default function Atlas() {
   const motion = useMotion()
   const [picked, pick] = useState(remembered)
   const [piece, inspect] = useState<Piece>()
-  const [boosted, boost] = useState(false)
   const [unfolded, unfold] = useState(false)
+  // Numai artefactul apropiat, fără panou și fără figurile demonstrației.
+  const [bare, strip] = useState(false)
   const [link, connect] = useState("")
   const root = useRef<HTMLDivElement>(null)
   const origin = useRef("")
@@ -170,46 +173,59 @@ export default function Atlas() {
     }
     was.current = opened
   }, [opened])
-  const flight = useFlight(root, opened, motion.quiet || motion.hidden)
+  const flight = useFlight(root, !opened ? "closed" : bare ? "bare" : "open", motion.quiet || motion.hidden)
   const sound = useSound()
   const demos = useDemos(opened, (step) => sound.play(soundFor(step)))
+  const sims = useSims(opened)
   const narrow = useMedia(narrowQuery)
-  const demo = open && demonstration(open.id, demos, motion.quiet || motion.hidden)
+  const demo = open && (demonstration(open.id, demos, motion.quiet || motion.hidden) ?? simulation(open.id, sims))
 
   function select(p: Piece) {
-    // Reselectarea piesei active nu schimbă nimic, nici demonstrația a/b.
-    if (p === open) return
+    // Reselectarea piesei active aduce doar panoul înapoi, dacă era ascuns.
+    if (p === open && !bare) return
+    if (p === open) {
+      flight.hold()
+      return strip(false)
+    }
+    strip(false)
     if (view?.family.id === "memory") sound.play("select")
     flight.hold()
     if (!open) origin.current = p.id
-    boost(false)
     unfold(false)
     inspect(p)
   }
+  // Clic pe fundal în inspecție: rămâne apropierea, dispar panoul și figurile.
+  function background(e: MouseEvent) {
+    const control = "button, a, input, select, label, summary, details, [data-zone], .atlas-slot, .atlas-panel, .atlas-demo-panel"
+    if (!opened || bare || (e.target as Element).closest(control)) return
+    flight.hold()
+    strip(true)
+  }
   function close() {
     flight.hold()
+    strip(false)
     inspect(undefined)
-    boost(false)
     unfold(false)
   }
   // Alt pachet, ales în inspecție: se deschide prima lui componentă; fără artefact, revine vederea generală.
   function jump(d: Deck, row: HTMLElement) {
+    // Al doilea clic pe pachetul deschis îl închide: camera se depărtează și revine biblioteca.
+    if (d === deck) return close()
     flight.hold()
     const fold = root.current?.querySelector<HTMLElement>(".atlas-current")
     unfold(false)
+    strip(false)
     // Pe mobil lista se pliază, deci focusul trece pe butonul ei.
     if (fold?.offsetParent) {
       fold.focus()
       window.scrollTo(0, 0)
     } else row.focus({ preventScroll: true }) // Safari nu focalizează butonul la clic.
-    if (d === deck) return
     const first = viewOf(d)?.pieces[0]
     remembered = d.id
     pick(d.id)
     // Un pachet ascuns de căutare sau de filtre nu ar putea rămâne ales.
     if (!list.includes(d)) collection.reset()
     origin.current = first?.id ?? ""
-    boost(false)
     inspect(first)
   }
 
@@ -265,8 +281,9 @@ export default function Atlas() {
   return (
     <div
       ref={root}
+      onClick={background}
       className={
-        "atlas" + (open ? " inspecting" : "") + (motion.quiet ? " quiet" : "") + (motion.hidden ? " paused" : "")
+        "atlas" + (open ? " inspecting" : "") + (open && bare ? " bare" : "") + (motion.quiet ? " quiet" : "") + (motion.hidden ? " paused" : "")
       }
       style={{ "--accent": view?.family.accent ?? "#bef264" } as CSSProperties}
     >
@@ -432,7 +449,7 @@ export default function Atlas() {
                   : undefined
               }
               selected={open}
-              boosted={boosted}
+              chips={sims.read("clase").state}
               still={motion.quiet || motion.hidden}
               select={select}
               demo={demo}
@@ -507,7 +524,7 @@ export default function Atlas() {
         // Alt pachet începe cu panoul derulat sus.
         <div key={deck.id} className="atlas-panel">
           <Head family={view.family} pieces={view.pieces} piece={open} select={select} close={close} />
-          <Body key={open.id} deck={deck} piece={open} boosted={boosted} boost={boost} demonstrated={!!demo}>
+          <Body key={open.id} deck={deck} piece={open}>
             {!narrow && demo?.panel}
           </Body>
         </div>

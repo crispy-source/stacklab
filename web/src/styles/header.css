@@ -1,0 +1,201 @@
+/* Antetul pilotului Atlas: căutare la mijloc, stare și ajutor discrete în dreapta. */
+.top.deluxe {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 620px) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.deluxe .brand {
+  justify-self: start;
+}
+.finder {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 10px 0 18px;
+  border: 1px solid #ffffff14;
+  border-radius: 999px;
+  background: linear-gradient(#171c22, #12161b);
+  box-shadow: inset 0 1px 0 #ffffff0a;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.finder:hover {
+  border-color: #ffffff26;
+}
+.finder:focus-within {
+  border-color: #bef26499;
+  box-shadow:
+    0 0 0 4px #bef2641f,
+    0 10px 34px #0007;
+}
+.finder > svg {
+  flex: none;
+  width: 18px;
+  color: var(--muted);
+}
+.finder:focus-within > svg {
+  color: #bef264;
+}
+.finder input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f4f7f6;
+  caret-color: #bef264;
+  font: 450 15px var(--head);
+  letter-spacing: 0.1px;
+  text-overflow: ellipsis;
+}
+.finder input:focus-visible {
+  outline: 0;
+}
+.finder input::placeholder {
+  color: #7f8a96;
+  font-weight: 400;
+}
+.finder kbd {
+  flex: none;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff0d;
+  color: var(--muted);
+  font: 500 11px var(--mono);
+}
+.finder-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: 0;
+  max-height: min(68vh, 520px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid #ffffff17;
+  border-radius: 18px;
+  background: #12161bf7;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px #000a;
+}
+.finder-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.finder-panel li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.finder-panel li[aria-selected="true"] {
+  background: #bef26414;
+}
+.finder-panel small {
+  grid-row: span 2;
+  align-self: center;
+  color: #bef264;
+  font: 500 10px var(--mono);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.finder-panel span,
+.finder-panel em {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.finder-panel span {
+  font-size: 14px;
+}
+.finder-panel em,
+.finder-panel p {
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+}
+.finder-panel p {
+  margin: 0;
+  padding: 14px 12px;
+}
+.top-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+/* Starea: un punct viu în loc de norișor. */
+.deluxe .sync {
+  display: flex;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font: 500 11px var(--mono);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.deluxe .sync i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #bef264;
+  box-shadow:
+    0 0 0 3px #bef2641f,
+    0 0 10px #bef264;
+}
+.deluxe .sync.unsaved i {
+  background: #ffb454;
+  box-shadow: 0 0 10px #ffb454;
+}
+.deluxe .help {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #ffffff14;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: 600 15px var(--head);
+}
+.deluxe .help:hover {
+  border-color: #bef26480;
+  color: #bef264;
+}
+@media (max-width: 900px) {
+  .top.deluxe {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  .deluxe .brand {
+    font-size: 0;
+  }
+  .deluxe .sync,
+  .finder kbd {
+    display: none;
+  }
+  .finder {
+    height: 44px;
+    padding-left: 14px;
+  }
+  .finder-panel {
+    position: fixed;
+    top: var(--top);
+    left: 8px;
+    right: 8px;
+  }
+}

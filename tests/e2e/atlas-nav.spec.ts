@@ -508,7 +508,7 @@ test("defect 3: sortarea ordonează întreaga listă", async ({ page }) => {
   expect(totals).toHaveLength(7)
   expect(totals).toEqual([...totals].sort((a, b) => b - a))
   await order.selectOption("name")
-  const titles = await page.locator(".atlas-row > span:nth-child(2)").allTextContents()
+  const titles = await page.locator(".atlas-row .atlas-title").allTextContents()
   expect(titles).toHaveLength(7)
   expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "ro")))
   await order.selectOption("id")

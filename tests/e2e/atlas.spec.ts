@@ -290,7 +290,7 @@ test("ilustrațiile sunt cele aprobate și se încarcă doar familia deschisă",
   const images = new Map<string, Promise<Buffer>>()
   page.on("response", (r) => {
     // MEMORY are trei straturi în locul imaginii întregi.
-    const name = /assets\/(core|memory|logic|nexus|vector|deque|map)-[^/]*\.webp$/.exec(r.url())?.[1]
+    const name = /assets\/(core|memory|logic|nexus|vector|deque|map)-(?!t\d-)[^/]*\.webp$/.exec(r.url())?.[1]
     if (name) images.set(name, r.body())
   })
   await open(page)

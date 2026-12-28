@@ -3,7 +3,7 @@ import { useRef, useState } from "react"
 import { Search } from "lucide-react"
 import { message, useLab } from "../../context"
 import { sourceLabel } from "../../components/source"
-import { normalize, type Card } from "../../services/model"
+import { normalize, type Card, type Deck } from "../../services/model"
 import { catalog } from "../../../../content/samples"
 import { standards, formats } from "../../../../content/exercise"
 import { names, levels } from "../../services/session"
@@ -147,9 +147,26 @@ export function useCollection() {
       </select>
     </>
   )
+  // Un pachet găsit după titlu sau etichetă se numără cu toate cardurile lui.
+  const found = (d: Deck) => {
+    const titled = normalize([d.title, ...d.tags].join(" ")).includes(key)
+    return d.cards.filter(
+      (c) =>
+        matches(c) &&
+        (titled ||
+          normalize(
+            [c.question, c.answer, c.code, c.explanation, sourceLabel(details(c).source), ...c.tags].join(" "),
+          ).includes(key)),
+    )
+  }
   // Rezultatele se numără doar când un criteriu restrânge cardurile.
-  const narrowed = criteria.active || state === "saved"
-  return { query, filter, choose, sort, selects, criteria, matches, list, reset, narrowed }
+  const narrowed = criteria.active || state === "saved" || !!key
+  const dirty = criteria.active || !!query || !!tag || state !== "all" || sort !== "id"
+  const clear = () => {
+    reset()
+    order("id")
+  }
+  return { query, filter, choose, sort, selects, criteria, matches, found, list, reset, clear, dirty, narrowed }
 }
 
 export function useImport() {

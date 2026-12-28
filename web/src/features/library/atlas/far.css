@@ -220,3 +220,51 @@
 .atlas-filters .criteria label:nth-child(4) {
   grid-column: 1 / -1;
 }
+
+/* „Bibliotecă” este butonul spre ansamblu: plin, în galbenul STACKLAB, cu colțuri aproape drepte. */
+.atlas h1 .atlas-home {
+  min-height: 0;
+  padding: 6px 22px 8px 18px;
+  border: 0;
+  border-radius: 4px;
+  background: #bef264;
+  color: #10160a;
+  font: 800 30px/1.15 var(--head);
+  letter-spacing: -0.8px;
+  box-shadow: 0 0 24px #bef26433;
+}
+.atlas h1 .atlas-home:hover {
+  background: #cdfa7e;
+  box-shadow: 0 0 32px #bef26466;
+}
+.atlas-filters .atlas-reset {
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 7px;
+  background: transparent;
+  font: 600 11px var(--mono);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.atlas-filters .atlas-reset:disabled {
+  opacity: 0.4;
+}
+
+/* Artefactul se alege numai cu cursorul pe el sau pe nume, nu din golul din jur. */
+.atlas .atlas-world {
+  pointer-events: none;
+}
+.atlas-world .atlas-globe::after {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+.atlas-world strong,
+.atlas-world > span:last-child {
+  pointer-events: auto;
+}

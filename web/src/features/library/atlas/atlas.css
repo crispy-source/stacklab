@@ -914,6 +914,34 @@ main:has(.atlas) {
   opacity: 0.55;
   cursor: default;
 }
+/* Sunetul (numai MEMORY): volumul și mutul, lângă comanda mișcării. */
+.atlas-sound {
+  position: absolute;
+  top: 0;
+  right: 50px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.atlas .atlas-sound input {
+  width: 88px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.atlas-sound button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--stroke);
+}
 .atlas-link {
   position: absolute;
   inset: 0;
@@ -1288,6 +1316,14 @@ main:has(.atlas) {
   .atlas-motion {
     top: calc(min(100cqw, 560px) - 44px);
     right: calc((100cqw - min(100cqw, 560px)) / 2);
+  }
+  .atlas-sound {
+    top: calc(min(100cqw, 560px) - 44px);
+    right: calc((100cqw - min(100cqw, 560px)) / 2 + 50px);
+  }
+  /* Volumul rămâne scurt, ca să acopere cât mai puțin din baza artefactului. */
+  .atlas .atlas-sound input {
+    width: 72px;
   }
   .atlas-label[data-align="start"] .atlas-share {
     display: inline;

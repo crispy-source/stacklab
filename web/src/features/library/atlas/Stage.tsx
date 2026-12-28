@@ -61,7 +61,8 @@ function spread(id: string, selected?: string) {
   if (id === "map") return { ...still, dy: 28 }
   if (id === "clase") return { ...still, k: selected === "clase" ? 1.4 : 1 }
   if (id !== "tipuri" && id !== "referinte") return still
-  const share = selected === "clase" ? 0.12 : 0.04
+  // Depărtare mică: între banda de pachete și panou, piesele laterale trebuie să rămână în scenă.
+  const share = selected === "clase" ? 0.06 : 0.04
   return { ...still, dx: (id === "tipuri" ? -share : share) * 1254 }
 }
 
@@ -415,7 +416,7 @@ export function Stage({
               <span className="atlas-name">{p.name}</span>
               <small>
                 {p.part}
-                {notes && " · " + notes[p.id]}
+                {notes && <span className="atlas-share"> · {notes[p.id]}</span>}
               </small>
             </button>
           </li>

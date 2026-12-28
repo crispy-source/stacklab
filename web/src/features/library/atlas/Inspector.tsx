@@ -41,10 +41,10 @@ export function Head({
           </button>
         ))}
       </div>
-      <p className="atlas-eyebrow">
-        {family.title} / {piece.part}
-      </p>
       <h1>{piece.name}</h1>
+      <p className="atlas-where">
+        {piece.part} · {family.title}
+      </p>
     </section>
   )
 }

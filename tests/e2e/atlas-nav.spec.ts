@@ -278,6 +278,7 @@ const lineEnds = (page: Page, id: string, ax: number, ay: number) =>
       const m = new DOMMatrix(getComputedStyle(dot.parentElement!.querySelector(".atlas-slope")!).transform)
       return {
         unit,
+        top: square.y,
         start: [square.x + m.e * unit, square.y + m.f * unit],
         end: [square.x + (m.e + m.a) * unit, square.y + (m.f + m.b) * unit],
         art: [art.x + (art.width * x) / 1254, art.y + (art.height * y) / 1254],
@@ -320,18 +321,19 @@ for (const [first, third] of [
 test("MEMORY: linia urmează stratul la un capăt și stă lângă etichetă la celălalt", async ({ page }) => {
   await open(page, "Containere STL")
   await clickAndHold(page, "vector")
+  const scale = (await lineEnds(page, "vector", 1115, 285)).unit
   const heights: number[] = []
   for (const [time, bob] of [
     [0, 0],
     [130, 1300],
     [300, 2700],
   ]) {
-    // Tranziția și levitația, oprite fiecare în cadrul ei.
+    // Tranziția (cu deplasarea scenei) și levitația, oprite fiecare în cadrul ei.
     await page.evaluate(
       ([t, b]) => {
         for (const a of document.getAnimations()) {
           a.pause()
-          a.currentTime = a instanceof CSSTransition ? t : b
+          a.currentTime = a.effect!.getComputedTiming().iterations === Infinity ? b : t
         }
       },
       [time, bob],
@@ -347,10 +349,11 @@ test("MEMORY: linia urmează stratul la un capăt și stă lângă etichetă la 
       expect(near(line.dot, line.art), frame).toBeLessThan(2)
       expect(near(line.end, [line.name.left - 45 * line.unit, line.name.y]), frame).toBeLessThan(2)
       expect(Math.abs(line.tail - line.name.y), frame).toBeLessThan(1.5)
-      if (id === "vector") heights.push(line.start[1])
+      // Față de scenă, la aceeași mărime în toate cadrele: scena se mută și ea la intrarea în inspecție.
+      if (id === "vector") heights.push(((line.start[1] - line.top) / line.unit) * scale)
     }
   }
-  // Stratul chiar urcă între cadre.
+  // Stratul chiar urcă între cadre, cu peste 3 px.
   expect(heights[1]).toBeLessThan(heights[0] - 3)
   expect(heights[2]).toBeLessThan(heights[1] - 3)
 })

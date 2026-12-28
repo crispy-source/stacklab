@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
 import type { Run } from "../../web/src/services/session"
+import { more, openDeck, unfold } from "./library"
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true })
 async function setup(p: Page) {
@@ -120,9 +121,11 @@ test("niveluri, istoric, semne de carte, recapitulare, final și reluare", async
   await button(page, "Repetă întrebările salvate").click()
   expect((await run(page)).steps[0].id).toBe(log.steps[0].id)
   await button(page, "Bibliotecă").click()
+  await page.locator(".atlas-filters > summary").click()
   await page.getByLabel("Filtrează").selectOption("saved")
-  await expect(page.locator(".folderName")).toHaveCount(1)
-  await page.locator(".folderName").click()
+  await expect(page.locator(".atlas-row")).toHaveCount(1)
+  await page.locator(".atlas-row").click()
+  await button(page, "Vezi cardurile").click()
   await button(page, "Doar cardurile salvate").click()
   await expect(page.locator(".cardLine")).toHaveCount(1)
 })
@@ -286,7 +289,7 @@ test("dovezi independente, reluare și filtre pe același exercițiu",async({pag
  await button(page,"Bibliotecă").click()
  // Reimportăm și o copie arhivată a acelorași evenimente.
  const download = page.waitForEvent("download")
- await button(page, "Exportă").click()
+ await more(page, "Exportă")
  const data = JSON.parse(readFileSync(await (await download).path(), "utf8"))
  const active = data.web.runs[data.web.last]
  data.web.records.push({steps: active.steps, elapsed: active.elapsed})
@@ -300,17 +303,20 @@ test("dovezi independente, reluare și filtre pe același exercițiu",async({pag
  await expect(page.locator(".concepts>summary")).toContainText("1 competență demonstrată")
  expect((await archive(page)).web.records.at(-1).steps).toEqual(active.steps)
  await button(page,"Bibliotecă").click()
+ await page.locator(".atlas-filters > summary").click()
  await page.locator(".criteria summary").click()
  await page.getByRole("combobox",{name:"Temă",exact:true}).selectOption("Variabile")
  await page.getByRole("combobox",{name:"Dificultate",exact:true}).selectOption("easy")
  await page.getByRole("combobox",{name:"Format",exact:true}).selectOption("trace")
  await page.getByLabel("Standard minim").selectOption("98")
- await expect(page.locator(".folder")).toHaveCount(1)
+ await expect(page.locator(".atlas-row")).toHaveCount(1)
  await page.locator(".matches summary").click()
  await expect(page.locator(".matches button")).toHaveCount(2)
  await page.screenshot({path:"build/25bc/filtre.png",fullPage:true})
  await page.setViewportSize({width:390,height:844})
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+ // Pe mobil lista, cu filtrele ei, stă pliată.
+ await unfold(page)
  await page.getByRole("combobox",{name:"Dificultate",exact:true}).selectOption("hard")
  await expect(page.getByText("Niciun rezultat")).toBeVisible()
 })
@@ -560,7 +566,7 @@ test("3.0B.2A respectă ștergerile după migrare și nu dublează sursele exist
   await page.goto("./")
   await expect(page.locator(".dial strong")).toHaveText("130")
   await button(page,"Bibliotecă").click()
-  await page.locator(".folderName").filter({hasText:"Pregătire"}).click()
+  await openDeck(page,"Pregătire")
   await expect(page.locator(".cardLine")).toHaveCount(35)
   await button(page,"Șterge cardul 2").click()
   await page.getByRole("dialog").getByRole("button",{name:"Șterge",exact:true}).click()

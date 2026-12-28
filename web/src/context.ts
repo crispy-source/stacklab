@@ -12,7 +12,7 @@ export const pages = {
 export type Page = keyof typeof pages
 export type Overlay =
   | { type: "deck"; deck?: Deck }
-  | { type: "search" | "help" }
+  | { type: "help" }
   | { type: "tiers"; topic: string }
   | { type: "confirm"; title: string; body: string; action: string; run: () => void }
 export type Controller = {

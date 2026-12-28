@@ -456,17 +456,18 @@ test("axe nu găsește probleme în Atlas și în inspector", async ({ page }) =
   expect(await audit()).toEqual([])
 })
 
-test("fără ?atlas aplicația rămâne cea originală", async ({ page }) => {
+test("fără ?atlas aplicația pornește din Observator, iar Biblioteca este Atlasul", async ({ page }) => {
   const images: string[] = []
   page.on("request", (r) => {
     if (/assets\/(core|memory|logic|nexus|vector|deque|map)-[^/]*\.(png|webp)/.test(r.url())) images.push(r.url())
   })
   await page.goto("./")
   await expect(page.locator(".feature")).toBeVisible()
-  await page.getByRole("navigation").getByText("Bibliotecă").click()
-  await expect(page.locator(".archive .folder")).toHaveCount(7)
-  await expect(page.locator(".atlas")).toHaveCount(0)
+  // Ilustrațiile se cer abia la intrarea în Bibliotecă.
   expect(images).toEqual([])
+  await page.getByRole("navigation").getByText("Bibliotecă").click()
+  await expect(page.locator(".atlas-row")).toHaveCount(7)
+  await expect(page.locator(".atlas")).toHaveCount(1)
 })
 
 test("măsurători informative: cadre, deplasări de layout, transfer", async ({ page }) => {

@@ -6,29 +6,25 @@ import {
   Layers3,
   SquareTerminal,
   SquarePen,
-  Search,
   X,
-  CircleHelp,
-  CloudCheck,
-  ArrowRight,
   Download,
 } from "lucide-react"
 import "@fontsource-variable/inter"
 import "@fontsource-variable/space-grotesk"
 import "@fontsource/ibm-plex-mono/400.css"
 import "./styles/lab.css"
-import { initialize, normalize, splitTags, type Lab, type Deck, type Card } from "./services/model"
+import { initialize, splitTags, type Lab, type Deck, type Card } from "./services/model"
 import { Context, useLab, pages, message, type Overlay, type Page, type Controller } from "./context"
-import { Logo, Category } from "./components/art"
+import { Logo } from "./components/art"
 import { Search as Finder } from "./components/search"
 import { Home } from "./features/dashboard/home"
-import { Library, DeckView } from "./features/library/library"
+import { DeckView } from "./features/library/library"
 import { Study } from "./features/study/study"
 import { Editor } from "./features/editor/editor"
 import { Terminal } from "./features/terminal/terminal"
 
-// Pilotul Atlas există numai cu ?atlas; fără parametru aplicația rămâne neschimbată.
-const atlas = new URLSearchParams(location.search).has("atlas")
+// Biblioteca este Atlasul. ?atlas deschide aplicația direct în ea (legăturile vechi rămân valabile).
+const linked = new URLSearchParams(location.search).has("atlas")
 const Atlas = lazy(() => import("./features/library/atlas/Atlas"))
 
 const nav = [
@@ -42,7 +38,6 @@ const nav = [
 function Dialog({ item }: { item: Overlay }) {
   const { lab, modal, go, notify } = useLab()
   const ref = useRef<HTMLDialogElement>(null)
-  const [query, setQuery] = useState("")
   const [error, setError] = useState("")
   useEffect(() => {
     const dialog = ref.current!
@@ -55,12 +50,9 @@ function Dialog({ item }: { item: Overlay }) {
       ? item.deck
         ? "Editează pachetul"
         : "Pachet nou"
-      : item.type === "search"
-        ? "Caută în colecție"
         : item.type === "confirm"
           ? item.title
           : item.type === "tiers" ? "Nivelul artefactului · " + item.topic : "Comenzi rapide"
-  const matches = (...s: string[]) => normalize(s.join(" ")).includes(normalize(query))
   return (
     <dialog
       ref={ref}
@@ -141,40 +133,6 @@ function Dialog({ item }: { item: Overlay }) {
             <button className="primary">{item.deck ? "Salvează" : "Creează pachet"}</button>
           </form>
         )}
-        {item.type === "search" && (
-          <>
-            <input
-              aria-label="Caută"
-              type="search"
-              placeholder="Pachet, întrebare, cod sau etichetă"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <div className="matches">
-              {lab.decks.map((d) => (
-                <div key={d.id}>
-                  {matches(d.title, ...d.tags) && (
-                    <button onClick={() => go("deck", d)}>
-                      <Category index={d.color} />
-                      {d.title}
-                      <ArrowRight />
-                    </button>
-                  )}
-                  {query &&
-                    d.cards
-                      .filter((c) => matches(c.question, c.answer, c.code, c.explanation, ...c.tags))
-                      .map((c) => (
-                        <button key={c.id} onClick={() => go("editor", d, c)}>
-                          {c.question}
-                          <SquarePen />
-                        </button>
-                      ))}
-                </div>
-              ))}
-              <p>Niciun rezultat.</p>
-            </div>
-          </>
-        )}
         {item.type === "help" && (
           <>
             <p>
@@ -204,7 +162,7 @@ function Dialog({ item }: { item: Overlay }) {
 function App({ lab }: { lab: Lab }) {
   const [, render] = useState(0)
   lab.refresh = () => render((x) => x + 1)
-  const [page, setPage] = useState<Page>(atlas ? "library" : "home")
+  const [page, setPage] = useState<Page>(linked ? "library" : "home")
   const [topic, preset] = useState<string>()
   const [selected, select] = useState(lab.last)
   const [card, edit] = useState<Card>()
@@ -281,11 +239,6 @@ function App({ lab }: { lab: Lab }) {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (item) return
-      // În pilot, Ctrl K mută cursorul în bara din antet (components/search.tsx).
-      if (!atlas && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault()
-        modal({ type: "search" })
-      }
       if (e.key === "Escape" && page === "study") go("home")
     }
     window.addEventListener("keydown", key)
@@ -294,42 +247,21 @@ function App({ lab }: { lab: Lab }) {
   const ctx: Controller = { lab, deck, card, topic, go, start, modal, notify, removeDeck, download }
   return (
     <Context.Provider value={ctx}>
-      <header className={atlas ? "top deluxe" : "top"}>
+      <header className="top deluxe">
         <button className="brand" onClick={() => go("home")}>
           <Logo />
           STACKLAB
         </button>
-        {atlas ? (
-          <>
-            <Finder lab={lab} go={go} />
-            <div className="top-right">
-              <div className={"sync" + (lab.error ? " unsaved" : "")} title={lab.status}>
-                <i aria-hidden="true" />
-                <span>{lab.error ? "Nesalvat" : lab.status}</span>
-              </div>
-              <button className="help" aria-label="Ajutor" onClick={() => modal({ type: "help" })}>
-                ?
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <button
-              className="searchButton"
-              aria-keyshortcuts="Control+k Meta+k"
-              onClick={() => modal({ type: "search" })}
-            >
-              <Search /> <span>Caută în colecție</span> <kbd>Ctrl K</kbd>
-            </button>
-            <div className="sync" title={lab.status}>
-              <CloudCheck />
-              <span>{lab.error ? "Nesalvat" : lab.status}</span>
-            </div>
-            <button className="icon" aria-label="Ajutor" onClick={() => modal({ type: "help" })}>
-              <CircleHelp />
-            </button>
-          </>
-        )}
+        <Finder lab={lab} go={go} />
+        <div className="top-right">
+          <div className={"sync" + (lab.error ? " unsaved" : "")} title={lab.status}>
+            <i aria-hidden="true" />
+            <span>{lab.error ? "Nesalvat" : lab.status}</span>
+          </div>
+          <button className="help" aria-label="Ajutor" onClick={() => modal({ type: "help" })}>
+            ?
+          </button>
+        </div>
       </header>
       <nav aria-label="Navigare principală">
         {nav.map(([key, Icon]) => (
@@ -361,13 +293,9 @@ function App({ lab }: { lab: Lab }) {
           {page === "home" ? (
             <Home />
           ) : page === "library" ? (
-            atlas ? (
-              <Suspense fallback={<p className="boot">Se deschide Atlasul…</p>}>
-                <Atlas />
-              </Suspense>
-            ) : (
-              <Library />
-            )
+            <Suspense fallback={<p className="boot">Se deschide Atlasul…</p>}>
+              <Atlas />
+            </Suspense>
           ) : page === "deck" ? (
             <DeckView />
           ) : page === "editor" ? (

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import {
   LayoutDashboard,
@@ -6,25 +6,27 @@ import {
   Layers3,
   SquareTerminal,
   SquarePen,
-  Search,
   X,
-  CircleHelp,
-  CloudCheck,
-  ArrowRight,
   Download,
 } from "lucide-react"
 import "@fontsource-variable/inter"
 import "@fontsource-variable/space-grotesk"
 import "@fontsource/ibm-plex-mono/400.css"
 import "./styles/lab.css"
-import { initialize, normalize, splitTags, type Lab, type Deck, type Card } from "./services/model"
+import { initialize, splitTags, type Lab, type Deck, type Card } from "./services/model"
 import { Context, useLab, pages, message, type Overlay, type Page, type Controller } from "./context"
-import { Logo, Category } from "./components/art"
+import { Logo } from "./components/art"
+import { Search as Finder } from "./components/search"
+import { libraryView } from "./components/library-view"
 import { Home } from "./features/dashboard/home"
-import { Library, DeckView } from "./features/library/library"
+import { DeckView } from "./features/library/library"
 import { Study } from "./features/study/study"
 import { Editor } from "./features/editor/editor"
 import { Terminal } from "./features/terminal/terminal"
+
+// Biblioteca este Atlasul. ?atlas deschide aplicația direct în ea (legăturile vechi rămân valabile).
+const linked = new URLSearchParams(location.search).has("atlas")
+const Atlas = lazy(() => import("./features/library/atlas/Atlas"))
 
 const nav = [
   ["home", LayoutDashboard],
@@ -37,7 +39,6 @@ const nav = [
 function Dialog({ item }: { item: Overlay }) {
   const { lab, modal, go, notify } = useLab()
   const ref = useRef<HTMLDialogElement>(null)
-  const [query, setQuery] = useState("")
   const [error, setError] = useState("")
   useEffect(() => {
     const dialog = ref.current!
@@ -50,12 +51,9 @@ function Dialog({ item }: { item: Overlay }) {
       ? item.deck
         ? "Editează pachetul"
         : "Pachet nou"
-      : item.type === "search"
-        ? "Caută în colecție"
         : item.type === "confirm"
           ? item.title
           : item.type === "tiers" ? "Nivelul artefactului · " + item.topic : "Comenzi rapide"
-  const matches = (...s: string[]) => normalize(s.join(" ")).includes(normalize(query))
   return (
     <dialog
       ref={ref}
@@ -136,40 +134,6 @@ function Dialog({ item }: { item: Overlay }) {
             <button className="primary">{item.deck ? "Salvează" : "Creează pachet"}</button>
           </form>
         )}
-        {item.type === "search" && (
-          <>
-            <input
-              aria-label="Caută"
-              type="search"
-              placeholder="Pachet, întrebare, cod sau etichetă"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <div className="matches">
-              {lab.decks.map((d) => (
-                <div key={d.id}>
-                  {matches(d.title, ...d.tags) && (
-                    <button onClick={() => go("deck", d)}>
-                      <Category index={d.color} />
-                      {d.title}
-                      <ArrowRight />
-                    </button>
-                  )}
-                  {query &&
-                    d.cards
-                      .filter((c) => matches(c.question, c.answer, c.code, c.explanation, ...c.tags))
-                      .map((c) => (
-                        <button key={c.id} onClick={() => go("editor", d, c)}>
-                          {c.question}
-                          <SquarePen />
-                        </button>
-                      ))}
-                </div>
-              ))}
-              <p>Niciun rezultat.</p>
-            </div>
-          </>
-        )}
         {item.type === "help" && (
           <>
             <p>
@@ -199,7 +163,8 @@ function Dialog({ item }: { item: Overlay }) {
 function App({ lab }: { lab: Lab }) {
   const [, render] = useState(0)
   lab.refresh = () => render((x) => x + 1)
-  const [page, setPage] = useState<Page>("home")
+  const [page, setPage] = useState<Page>(linked ? "library" : "home")
+  const [topic, preset] = useState<string>()
   const [selected, select] = useState(lab.last)
   const [card, edit] = useState<Card>()
   const [item, modal] = useState<Overlay>()
@@ -214,7 +179,7 @@ function App({ lab }: { lab: Lab }) {
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setToast(""), 2800)
   }
-  function go(p: Page, d?: Deck, c?: Card) {
+  function go(p: Page, d?: Deck, c?: Card, t?: string) {
     if (p === "study" && !d) {
       const current =
         lab.decks.find((x) => x.id === lab.last && x.cards.length) ??
@@ -233,16 +198,17 @@ function App({ lab }: { lab: Lab }) {
     setToast("")
     select(d?.id ?? deck?.id ?? 0)
     edit(c)
+    preset(t)
     modal(undefined)
     setPage(p)
     setView((v) => v + 1)
     window.scrollTo(0, 0)
   }
-  function start(d: Deck, all = false) {
+  function start(d: Deck, all = false, t?: string) {
     try {
       setSetup(all || !lab.runs[d.id])
       if (!all && lab.runs[d.id]) lab.resume(d)
-      go("study", d)
+      go("study", d, undefined, t)
     } catch (e) {
       notify(message(e))
     }
@@ -274,44 +240,39 @@ function App({ lab }: { lab: Lab }) {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (item) return
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault()
-        modal({ type: "search" })
-      }
       if (e.key === "Escape" && page === "study") go("home")
     }
     window.addEventListener("keydown", key)
     return () => window.removeEventListener("keydown", key)
   })
-  const ctx: Controller = { lab, deck, card, go, start, modal, notify, removeDeck, download }
+  const ctx: Controller = { lab, deck, card, topic, go, start, modal, notify, removeDeck, download }
   return (
     <Context.Provider value={ctx}>
-      <header className="top">
+      <header className="top deluxe">
         <button className="brand" onClick={() => go("home")}>
           <Logo />
           STACKLAB
         </button>
-        <button
-          className="searchButton"
-          aria-keyshortcuts="Control+k Meta+k"
-          onClick={() => modal({ type: "search" })}
-        >
-          <Search /> <span>Caută în colecție</span> <kbd>Ctrl K</kbd>
-        </button>
-        <div className="sync" title={lab.status}>
-          <CloudCheck />
-          <span>{lab.error ? "Nesalvat" : lab.status}</span>
+        <Finder lab={lab} go={go} />
+        <div className="top-right">
+          <div className={"sync" + (lab.error ? " unsaved" : "")} title={lab.status}>
+            <i aria-hidden="true" />
+            <span>{lab.error ? "Nesalvat" : lab.status}</span>
+          </div>
+          <button className="help" aria-label="Ajutor" onClick={() => modal({ type: "help" })}>
+            ?
+          </button>
         </div>
-        <button className="icon" aria-label="Ajutor" onClick={() => modal({ type: "help" })}>
-          <CircleHelp />
-        </button>
       </header>
       <nav aria-label="Navigare principală">
         {nav.map(([key, Icon]) => (
           <button
             key={key}
             aria-current={(page === "deck" ? "library" : page) === key ? "page" : undefined}
-            onClick={() => go(key)}
+            onClick={() => {
+              if (key === "library") libraryView.far = true
+              go(key)
+            }}
           >
             <Icon />
             {pages[key]}
@@ -336,7 +297,9 @@ function App({ lab }: { lab: Lab }) {
           {page === "home" ? (
             <Home />
           ) : page === "library" ? (
-            <Library />
+            <Suspense fallback={<p className="boot">Se deschide Atlasul…</p>}>
+              <Atlas />
+            </Suspense>
           ) : page === "deck" ? (
             <DeckView />
           ) : page === "editor" ? (

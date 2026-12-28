@@ -1,5 +1,6 @@
 import type { AxeResults } from "axe-core"
 import { test, expect } from "@playwright/test"
+import { openDeck } from "./library"
 
 const sizes = [
   [390, 844],
@@ -50,7 +51,7 @@ for (const [width, height] of sizes) {
     await capture("observator")
     await nav("Bibliotecă")
     await capture("biblioteca")
-    await page.getByText("Fundamente C++", { exact: true }).click()
+    await openDeck(page, "Fundamente C++")
     await capture("pachet")
     await page.getByText("Ce este o clasă în C++?").click()
     await page.getByRole("button", { name: "Răspuns", exact: true }).click()
@@ -63,7 +64,7 @@ for (const [width, height] of sizes) {
     }
     await capture("terminal")
     await nav("Bibliotecă")
-    await page.getByText("Referințe în C++", { exact: true }).click()
+    await openDeck(page, "Referințe în C++")
     await page.getByText("Card nou", { exact: true }).click()
     await page
       .getByRole("textbox", { name: "Întrebare" })

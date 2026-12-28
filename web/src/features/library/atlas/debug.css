@@ -1,0 +1,21 @@
+.atlas-debug {
+  position: fixed;
+  left: 8px;
+  bottom: 8px;
+  z-index: 50;
+  display: grid;
+  gap: 2px;
+  max-width: 260px;
+  padding: 8px 10px;
+  color: #d3dbe1;
+  background: #0a0d10e6;
+  border: 1px solid var(--stroke);
+  font: 12px/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+/* Deasupra barei de navigare de jos. */
+@media (max-width: 900px) {
+  .atlas-debug {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}

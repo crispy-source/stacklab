@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
+import { more, openDeck } from "./library"
 
 function button(page: Page, name: string) {
   return page.getByRole("button", { name, exact: true })
@@ -53,7 +54,7 @@ test("sesiune, reluare pe verso, tastatură și protecție la avansarea dublă",
 test("bibliotecă, editor, import și export cu metadate", async ({ page }) => {
   await open(page)
   await button(page, "Bibliotecă").click()
-  await button(page, "Elimină pachetele demonstrative").click()
+  await more(page, "Elimină pachetele demonstrative")
   await button(page, "Elimină exemplele").click()
   await page.reload()
   await expect(page.getByText("Începe cu un pachet")).toBeVisible()
@@ -89,20 +90,26 @@ test("bibliotecă, editor, import și export cu metadate", async ({ page }) => {
   await button(page, "Încheie sesiunea").click()
   await expect(page.getByText("Sesiune încheiată")).toBeVisible()
   await page.getByRole("navigation").getByText("Bibliotecă").click()
+  await page.locator(".atlas-filters > summary").click()
   await page.getByLabel("Etichetă", { exact: true }).selectOption("examen")
   await page.getByLabel("Căutare", { exact: true }).fill("referinta")
-  await expect(page.locator(".folderName")).toHaveText("Memorie")
+  await expect(page.locator(".atlas-title")).toHaveText("Memorie")
   const download = page.waitForEvent("download")
-  await button(page, "Exportă").click()
+  await more(page, "Exportă")
   const data = readFileSync(await (await download).path(), "utf8")
   const card = JSON.parse(data).decks[0].cards[0]
   expect(card.history).toEqual([])
   expect(card.difficulty).toBe("medium")
   expect(JSON.parse(data).web.records[0].steps[0].completed).toBeGreaterThan(0)
   expect(card.code).toBe("int& y = x;")
-  await button(page, "Șterge Memorie").click()
+  const remove = async () => {
+    const actions = page.locator('summary[aria-label="Acțiuni pentru Memorie"]')
+    if (!(await actions.evaluate((el) => (el.parentElement as HTMLDetailsElement).open))) await actions.click()
+    await button(page, "Șterge").click()
+  }
+  await remove()
   await button(page, "Anulează").click()
-  await button(page, "Șterge Memorie").click()
+  await remove()
   await button(page, "Șterge pachetul").click()
   const upload = (s: string) =>
     page
@@ -114,7 +121,7 @@ test("bibliotecă, editor, import și export cu metadate", async ({ page }) => {
   await button(page, "Importă JSON").click()
   await page.reload()
   await button(page, "Bibliotecă").click()
-  await button(page, "Memorie").click()
+  await openDeck(page, "Memorie")
   await expect(page.locator(".cardLine")).toContainText("#" + card.id)
   await button(page, "Șterge cardul " + card.id).click()
   await button(page, "Șterge").click()
@@ -139,8 +146,8 @@ test("terminalul modifică aceeași colecție și respinge comenzi arbitrare", a
   await expect(page.locator(".front h2")).toHaveText("Cum?")
   await page.keyboard.press("Escape")
   await page.keyboard.press("Control+k")
-  await page.getByRole("dialog").getByRole("searchbox").fill("Cum?")
-  await button(page, "Cum?").click()
+  await page.getByRole("combobox", { name: "Caută în colecție" }).fill("Cum?")
+  await page.getByRole("option").filter({ hasText: "Sisteme" }).click()
   await expect(page.getByRole("textbox", { name: "Răspuns", exact: true })).toHaveValue("Corect.")
 })
 
@@ -151,7 +158,7 @@ test("salvarea veche este migrată și sesiunile invalide nu înlocuiesc datele"
   )
   await open(page)
   await button(page, "Bibliotecă").click()
-  await expect(page.locator(".folder")).toHaveCount(8)
+  await expect(page.locator(".atlas-row")).toHaveCount(8)
   const data = JSON.parse(readFileSync("tests/integration/v1.json", "utf8"))
   data.web = { runs: { 1: { ratings: [], order: [3, 3], revealed: false } } }
   await page.locator('input[type="file"]').setInputFiles({

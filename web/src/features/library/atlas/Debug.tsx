@@ -8,13 +8,14 @@ const slow = 20 // ms
 export function summary(times: readonly number[]) {
   if (!times.length) return { frames: 0, fps: 0, median: 0, p95: 0, slow: 0 }
   const sorted = [...times].sort((a, b) => a - b)
-  const at = (share: number) => +sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))].toFixed(2)
+  const middle = sorted.length >> 1
+  const median = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
   const total = times.reduce((sum, t) => sum + t, 0)
   return {
     frames: times.length,
     fps: +((1000 * times.length) / total).toFixed(1),
-    median: at(0.5),
-    p95: at(0.95),
+    median: +median.toFixed(2),
+    p95: +sorted[Math.ceil(sorted.length * 0.95) - 1].toFixed(2),
     slow: times.filter((t) => t > slow).length,
   }
 }
@@ -39,8 +40,7 @@ export default function Debug() {
     let drawn = 0
     let request = 0
     const frame = (now: number) => {
-      // O pauză lungă înseamnă filă ascunsă, nu un cadru lent.
-      if (last && now - last < 1000) {
+      if (last) {
         times.current.push(now - last)
         if (times.current.length > keep) times.current.shift()
       }
@@ -52,7 +52,13 @@ export default function Debug() {
       request = requestAnimationFrame(frame)
     }
     request = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(request)
+    // Timpul cu fila ascunsă nu este un cadru; un blocaj cu fila vizibilă, oricât de lung, este.
+    const visibility = () => (last = 0)
+    document.addEventListener("visibilitychange", visibility)
+    return () => {
+      cancelAnimationFrame(request)
+      document.removeEventListener("visibilitychange", visibility)
+    }
   }, [])
 
   async function save() {

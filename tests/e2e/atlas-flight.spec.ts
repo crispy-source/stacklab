@@ -175,7 +175,7 @@ test("la intrarea în inspecție, panoul nu acoperă etichetele și nu le ia cli
   for (const width of [1440, 1280]) {
     await open(page, width, width === 1440 ? 900 : 800, "Containere STL")
     await page.locator('[data-piece="vector"]').click()
-    for (const time of [0, 60, 120, 150, 200, 300]) {
+    for (const time of [0, 60, 120, 170, 200, 250, 300, 320, 360, 420, 500]) {
       const blocked = await page.evaluate((at) => {
         for (const a of document.getAnimations()) {
           if (a.effect?.getComputedTiming().iterations === Infinity) continue
@@ -184,12 +184,14 @@ test("la intrarea în inspecție, panoul nu acoperă etichetele și nu le ia cli
         }
         const panel = document.querySelector(".atlas-panel")!
         const area = panel.getBoundingClientRect()
-        const shown = Number(getComputedStyle(panel).opacity) > 0
+        const { opacity, pointerEvents } = getComputedStyle(panel)
+        const active = Number(opacity) > 0 || pointerEvents !== "none"
         return [...document.querySelectorAll(".atlas-label")]
           .filter((e) => {
             const r = e.getBoundingClientRect()
             const [x, y] = [r.x + r.width / 2, r.y + r.height / 2]
-            return !e.contains(document.elementFromPoint(x, y)) || (shown && x > area.left)
+            // Dreptunghiul întreg al etichetei, nu numai centrul ei.
+            return !e.contains(document.elementFromPoint(x, y)) || (active && r.right > area.left)
           })
           .map((e) => e.getAttribute("data-piece"))
       }, time)
@@ -204,11 +206,19 @@ test("la intrarea în inspecție, panoul nu acoperă etichetele și nu le ia cli
 test("zborul scenei se termină când fila devine ascunsă", async ({ page }) => {
   await open(page, 1440, 900, "Containere STL")
   await page.locator('[data-piece="vector"]').click()
-  const flying = () => page.evaluate(() => document.querySelector(".atlas-frame")!.getAnimations().filter((a) => a.constructor === Animation).length)
-  expect(await flying()).toBe(1)
+  const flying = () =>
+    page.evaluate(
+      () =>
+        [".atlas-frame", ".atlas-panel"]
+          .flatMap((s) => document.querySelector(s)!.getAnimations())
+          .filter((a) => a.constructor === Animation).length,
+    )
+  // Scena și apariția panoului.
+  expect(await flying()).toBe(2)
   await page.evaluate(() => {
     Object.defineProperty(document, "hidden", { configurable: true, get: () => true })
     document.dispatchEvent(new Event("visibilitychange"))
   })
   await expect.poll(flying, { timeout: 200, intervals: [20] }).toBe(0)
+  await expect(page.locator(".atlas-panel")).toHaveCSS("opacity", "1")
 })

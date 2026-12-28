@@ -62,10 +62,18 @@ export const blockCorners = (slot: number) => {
 }
 
 // Traseele plăcii dinspre capete spre cip.
-export const traces = {
-  front: "M265 600L375 562L480 572",
-  back: "M1025 590L915 562L818 570",
-} as const
+export const traces: Record<"front" | "back", readonly Point[]> = {
+  front: [
+    [265, 600],
+    [375, 562],
+    [480, 572],
+  ],
+  back: [
+    [1025, 590],
+    [915, 562],
+    [818, 570],
+  ],
+}
 
 // map: noduri în cavitatea bazei, centrate în (630, 872).
 export const mapCenter: Point = [630, 872]

@@ -55,7 +55,7 @@ export type Family = {
 const rest = { x: 627, y: 627, z: 1 }
 // Apropierea în inspecție: obiectul întreg rămâne în cadru, cu toate cele trei piese.
 // MEMORY stă puțin spre stânga, ca etichetele să înceapă în dreapta sticlei și a plăcii.
-const layered = { x: 646, y: 607, z: 1.18 }
+const layered = { x: 648, y: 607, z: 1.18 }
 const tree = { x: 615, y: 595, z: 1.18 }
 const points = (s: string) => s.split(" ").map((p) => p.split(",").map(Number) as unknown as Point)
 
@@ -118,7 +118,8 @@ export const families: Family[] = [
     id: "memory",
     title: "MEMORY",
     accent: "#55d6d0",
-    // Contururile deque și map cuprind și partea completată, care se vede numai când stratul de deasupra se ridică.
+    // Contururile urmează marginea opacă a straturilor (tools/atlas/outlines.py), cu tot cu partea completată, care se
+    // vede numai când stratul de deasupra se ridică.
     layers: { vector: vectorLayer, deque: dequeLayer, map: mapLayer },
     thumb: memoryThumb,
     short: "Containere",
@@ -132,7 +133,7 @@ export const families: Family[] = [
         concepts: ["containers"],
         text: "Un vector ține elementele unul după altul în memorie, de aceea ajungi direct la oricare dintre ele după index.",
         code: "std::vector<int> v(3, 0);\nv[1] = 7;  // 0, 7, 0",
-        outline: points("133,265 160,250 690,100 1110,262 1120,278 1118,335 642,514 600,512 135,332"),
+        outline: points("128,269 144,256 181,244 670,99 690,97 1096,254 1109,260 1124,274 1124,282 1119,331 1109,344 1101,348 844,442 840,446 781,466 761,476 756,475 688,502 628,520 610,520 592,514 587,515 566,504 552,501 491,475 471,470 388,434 145,342 128,326"),
         anchor: [1045, 290],
         label: [1216, 290],
         align: "start",
@@ -147,7 +148,7 @@ export const families: Family[] = [
         concepts: ["containers"],
         text: "Un deque este o coadă cu două capete: poți adăuga și scoate elemente eficient atât la început, cât și la sfârșit.",
         code: "std::deque<int> d;\nd.push_back(4);\nd.push_front(2);  // 2, 4",
-        outline: points("138,552 505,396 595,432 640,433 735,400 1115,552 1115,598 655,815 610,815 138,592"),
+        outline: points("135,553 142,544 155,537 395,437 401,436 403,439 406,431 504,393 610,433 641,430 738,396 842,436 844,441 882,454 1099,544 1107,548 1118,560 1118,568 1113,595 1108,602 908,694 894,701 893,705 890,704 833,730 820,739 812,740 779,755 776,759 767,760 717,785 714,784 713,787 712,785 655,814 637,819 621,819 608,815 605,811 601,812 600,809 570,795 501,764 493,763 486,757 477,756 468,749 452,744 451,741 445,741 421,728 420,730 417,726 411,726 410,723 357,701 347,693 157,608 143,601 135,593"),
         anchor: [1045, 565],
         label: [1216, 565],
         align: "start",
@@ -162,7 +163,7 @@ export const families: Family[] = [
         concepts: ["containers"],
         text: "Un map asociază fiecărei chei o valoare și ține cheile ordonate. O cheie apare o singură dată, deci a doua operație modifică valoarea existentă.",
         code: "std::map<int, int> m;\nm[7] = 10;\nm[7] += 2;  // m[7] este 12",
-        outline: points("130,800 452,658 640,736 828,658 1120,805 1120,878 660,1122 612,1122 130,882"),
+        outline: points("128,805 145,787 161,778 354,694 444,651 521,686 527,689 528,693 532,691 612,728 624,731 649,729 810,654 897,699 1098,783 1124,806 1124,819 1119,870 1106,886 765,1069 653,1124 624,1122 595,1111 148,895 128,877"),
         anchor: [1045, 825],
         label: [1216, 825],
         align: "start",

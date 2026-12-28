@@ -24,7 +24,7 @@ export function demonstration(piece: string, demos: Demos, still: boolean): Demo
     return {
       panel: <VectorPanel demos={demos} />,
       art: (least) => <VectorArt demos={demos} still={still} font={Math.max(28, least)} minor={minor(least)} />,
-      hits: <VectorHits demos={demos} />,
+      hits: <VectorHits demos={demos} still={still} />,
     }
   if (piece === "deque")
     return {

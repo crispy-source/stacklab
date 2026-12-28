@@ -1,6 +1,6 @@
 // Navigarea directă între componente, sincronizarea marcajelor și defectele corectate în V2.2.
 import { readFileSync } from "node:fs"
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
 
 type Piece = [id: string, name: string, x: number, y: number]
 // Puncte în interiorul pieselor și dreptunghiurile conturilor, în coordonatele ilustrației.

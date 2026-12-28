@@ -1,5 +1,5 @@
 // Mișcarea MEMORY (SPEC-ATLAS-MEMORY, secțiunea 4): straturile, depărtarea, parallaxul și etichetele.
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
 
 const ids = ["vector", "deque", "map"] as const
 type Id = (typeof ids)[number]

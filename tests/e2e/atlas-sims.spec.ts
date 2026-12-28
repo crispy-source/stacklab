@@ -1,5 +1,5 @@
 // Demonstrațiile CORE, LOGIC și NEXUS: logica pură și prezența lor în inspecție.
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./fixtures"
 import { sims } from "../../web/src/features/library/atlas/sims/model"
 
 function play(id: string, ...actions: string[]) {

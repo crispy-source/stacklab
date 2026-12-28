@@ -1,7 +1,7 @@
 // Planșele pentru reviewerul vizual: înainte/după, mobil, toate componentele și cadre din tranziții.
 // ATLAS_BEFORE=1 salvează starea de plecare în references/v22-before/ în loc să compună planșele.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 const before = !!process.env.ATLAS_BEFORE;
 const beforeDir = "references/v22-before";

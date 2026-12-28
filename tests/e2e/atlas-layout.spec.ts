@@ -1,5 +1,6 @@
 // Structura în trei coloane (SPEC-ATLAS-MEMORY, secțiunea 2): banda de pachete, scena și panoul.
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
+import { approach } from "./fixtures"
 
 // Titlul complet, ce se vede în banda îngustă și prima componentă.
 const chapters = [
@@ -63,7 +64,7 @@ for (const [width, height] of [
       await expect(pack(page, title)).toContainText(short)
     }
     await expect(page.locator(".atlas-link")).toHaveCount(0)
-    await expect(page.getByRole("button", { name: "Exersează" })).toHaveCSS("background-color", "rgb(233, 236, 234)")
+    await expect(page.getByRole("button", { name: "Exersează" })).toHaveCSS("color", "rgb(227, 237, 242)")
     for (const { title, first } of chapters.slice(1)) {
       await pack(page, title).click()
       await ready(page)
@@ -183,6 +184,7 @@ test("din inspecție, un pachet parțial rămâne inspectat, iar unul fără art
   await page.getByRole("textbox", { name: "Titlu" }).fill("Notițele mele")
   await page.getByRole("button", { name: "Creează pachet" }).click()
   await page.getByRole("navigation").getByText("Bibliotecă").click()
+  await approach(page)
   await ready(page)
   await label(page, "clase").click()
 

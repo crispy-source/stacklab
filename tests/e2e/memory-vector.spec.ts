@@ -1,6 +1,6 @@
 // Demonstrația vector din artefact și din panou (SPEC-ATLAS-MEMORY, secțiunea 6).
 import type { AxeResults } from "axe-core"
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
 import { blockOrigin, slotCorners, type Point } from "../../web/src/features/library/atlas/memory/geometry"
 import { show, vectorPushBack, vectorStart } from "../../web/src/features/library/atlas/memory/model"
 

@@ -1,5 +1,5 @@
 // Geometria, etichetele și apropierea (SPEC-ATLAS-MEMORY, secțiunea 3).
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
 import { labelHeights } from "../../web/src/features/library/atlas/labels"
 
 type Piece = [id: string, name: string, hint: string]

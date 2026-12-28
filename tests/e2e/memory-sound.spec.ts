@@ -1,5 +1,6 @@
 // Sunetele MEMORY (SPEC-ATLAS-MEMORY, secțiunea 7): randare, gesturi, limite, comenzi și ciclul de viață.
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
+import { approach } from "./fixtures"
 import type { durations, output, SoundName, sounds } from "../../web/src/features/library/atlas/memory/sound"
 import { button, label, panel, press, ready, result, tab } from "./memory-page"
 
@@ -369,6 +370,7 @@ test("contextul se suspendă la mut și la pagină ascunsă și se închide la i
 
   // La revenire, primul gest creează alt context.
   await page.getByRole("navigation").getByText("Bibliotecă").click()
+  await approach(page)
   await ready(page)
   await choose(page, "Containere STL")
   expect(await contexts(page)).toBe(1)

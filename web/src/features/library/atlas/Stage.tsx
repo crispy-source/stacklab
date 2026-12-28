@@ -1,8 +1,9 @@
 // Artefactul: ilustrația aprobată, piesele ei, zonele de clic și etichetele.
 // Camera și depărtarea pieselor sunt proprietăți CSS înregistrate; numai ele au tranziție. Imaginea, contururile,
 // ancorele și liniile se calculează din aceleași valori interpolate, deci rămân lipite și la întreruperi.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react"
 import { labelHeights } from "./labels"
+import type { Demonstration } from "./memory/demo"
 import type { Family, Piece, Point } from "./pieces"
 
 const pct = (n: number) => +(n / 12.54).toFixed(3) + "%"
@@ -180,7 +181,18 @@ function Stars({ selected }: { selected?: string }) {
   )
 }
 
-function Art({ family, selected, boosted }: { family: Family; selected?: Piece; boosted: boolean }) {
+function Art({
+  family,
+  selected,
+  boosted,
+  drawing,
+}: {
+  family: Family
+  selected?: Piece
+  boosted: boolean
+  // Desenul demonstrației piesei alese.
+  drawing?: ReactNode
+}) {
   const [state, set] = useState<"loading" | "ready" | "failed">("loading")
   // Cu straturi, ilustrația este gata numai după ce au sosit toate.
   const arrived = useRef(0)
@@ -238,7 +250,9 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
                       </div>
                     )}
                     {/* Locul demonstrațiilor: desenul se mută odată cu stratul. */}
-                    <svg className={"atlas-demo demo-" + p.id} viewBox="0 0 1254 1254" aria-hidden="true" />
+                    <svg className={"atlas-demo demo-" + p.id} viewBox="0 0 1254 1254" aria-hidden="true">
+                      {selected?.id === p.id && drawing}
+                    </svg>
                   </div>
                 </div>
               ))}
@@ -365,6 +379,8 @@ export function Stage({
   boosted,
   still,
   select,
+  demo,
+  children,
 }: {
   family: Family
   pieces: Piece[]
@@ -375,6 +391,9 @@ export function Stage({
   // Mișcare oprită, redusă sau pagină ascunsă: fără parallax.
   still?: boolean
   select: (piece: Piece) => void
+  demo?: Demonstration
+  // Stă imediat sub artefact, înaintea etichetelor (comenzile demonstrației pe mobil).
+  children?: ReactNode
 }) {
   const [hot, point] = useState("")
   const [failed, fail] = useState(false)
@@ -386,6 +405,8 @@ export function Stage({
   const [frame, size] = useSize()
   useLook(frame, family.id === "memory" && !still)
   const unit = size.side / 1254
+  // Textul din desen rămâne de cel puțin 12 px și în scenele mici; 1,2 este camera înmulțită cu scala stratului.
+  const font = unit ? Math.max(34, Math.ceil(12.5 / (unit * 1.2))) : 34
   // CORE are etichetele în rând, deasupra obiectului; celelalte familii, într-o coloană în dreapta.
   const column = family.id !== "core"
   // În MEMORY, imaginea depășește pătratul (.atlas-viewport din atlas.css); zonele de clic au aceeași margine.
@@ -444,7 +465,7 @@ export function Stage({
       onErrorCapture={() => fail(true)}
     >
       <div className="atlas-square">
-        <Art family={family} selected={selected} boosted={!!boosted} />
+        <Art family={family} selected={selected} boosted={!!boosted} drawing={demo?.art(font)} />
         {failed && <p className="atlas-broken">Ilustrația nu s-a putut încărca. Etichetele rămân utilizabile.</p>}
         <svg className="atlas-map" viewBox="0 0 1254 1254" aria-hidden="true">
           {/* Fără CORE, imaginea este decupată la pătratul scenei; zonele de clic au aceleași limite. */}
@@ -478,6 +499,7 @@ export function Stage({
                   <g className={"atlas-bob bob-" + p.id}>
                     <g className="atlas-zone" style={slide(p.id, selected?.id)}>
                       <polygon data-zone={p.id} points={p.outline.join(" ")} onClick={() => select(p)} {...hover(p.id)} />
+                      {selected?.id === p.id && demo?.hits}
                     </g>
                   </g>
                 </g>
@@ -523,6 +545,7 @@ export function Stage({
           </div>
         )}
       </div>
+      {children}
       <ol className="atlas-labels">
         {pieces.map((p, i) => (
           <li key={p.id}>

@@ -1,5 +1,5 @@
 // Demonstrația map din artefact și din panou, și păstrarea stărilor între cele trei componente MEMORY.
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
 import {
   mapAccess,
   mapAssign,

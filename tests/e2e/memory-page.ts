@@ -1,6 +1,6 @@
 // Pași comuni pentru testele demonstrațiilor deque și map.
 import type { AxeResults } from "axe-core"
-import { expect, type Page } from "@playwright/test"
+import { expect, type Page } from "./fixtures"
 
 export const ready = (page: Page) => expect(page.locator(".atlas-viewport")).toHaveAttribute("data-state", "ready")
 export const label = (page: Page, id: string) => page.locator(`[data-piece="${id}"]`)

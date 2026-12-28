@@ -1,0 +1,222 @@
+/* Vederea de ansamblu: artefactele plutesc în două rânduri, cu colecțiile ca sateliți dedesubt. */
+.atlas-far {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+}
+.atlas .atlas-far ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.atlas .atlas-worlds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+.atlas-worlds li {
+  animation: atlas-float 9s ease-in-out infinite;
+}
+.atlas-worlds li:nth-child(2) {
+  animation-delay: -2.2s;
+}
+.atlas-worlds li:nth-child(3) {
+  animation-delay: -4.5s;
+}
+.atlas-worlds li:nth-child(4) {
+  animation-delay: -6.7s;
+}
+@keyframes atlas-float {
+  50% {
+    translate: 0 -7px;
+  }
+}
+.atlas-far button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.atlas-world {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  transition:
+    scale 0.3s,
+    opacity 0.3s;
+}
+.atlas-globe {
+  position: relative;
+  width: min(100%, calc((var(--h) - 250px) / 2));
+  aspect-ratio: 1;
+  margin-bottom: 4px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--family) 22%, transparent), transparent);
+  transition: filter 0.3s;
+}
+.atlas-globe img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.atlas-world strong {
+  font: 700 15px var(--mono);
+  letter-spacing: 4px;
+  color: var(--family);
+}
+.atlas-worlds:has(button:hover, button:focus-visible) .atlas-world {
+  opacity: 0.5;
+}
+.atlas-worlds .atlas-world:hover,
+.atlas-worlds .atlas-world:focus-visible {
+  opacity: 1;
+  scale: 1.07;
+}
+.atlas-world:hover .atlas-globe,
+.atlas-world:focus-visible .atlas-globe {
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--family) 55%, transparent));
+}
+.atlas .atlas-moons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.atlas-moons button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 16px 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--family) 30%, transparent);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.atlas-moons button:hover {
+  background: color-mix(in srgb, var(--family) 12%, transparent);
+}
+.atlas-moons img {
+  width: 36px;
+  height: 36px;
+}
+.atlas-moons strong {
+  font: 600 11px var(--mono);
+  letter-spacing: 2px;
+  color: var(--family);
+}
+.atlas.far .atlas-stage {
+  --band: 0px;
+}
+@media (max-width: 900px) {
+  .atlas-far {
+    height: auto;
+  }
+  .atlas-globe {
+    width: 100%;
+  }
+  .atlas-world > span:last-child {
+    text-align: center;
+  }
+}
+
+/* Alb temperat: textul și butoanele principale iau nuanța fundalului; capitolele rămân albe. */
+.atlas {
+  --ink: #c6d3dc;
+  color: var(--ink);
+}
+.atlas .atlas-row {
+  color: #f4f7f6;
+}
+.atlas h1 {
+  font-weight: 800;
+}
+.atlas .primary,
+.atlas .primary:enabled:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 20%, #141a20), #12171d);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: #e3edf2;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.atlas .primary:enabled:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+/* Filtrele: o carcasă de microcip, pe două coloane, cu pini pe laturi. Stă în flux, deci nu acoperă nimic. */
+.atlas-filters[open] > div {
+  position: relative;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 4px 9px 0;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, #2a333d);
+  border-radius: 12px;
+  background:
+    radial-gradient(#ffffff0a 1px, transparent 1.5px) 0 0 / 12px 12px,
+    linear-gradient(160deg, #141b22, #0d1116);
+}
+.atlas-filters[open] > div::before,
+.atlas-filters[open] > div::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: 8px;
+  background: repeating-linear-gradient(color-mix(in srgb, var(--accent) 55%, transparent) 0 3px, transparent 3px 11px);
+}
+.atlas-filters[open] > div::before {
+  right: 100%;
+}
+.atlas-filters[open] > div::after {
+  left: 100%;
+}
+.atlas-filters select {
+  appearance: none;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 22px 0 10px;
+  border: 1px solid #ffffff14;
+  border-radius: 7px;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%) right 12px center / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--accent) 50%) right 7px center / 5px 5px no-repeat,
+    #090d11;
+  color: var(--ink);
+  font: 500 12px var(--head);
+  text-overflow: ellipsis;
+}
+.atlas-filters select:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.atlas-filters > div > select:nth-of-type(3),
+.atlas-filters .criteria {
+  grid-column: 1 / -1;
+}
+.atlas-filters .criteria summary {
+  min-height: 32px;
+  font: 600 10.5px var(--mono);
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.atlas-filters .criteria > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.atlas-filters .criteria label {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font: 500 10px var(--mono);
+  color: var(--muted);
+}
+.atlas-filters .criteria label:first-child,
+.atlas-filters .criteria label:nth-child(4) {
+  grid-column: 1 / -1;
+}

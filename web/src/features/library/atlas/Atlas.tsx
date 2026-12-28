@@ -28,7 +28,10 @@ import { SoundControl, useSound } from "./memory/SoundControl"
 import { useDemos } from "./memory/useDemos"
 import { simulation, useSims } from "./sims/Sim"
 import "./atlas.css"
+import { Overview } from "./Overview"
+import { libraryView } from "../../../components/library-view"
 import "./fx.css"
+import "./far.css"
 
 // Se încarcă numai cu ?atlas&debug.
 const Debug = lazy(() => import("./Debug"))
@@ -157,6 +160,12 @@ export default function Atlas() {
   const [bare, strip] = useState(false)
   const [link, connect] = useState("")
   const root = useRef<HTMLDivElement>(null)
+  // La intrarea în Bibliotecă se văd toate artefactele; alegerea unui pachet apropie camera.
+  const [far, set] = useState(libraryView.far)
+  const retreat = (value: boolean) => set((libraryView.far = value))
+  const zooming = useRef(false)
+  const [, settle] = useState(0)
+  const approach = useRef<DOMRect>(undefined)
   const origin = useRef("")
 
   const { list, narrowed } = collection
@@ -167,6 +176,8 @@ export default function Atlas() {
   const number = (d: Deck) => String(numbered.indexOf(d) + 1).padStart(2, "0")
 
   const opened = !!open
+  // Fără capitole demonstrative nu există ansamblu.
+  const overview = far && !open && lab.decks.some((d) => !!chapterOf(d))
   const was = useRef(false)
   // Derularea și focusul au loc înainte ca zborul să măsoare poziția finală.
   useLayoutEffect(() => {
@@ -187,6 +198,41 @@ export default function Atlas() {
   const sims = useSims(opened, () => view && sound.play(voices[view.family.id][1]))
   const narrow = useMedia(narrowQuery)
   const demo = open && (demonstration(open.id, demos, motion.quiet || motion.hidden) ?? simulation(open.id, sims))
+
+  function near(d: Deck, from?: DOMRect) {
+    approach.current = from
+    remembered = d.id
+    pick(d.id)
+    // Un pachet ascuns de căutare sau de filtre nu ar putea rămâne ales.
+    if (!list.includes(d)) collection.reset()
+    retreat(false)
+    unfold(false)
+  }
+  // Apropierea pornește din locul și mărimea artefactului ales în ansamblu.
+  useLayoutEffect(() => {
+    const start = approach.current
+    const target = root.current?.querySelector<HTMLElement>(".atlas-frame")
+    approach.current = undefined
+    if (!start || !target || motion.quiet) return
+    zooming.current = true
+    const end = target.getBoundingClientRect()
+    const scale = start.width / end.width
+    const zoom = target.animate(
+      [
+        { transformOrigin: "0 0", transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${scale})`, opacity: 0.4 },
+        { transformOrigin: "0 0", transform: "none", opacity: 1 },
+      ],
+      { ...glide, duration: 700 },
+    )
+    // Linia din cuprins se măsoară abia după ce artefactul a ajuns la locul lui.
+    connect("")
+    const done = () => {
+      zooming.current = false
+      settle((n) => n + 1)
+    }
+    zoom.onfinish = done
+    zoom.oncancel = done
+  }, [far])
 
   function select(p: Piece) {
     // Reselectarea piesei active aduce doar panoul înapoi, dacă era ascuns.
@@ -256,7 +302,7 @@ export default function Atlas() {
     const row = box?.querySelector('.atlas-row[aria-current="true"]')
     const square = box?.querySelector(".atlas-square")
     // Cât zboară scena nu există un capăt stabil; la aterizare componenta se redesenează și linia revine.
-    if (opened || flight.flying() || !box || !row || !square || !view) return connect("")
+    if (overview || opened || zooming.current || flight.flying() || !box || !row || !square || !view) return connect("")
     const base = box.getBoundingClientRect()
     const from = row.getBoundingClientRect()
     const to = square.getBoundingClientRect()
@@ -291,7 +337,7 @@ export default function Atlas() {
       ref={root}
       onClick={background}
       className={
-        "atlas" + (open ? " inspecting" : "") + (open && bare ? " bare" : "") + (motion.quiet ? " quiet" : "") + (motion.hidden ? " paused" : "")
+        "atlas" + (overview ? " far" : "") + (open ? " inspecting" : "") + (open && bare ? " bare" : "") + (motion.quiet ? " quiet" : "") + (motion.hidden ? " paused" : "")
       }
       style={{ "--accent": view?.family.accent ?? "#bef264" } as CSSProperties}
     >
@@ -376,8 +422,9 @@ export default function Atlas() {
                           <button
                             className={"atlas-row" + (own ? " chapter" : "")}
                             style={own && ({ "--family": own.accent } as CSSProperties)}
-                            aria-current={d === deck}
+                            aria-current={!overview && d === deck}
                             onClick={() => {
+                              if (overview) return near(d)
                               remembered = d.id
                               flight.hold()
                               pick(d.id)
@@ -442,7 +489,7 @@ export default function Atlas() {
       </section>
       {deck ? (
         <section className="atlas-stage" aria-label={"Artefactul pachetului " + deck.title}>
-          {view && <SoundControl sound={sound} />}
+          {view && !overview && <SoundControl sound={sound} />}
           {view && (
             <button
               className="atlas-motion"
@@ -454,7 +501,9 @@ export default function Atlas() {
               {motion.quiet ? <Play className="lucide" /> : <Pause className="lucide" />}
             </button>
           )}
-          {view ? (
+          {overview ? (
+            <Overview decks={lab.decks} open={near} />
+          ) : view ? (
             <Stage
               key={view.family.id}
               family={view.family}
@@ -485,7 +534,7 @@ export default function Atlas() {
               )}
             </div>
           )}
-          {!open && (
+          {!open && !overview && (
             <div className="atlas-legend">
               <div>
                 <p className="atlas-eyebrow">
@@ -512,6 +561,11 @@ export default function Atlas() {
                 <button className="link" onClick={() => go("deck", deck)}>
                   Vezi cardurile
                 </button>
+                {lab.decks.some((d) => !!chapterOf(d)) && (
+                  <button className="link" onClick={() => retreat(true)}>
+                    Toate artefactele
+                  </button>
+                )}
                 <details key={deck.id}>
                   <summary aria-label={"Acțiuni pentru " + deck.title}>
                     <Ellipsis className="lucide" />

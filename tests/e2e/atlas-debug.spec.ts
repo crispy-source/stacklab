@@ -1,5 +1,5 @@
 // Inspectorul de performanță (SPEC-ATLAS-MEMORY, secțiunea 8): numai cu ?atlas&debug.
-import { test, expect } from "@playwright/test"
+import { test, expect } from "./fixtures"
 
 test("fără debug, inspectorul nu se încarcă; cu debug, măsoară și copiază JSON", async ({ page }) => {
   const loaded: string[] = []

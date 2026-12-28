@@ -1,5 +1,5 @@
 // Demonstrația deque din artefact și din panou (SPEC-ATLAS-MEMORY, secțiunile 5 și 6).
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
 import { cellCorners } from "../../web/src/features/library/atlas/memory/geometry"
 import {
   dequeBlocks,

@@ -1,5 +1,5 @@
 // Intrarea și ieșirea din inspecție: scena pleacă din locul în care se vede, cu tot cu marcajele ei.
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
 
 const families = [
   { title: "Fundamente C++", pieces: ["tipuri", "clase", "referinte"] },

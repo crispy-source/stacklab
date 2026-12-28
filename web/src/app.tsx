@@ -17,6 +17,7 @@ import { initialize, splitTags, type Lab, type Deck, type Card } from "./service
 import { Context, useLab, pages, message, type Overlay, type Page, type Controller } from "./context"
 import { Logo } from "./components/art"
 import { Search as Finder } from "./components/search"
+import { libraryView } from "./components/library-view"
 import { Home } from "./features/dashboard/home"
 import { DeckView } from "./features/library/library"
 import { Study } from "./features/study/study"
@@ -268,7 +269,10 @@ function App({ lab }: { lab: Lab }) {
           <button
             key={key}
             aria-current={(page === "deck" ? "library" : page) === key ? "page" : undefined}
-            onClick={() => go(key)}
+            onClick={() => {
+              if (key === "library") libraryView.far = true
+              go(key)
+            }}
           >
             <Icon />
             {pages[key]}

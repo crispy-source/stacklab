@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import type { AxeResults } from "axe-core"
-import { test, expect, type Page } from "@playwright/test"
+import { test, expect, type Page } from "./fixtures"
+import { approach } from "./fixtures"
 
 const desktop = { width: 1440, height: 900 }
 const mobile = { width: 390, height: 844 }
@@ -232,6 +233,7 @@ test("a trece la 1000 MHz, b rămâne 800, iar resetarea și navigarea nu pierd 
   for (let i = 0; i < 2; i++) {
     await page.getByRole("navigation").getByText("Observator").click()
     await page.getByRole("navigation").getByText("Bibliotecă").click()
+    await approach(page)
     await expect(page.locator(".atlas-totals")).toHaveText("7 pachete · 340 de carduri")
   }
   await page.reload()
@@ -294,10 +296,10 @@ test("ilustrațiile sunt cele aprobate și se încarcă doar familia deschisă",
     if (name) images.set(name, r.body())
   })
   await open(page)
-  expect([...images.keys()]).toEqual(["core"])
+  // Vederea de ansamblu arată toate artefactele, deci toate se cer de la intrare.
+  await expect.poll(() => [...images.keys()].sort()).toEqual(["core", "deque", "logic", "map", "nexus", "vector"])
   await choose(page, families[1].title)
   await ready(page)
-  expect([...images.keys()].sort()).toEqual(["core", "deque", "map", "vector"])
   for (const family of families.slice(2)) {
     await choose(page, family.title)
     await ready(page)
@@ -362,6 +364,7 @@ test("conceptul comun containerelor: nivel, pregătire și filtrul de carduri", 
   await expect(page.getByRole("combobox", { name: "Temă" })).toHaveValue("Containere")
   await expect(page.getByRole("button", { name: "Pornește sesiunea" })).toBeEnabled()
   await page.getByRole("navigation").getByText("Bibliotecă").click()
+  await page.locator(".atlas-world", { hasText: "MEMORY" }).click({ force: true })
   await label(page, "map").click()
   await page.getByRole("button", { name: "Vezi cardurile conceptului" }).click()
   await expect(page.getByText("Filtre pentru exerciții · active")).toBeVisible()
@@ -413,6 +416,7 @@ test("pachetul personal are stare neutră și poate fi editat", async ({ page })
   await page.getByRole("textbox", { name: "Titlu" }).fill("Notițele mele")
   await page.getByRole("button", { name: "Creează pachet" }).click()
   await page.getByRole("navigation").getByText("Bibliotecă").click()
+  await approach(page)
   await choose(page, "Notițele mele")
   await expect(page.getByText("Pachet gol.", { exact: false })).toBeVisible()
   await expect(page.locator(".atlas-viewport")).toHaveCount(0)

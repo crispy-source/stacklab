@@ -64,7 +64,7 @@ test.skip(
   ({ browserName }) => browserName !== "chromium",
   "planșele se fac o singură dată",
 );
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: 120_000 });
 
 async function ready(page: Page) {
   await expect(page.locator(".atlas-viewport")).toHaveAttribute(
@@ -199,10 +199,7 @@ test("planșă mobil: general și inspecție", async ({ page }) => {
   await sheet(page, "5-mobil", "Mobil 390 px, DUPĂ", 4, 390, cells.flat());
 });
 
-for (const [number, pair] of [
-  [6, families.slice(0, 2)],
-  [7, families.slice(2)],
-] as const) {
+for (const [number, pair] of [[6, families]] as const) {
   test(`planșă tranziții ${number}`, async ({ page }) => {
     test.skip(before, "doar după");
     const cells: [string, Buffer][] = [];
@@ -238,7 +235,7 @@ for (const [number, pair] of [
     }
     await sheet(
       page,
-      `${number}-tranzitii-${pair[0].id}-${pair[1].id}`,
+      `${number}-tranzitii`,
       "Tranziție directă între componente, DUPĂ (cadre secvențiale)",
       4,
       640,
@@ -246,6 +243,43 @@ for (const [number, pair] of [
     );
   });
 }
+
+test("planșă cu demonstrațiile MEMORY", async ({ page }) => {
+  test.skip(before, "doar după");
+  const memory = families[1];
+  const cells: [string, Buffer][] = [];
+  const press = async (names: string[]) => {
+    for (const name of names)
+      await page
+        .locator(".atlas-demo-panel")
+        .getByRole("button", { name, exact: true })
+        .click();
+  };
+  const times = (n: number, name: string) => Array<string>(n).fill(name);
+  for (const [size, where] of [
+    [desktop, "1440"],
+    [mobile, "390"],
+  ] as const) {
+    await overview(page, memory, size);
+    await inspect(page, "vector");
+    await press(times(5, "push_back"));
+    cells.push([`${where} · vector după 5 push_back`, await capture(page)]);
+    await page.locator('button[data-piece="deque"]').click();
+    await press([...times(3, "push_front"), "push_back"]);
+    cells.push([`${where} · deque`, await capture(page)]);
+    await page.locator('button[data-piece="map"]').click();
+    await press(["m.insert({3, 30})", "m.find(3)"]);
+    cells.push([`${where} · map după find`, await capture(page)]);
+  }
+  await sheet(
+    page,
+    "7-memory-demonstratii",
+    "MEMORY: demonstrațiile interactive, după operații",
+    3,
+    640,
+    cells,
+  );
+});
 
 test("planșă cu toate cele 12 inspecții", async ({ page }) => {
   test.skip(before, "doar după");

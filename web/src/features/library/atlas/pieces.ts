@@ -12,6 +12,9 @@ import coreThumb from "../../../../public/assets/families/core-t3.webp"
 import memoryThumb from "../../../../public/assets/families/memory-t3.webp"
 import logicThumb from "../../../../public/assets/families/logic-t3.webp"
 import nexusThumb from "../../../../public/assets/families/nexus-t3.webp"
+import bacThumb from "../../../assets/atlas/badges/bac.svg"
+import admitereThumb from "../../../assets/atlas/badges/admitere.svg"
+import aprofundareThumb from "../../../assets/atlas/badges/aprofundare.svg"
 import { basePacks, catalog, samples } from "../../../../../content/samples"
 import { topics, type Topic } from "../../../../../content/exercise"
 import type { Card, Deck } from "../../../services/model"
@@ -293,6 +296,24 @@ export function chapterOf(d: Deck) {
   const i = sampleIndex(d)
   if (i < 0 || i >= basePacks.length) return
   return { family: families[i], short: d.title === samples[i].title ? families[i].short : d.title }
+}
+
+// Colecțiile nu au capitol, dar au aceeași insignă în liste. Ordinea este cea din content/samples.ts.
+const collections = [
+  { title: "BAC", short: "Informatică", accent: "#ff7a90", thumb: bacThumb },
+  { title: "ADMITERE", short: "Informatică", accent: "#6db3ff", thumb: admitereThumb },
+  { title: "DEEP", short: "Aprofundare C++", accent: "#f0e6c8", thumb: aprofundareThumb },
+]
+
+export function badgeOf(d: Deck) {
+  const chapter = chapterOf(d)
+  if (chapter) {
+    const { title, accent, thumb } = chapter.family
+    return { title, accent, thumb, short: chapter.short }
+  }
+  const i = sampleIndex(d)
+  const own = collections[i - basePacks.length]
+  return own && { ...own, short: d.title === samples[i].title ? own.short : d.title }
 }
 
 export const conceptCards =(d: Deck, concept: Topic) => eligible(d, { topic: topics[concept][0] })

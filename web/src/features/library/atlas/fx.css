@@ -258,3 +258,8 @@
 .atlas-tools .search input {
   font-size: 13.5px;
 }
+
+/* CORE are etichetele sus, unde ar sta glisorul: rămâne doar mutul, iar volumul se reglează din celelalte familii. */
+.atlas-stage:has(.family-core) .atlas-sound input {
+  display: none;
+}

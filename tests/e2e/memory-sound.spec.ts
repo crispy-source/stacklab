@@ -122,9 +122,11 @@ test("fiecare sunet randat are semnal, vârf mic, durata din specificație și s
     )
     return { measured, apart }
   })
-  expect(report.measured.map((m) => m.name)).toEqual(["select", "insert", "remove", "access", "reallocate"])
+  expect(report.measured.map((m) => m.name).sort()).toEqual(
+    ["access", "chip", "chipStep", "insert", "reallocate", "remove", "sap", "sapStep", "select", "star", "starStep"],
+  )
   for (const m of report.measured) {
-    const limit = m.name === "reallocate" ? 0.52 : 0.26
+    const limit = { reallocate: 0.52, sap: 0.55, star: 0.75, starStep: 0.4 }[m.name as string] ?? 0.26
     expect(m.finite, m.name).toBe(true)
     expect(m.peak, m.name).toBeGreaterThan(0.05)
     expect(m.peak, m.name).toBeLessThanOrEqual(0.5)
@@ -137,7 +139,7 @@ test("fiecare sunet randat are semnal, vârf mic, durata din specificație și s
     expect(m.after, m.name).toBeLessThan(0.001)
     expect(m.attack, m.name).toBeLessThan(0.25)
   }
-  expect(report.apart).toHaveLength(10)
+  expect(report.apart).toHaveLength(55)
   for (const difference of report.apart) expect(difference).toBeGreaterThan(0.3)
 })
 
@@ -148,33 +150,33 @@ test("fără ?debug nu se expune nimic global", async ({ page }) => {
   expect(await page.evaluate(() => "atlasSound" in window)).toBe(false)
 })
 
-test("AudioContext apare numai la primul gest pe artefact sau pe comenzi, iar controlul numai la MEMORY", async ({
+test("AudioContext apare numai la primul gest pe artefact sau pe comenzi, iar controlul apare la toate familiile", async ({
   page,
 }) => {
   await trace(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto("./?atlas")
   await ready(page)
-  await expect(page.locator(".atlas-sound")).toHaveCount(0)
+  await expect(mute(page)).toBeVisible()
   await page.getByRole("button", { name: "Oprește mișcarea" }).click()
-  // Alte familii: nici control, nici sunet la selectarea componentelor.
+  expect(await contexts(page)).toBe(0)
+  // Fiecare familie are controlul și sună la selectare, într-un singur context.
   for (const [title, piece] of [
     ["Fundamente C++", "clase"],
     ["Iteratori și algoritmi", "cautare"],
     ["Complexitate și dispatch", "on"],
   ]) {
     await choose(page, title)
-    await expect(page.locator(".atlas-sound")).toHaveCount(0)
+    await expect(mute(page)).toBeVisible()
     await label(page, piece).click()
     await expect(page.locator(".atlas-head")).toBeVisible()
+    await expect.poll(() => contexts(page)).toBe(1)
     await page.keyboard.press("Escape")
     await expect(page.locator(".atlas-head")).toHaveCount(0)
   }
   await choose(page, "Containere STL")
   await expect(mute(page)).toBeVisible()
   await label(page, "vector").hover()
-  expect(await contexts(page)).toBe(0)
-
   await label(page, "vector").click()
   await expect.poll(() => contexts(page)).toBe(1)
   await button(page, "vector", "push_back").click()

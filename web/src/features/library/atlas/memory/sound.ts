@@ -1,7 +1,18 @@
-// Sunetele MEMORY (SPEC-ATLAS-MEMORY, secțiunea 7): Web Audio procedural, fără fișiere.
+// Sunetele Atlasului: Web Audio procedural, fără fișiere. MEMORY: SPEC-ATLAS-MEMORY, secțiunea 7.
 import type { Step } from "./model"
 
-export type SoundName = "select" | "insert" | "remove" | "access" | "reallocate"
+export type SoundName =
+  | "select"
+  | "insert"
+  | "remove"
+  | "access"
+  | "reallocate"
+  | "chip"
+  | "chipStep"
+  | "sap"
+  | "sapStep"
+  | "star"
+  | "starStep"
 export type Sound = (context: BaseAudioContext, destination: AudioNode, when: number) => void
 
 // Durata fiecărui sunet, în secunde; ultimele cel puțin 18 ms sunt liniște.
@@ -11,6 +22,12 @@ export const durations: Record<SoundName, number> = {
   remove: 0.16,
   access: 0.1,
   reallocate: 0.48,
+  chip: 0.22,
+  chipStep: 0.11,
+  sap: 0.52,
+  sapStep: 0.18,
+  star: 0.75,
+  starStep: 0.38,
 }
 
 // Atac liniar de 3 ms, stingere exponențială și zero exact la capăt: fără clicuri.
@@ -69,7 +86,66 @@ function noise(
   source.start(start)
 }
 
+// Creștere lentă și stingere lungă, pentru sunetele care plutesc.
+function swell(
+  context: BaseAudioContext,
+  destination: AudioNode,
+  start: number,
+  length: number,
+  peak: number,
+  attack: number,
+  from: number,
+  to = from,
+) {
+  const gain = context.createGain()
+  gain.gain.setValueAtTime(0, start)
+  gain.gain.linearRampToValueAtTime(peak, start + attack)
+  gain.gain.exponentialRampToValueAtTime(peak * 0.02, start + length - 0.02)
+  gain.gain.linearRampToValueAtTime(0, start + length - 0.012)
+  gain.connect(destination)
+  const source = context.createOscillator()
+  source.frequency.setValueAtTime(from, start)
+  if (to !== from) source.frequency.exponentialRampToValueAtTime(to, start + length)
+  source.connect(gain)
+  source.start(start)
+  source.stop(start + length)
+}
+
 export const sounds: Record<SoundName, Sound> = {
+  // CORE: pornirea unui cip, trei impulsuri digitale care urcă.
+  chip(context, to, when) {
+    noise(context, to, when, 0.012, 0.08, "highpass", 6000)
+    for (const [i, pitch] of [523, 1046, 1568].entries())
+      tone(context, to, when + i * 0.06, 0.055, 0.09, "square", pitch)
+  },
+  // Un releu și două bipuri scurte.
+  chipStep(context, to, when) {
+    noise(context, to, when, 0.015, 0.1, "bandpass", 3200)
+    tone(context, to, when, 0.04, 0.08, "square", 880)
+    tone(context, to, when + 0.038, 0.055, 0.08, "square", 1320)
+  },
+  // LOGIC: seva care urcă prin trunchi, cu două picături.
+  sap(context, to, when) {
+    swell(context, to, when, 0.5, 0.17, 0.12, 110, 330)
+    swell(context, to, when + 0.1, 0.16, 0.14, 0.015, 240, 640)
+    swell(context, to, when + 0.29, 0.2, 0.11, 0.015, 320, 880)
+  },
+  sapStep(context, to, when) {
+    swell(context, to, when, 0.17, 0.19, 0.012, 300, 780)
+    noise(context, to, when, 0.06, 0.03, "lowpass", 700)
+  },
+  // NEXUS: clopoței de stele; perechile ușor dezacordate pâlpâie.
+  star(context, to, when) {
+    for (const [i, pitch] of [880, 1318.5, 1975.5].entries()) {
+      swell(context, to, when + i * 0.09, 0.56, 0.07, 0.07, pitch)
+      swell(context, to, when + i * 0.09, 0.56, 0.05, 0.07, pitch + 7)
+    }
+  },
+  starStep(context, to, when) {
+    swell(context, to, when, 0.36, 0.1, 0.025, 1760)
+    swell(context, to, when, 0.36, 0.07, 0.025, 1769)
+    swell(context, to, when + 0.07, 0.3, 0.05, 0.03, 2637)
+  },
   // Atingere de sticlă și metal: două parțiale înalte, nearmonice.
   select(context, to, when) {
     noise(context, to, when, 0.018, 0.07, "highpass", 5000)

@@ -3,6 +3,23 @@
 Modificările sunt grupate după efectul lor asupra utilizatorilor. Structura urmează [Keep a Changelog](https://keepachangelog.com/ro/1.1.0/), iar numerotarea urmează [Semantic Versioning](https://semver.org/).
 
 ## Nepublicate
+
+## [0.4.0] - 2026-12-28
+
+**Atlas** · Pre-release
+
+### Adăugate
+
+- Biblioteca se deschide cu toate artefactele văzute de departe; alegerea unuia apropie camera de el.
+- Fiecare dintre cele 12 piese are o demonstrație interactivă, cu efect la selectare și sunete proprii fiecărei familii.
+- Clic pe fundal lasă numai artefactul apropiat; clic pe capitolul activ închide inspecția.
+- Colecțiile BAC, Admitere și Aprofundare au embleme proprii.
+
+### Modificate
+
+- Atlas înlocuiește biblioteca veche.
+- Căutarea se face direct în bara din antet.
+- Antetul, bara de navigare, cuprinsul și filtrele au un aspect nou.
 ## [0.3.0] - 2026-12-24
 
 

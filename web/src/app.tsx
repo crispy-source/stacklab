@@ -20,6 +20,7 @@ import "./styles/lab.css"
 import { initialize, normalize, splitTags, type Lab, type Deck, type Card } from "./services/model"
 import { Context, useLab, pages, message, type Overlay, type Page, type Controller } from "./context"
 import { Logo, Category } from "./components/art"
+import { Search as Finder } from "./components/search"
 import { Home } from "./features/dashboard/home"
 import { Library, DeckView } from "./features/library/library"
 import { Study } from "./features/study/study"
@@ -280,7 +281,8 @@ function App({ lab }: { lab: Lab }) {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (item) return
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      // În pilot, Ctrl K mută cursorul în bara din antet (components/search.tsx).
+      if (!atlas && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault()
         modal({ type: "search" })
       }
@@ -292,25 +294,42 @@ function App({ lab }: { lab: Lab }) {
   const ctx: Controller = { lab, deck, card, topic, go, start, modal, notify, removeDeck, download }
   return (
     <Context.Provider value={ctx}>
-      <header className="top">
+      <header className={atlas ? "top deluxe" : "top"}>
         <button className="brand" onClick={() => go("home")}>
           <Logo />
           STACKLAB
         </button>
-        <button
-          className="searchButton"
-          aria-keyshortcuts="Control+k Meta+k"
-          onClick={() => modal({ type: "search" })}
-        >
-          <Search /> <span>Caută în colecție</span> <kbd>Ctrl K</kbd>
-        </button>
-        <div className="sync" title={lab.status}>
-          <CloudCheck />
-          <span>{lab.error ? "Nesalvat" : lab.status}</span>
-        </div>
-        <button className="icon" aria-label="Ajutor" onClick={() => modal({ type: "help" })}>
-          <CircleHelp />
-        </button>
+        {atlas ? (
+          <>
+            <Finder lab={lab} go={go} />
+            <div className="top-right">
+              <div className={"sync" + (lab.error ? " unsaved" : "")} title={lab.status}>
+                <i aria-hidden="true" />
+                <span>{lab.error ? "Nesalvat" : lab.status}</span>
+              </div>
+              <button className="help" aria-label="Ajutor" onClick={() => modal({ type: "help" })}>
+                ?
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <button
+              className="searchButton"
+              aria-keyshortcuts="Control+k Meta+k"
+              onClick={() => modal({ type: "search" })}
+            >
+              <Search /> <span>Caută în colecție</span> <kbd>Ctrl K</kbd>
+            </button>
+            <div className="sync" title={lab.status}>
+              <CloudCheck />
+              <span>{lab.error ? "Nesalvat" : lab.status}</span>
+            </div>
+            <button className="icon" aria-label="Ajutor" onClick={() => modal({ type: "help" })}>
+              <CircleHelp />
+            </button>
+          </>
+        )}
       </header>
       <nav aria-label="Navigare principală">
         {nav.map(([key, Icon]) => (

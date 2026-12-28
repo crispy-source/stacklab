@@ -359,12 +359,15 @@ export default function Atlas() {
               ([title, decks]) =>
                 !!decks.length && (
                   <div key={title} className="atlas-group">
-                    <h2>{title}</h2>
+                    <h2 data-count={String(decks.length).padStart(2, "0")}>{title}</h2>
                     <ol>
-                      {decks.map((d) => (
+                      {decks.map((d) => {
+                        const own = chapterOf(d)
+                        return (
                         <li key={d.id}>
                           <button
-                            className="atlas-row"
+                            className={"atlas-row" + (own ? " chapter" : "")}
+                            style={own && ({ "--family": own.family.accent } as CSSProperties)}
                             aria-current={d === deck}
                             onClick={() => {
                               remembered = d.id
@@ -373,8 +376,12 @@ export default function Atlas() {
                               unfold(false)
                             }}
                           >
+                            {own && <img src={own.family.thumb} alt="" />}
                             <span className="atlas-order">{number(d)}</span>
-                            <span>{d.title}</span>
+                            <span className="atlas-title">
+                              {own && <span className="atlas-family" data-family={own.family.title} aria-hidden="true" />}
+                              {d.title}
+                            </span>
                             <span className="atlas-total">{d.cards.length}</span>
                           </button>
                           {narrowed && (
@@ -391,7 +398,8 @@ export default function Atlas() {
                             </details>
                           )}
                         </li>
-                      ))}
+                        )
+                      })}
                     </ol>
                   </div>
                 ),

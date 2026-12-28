@@ -1,7 +1,8 @@
 // Artefactul: ilustrația aprobată, piesele ei, zonele de clic și etichetele.
 // Camera și depărtarea pieselor sunt proprietăți CSS înregistrate; numai ele au tranziție. Imaginea, contururile,
 // ancorele și liniile se calculează din aceleași valori interpolate, deci rămân lipite și la întreruperi.
-import { useState, type CSSProperties } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react"
+import { labelHeights } from "./labels"
 import type { Family, Piece, Point } from "./pieces"
 
 const pct = (n: number) => +(n / 12.54).toFixed(3) + "%"
@@ -88,8 +89,8 @@ function moved([x, y]: Point, id: string, selected?: Piece): Point {
 // Trasee de sevă peste trunchiul și ramurile desenate, de la rădăcini spre coroană.
 // Cele două rădăcini de pe cip se unesc la baza trunchiului, în (626, 766).
 const roots = [
-  "M628 873 C630 852 644 836 640 814 C636 796 627 784 626 766 ",
-  "M607 866 C598 842 590 822 604 804 C616 790 625 782 626 766 ",
+  "M628 873 C630 852 652 838 650 820 C648 800 628 788 626 766 ",
+  "M607 866 C608 860 612 856 612 849 C611 835 596 822 604 804 C616 790 625 782 626 766 ",
 ]
 const trunk =
   "C628 746 648 733 668 719 C696 700 712 680 710 650 C698 612 660 598 625 575 C590 550 568 520 556 490 "
@@ -289,6 +290,27 @@ function Art({ family, selected, boosted }: { family: Family; selected?: Piece; 
   )
 }
 
+// Sub această latură etichetele CORE nu mai încap în rând: se îngustează și cresc în sus, cu linia oprită sub ele.
+const roomy = 590
+
+// Latura scenei și locul ei în secțiune, în px de layout (fără scara din timpul zborului).
+function useSize() {
+  const frame = useRef<HTMLDivElement>(null)
+  const [size, set] = useState({ side: 0, top: 0 })
+  const read = () => {
+    const { offsetWidth: side, offsetTop: top } = frame.current!
+    set((old) => (old.side === side && old.top === top ? old : { side, top }))
+  }
+  useLayoutEffect(read)
+  useEffect(() => {
+    const observer = new ResizeObserver(read)
+    observer.observe(frame.current!)
+    observer.observe(frame.current!.parentElement!)
+    return () => observer.disconnect()
+  }, [])
+  return [frame, size] as const
+}
+
 export function Stage({
   family,
   pieces,
@@ -312,20 +334,58 @@ export function Stage({
     onPointerLeave: () => point(""),
   })
   const marked = (id: string) => (hot === id || selected?.id === id ? "hot" : "")
+  const [frame, size] = useSize()
+  const unit = size.side / 1254
+  // CORE are etichetele în rând, deasupra obiectului; celelalte familii, într-o coloană în dreapta.
+  const column = family.id !== "core"
+  const tight = !column && unit > 0 && (size.side < roomy || !!notes)
+  // Poziția așezată a ancorelor; pe durata tranziției, cx și cy vin din atlas.css.
+  const anchors = pieces.map((p) => moved(p.anchor, p.id, selected))
+  const wanted = anchors.map(([, y]) => y)
+  // Sus rămâne liber rândul comenzii de mișcare. Cu numărul de carduri, etichetele sunt mai înalte.
+  // Etichetele levitează cel mult 10 unități în sus sau în jos, fiecare în faza ei: loc pentru asta între ele și la margini.
+  const sway = 20 * unit
+  const heights =
+    column && unit
+      ? labelHeights(
+          wanted.map((y) => y * unit),
+          { top: Math.max(0, 46 - size.top), bottom: size.side },
+          (notes ? 88 : 56) + sway,
+        ).map((y) => round(y / unit))
+      : wanted
+  // by: înălțimea etichetei; end și by + drop: capătul liniei dinspre ea.
+  const places = pieces.map((p, i) => {
+    const [x, y] = p.label
+    if (column) return { by: heights[i], end: x - 45, drop: 0 }
+    const clase = p.id === "clase"
+    const end = clase ? x : x + (x < 627 ? 20 : -20)
+    if (!tight) return { by: y, end, drop: clase ? 40 : 42 }
+    // Aici by este baza etichetei. În scenele foarte mici, „Clase” urcă peste celelalte două.
+    const base = (clase && size.side < 300 ? -150 : y) * unit + (notes ? 30 : 12)
+    const floor = clase ? base : (notes ? 130 : 118) - size.top
+    return { by: round(Math.max(base, floor) / unit), end, drop: 0 }
+  })
   // Capătul liniei pornește din ancoră; levitația îl mută numai pe el (--lift), nu și capătul de lângă etichetă.
-  const tie = (p: Piece, [x, y]: Point = p.label) => ({
+  const tie = (p: Piece, i: number) => ({
     className: "atlas-tie bob-" + p.id,
     style: {
       ...slide(p.id, selected?.id),
       "--ax": p.anchor[0],
       "--ay": p.anchor[1],
-      "--bx": x,
-      "--by": y,
+      "--bx": places[i].end,
+      "--by": places[i].by,
+      "--drop": places[i].drop,
     } as CSSProperties,
   })
   return (
     <div
-      className={"atlas-frame family-" + family.id + (selected ? " focus focus-" + selected.id : "")}
+      ref={frame}
+      className={
+        "atlas-frame family-" +
+        family.id +
+        (selected ? " focus focus-" + selected.id : "") +
+        (tight ? " tight" : "")
+      }
       style={aim(selected?.camera ?? rest)}
       onErrorCapture={() => fail(true)}
     >
@@ -333,47 +393,42 @@ export function Stage({
         <Art family={family} selected={selected} boosted={!!boosted} />
         {failed && <p className="atlas-broken">Ilustrația nu s-a putut încărca. Etichetele rămân utilizabile.</p>}
         <svg className="atlas-map" viewBox="0 0 1254 1254" aria-hidden="true">
-          <g className="atlas-view">
-            {pieces.map((p) => (
-              <g key={p.id} className={marked(p.id)}>
-                <g className={"atlas-bob bob-" + p.id}>
-                  <g className="atlas-zone" style={slide(p.id, selected?.id)}>
-                    <polygon data-zone={p.id} points={p.outline.join(" ")} onClick={() => select(p)} {...hover(p.id)} />
+          {/* Fără CORE, imaginea este decupată la pătratul scenei; zonele de clic au aceleași limite. */}
+          {column && (
+            <clipPath id="atlas-limits">
+              <rect width={1254} height={1254} />
+            </clipPath>
+          )}
+          <g clipPath={column ? "url(#atlas-limits)" : undefined}>
+            <g className="atlas-view">
+              {pieces.map((p) => (
+                <g key={p.id} className={marked(p.id)}>
+                  <g className={"atlas-bob bob-" + p.id}>
+                    <g className="atlas-zone" style={slide(p.id, selected?.id)}>
+                      <polygon data-zone={p.id} points={p.outline.join(" ")} onClick={() => select(p)} {...hover(p.id)} />
+                    </g>
                   </g>
                 </g>
-              </g>
-            ))}
+              ))}
+            </g>
           </g>
-          {pieces.map((p) => {
-            // Poziția așezată; pe durata tranziției, cx și cy vin din atlas.css.
-            const [x, y] = moved(p.anchor, p.id, selected)
-            const [lx, ly] = p.label
-            const end: Point =
-              p.align === "start"
-                ? [lx - 45, ly]
-                : p.id === "clase"
-                  ? [lx, ly + 40]
-                  : [lx + (lx < 627 ? 20 : -20), ly + 42]
-            // Segmentul de lângă etichetă stă pe loc; în CORE are lungimea zero.
-            const ex = round(end[0] + spread(p.id, selected?.id).dx * 0.4)
-            const tail = `M${ex} ${end[1]}L${p.align === "start" ? ex + 39 : ex} ${end[1]}`
-            return (
-              <g key={p.id} className={marked(p.id)}>
-                <g {...tie(p, end)}>
-                  {/* Un segment unitate, întins din CSS între ancoră și capătul de lângă etichetă. */}
-                  <path className="atlas-lead atlas-slope" d="M0 0H1" />
-                  <path className="atlas-lead atlas-tail" d={tail} />
-                  {/* Pe mobil, linia scurtă de la ancoră la număr. */}
-                  <path className="atlas-stub" d={`M0 0V${-reach}`} />
-                  <circle className="atlas-lead" data-anchor={p.id} cx={x} cy={y} r={7} />
-                </g>
+          {pieces.map((p, i) => (
+            <g key={p.id} className={marked(p.id)}>
+              <g {...tie(p, i)}>
+                {/* Un segment unitate, întins din CSS între ancoră și capătul de lângă etichetă. */}
+                <path className="atlas-lead atlas-slope" d="M0 0H1" />
+                {/* Segmentul de lângă etichetă; în CORE are lungimea zero. */}
+                <path className="atlas-lead atlas-tail" d={column ? "M0 0H39" : "M0 0H0"} />
+                {/* Pe mobil, linia scurtă de la ancoră la număr. */}
+                <path className="atlas-stub" d={`M0 0V${-reach}`} />
+                <circle className="atlas-lead" data-anchor={p.id} cx={anchors[i][0]} cy={anchors[i][1]} r={7} />
               </g>
-            )
-          })}
+            </g>
+          ))}
         </svg>
         <div className="atlas-marks" aria-hidden="true">
           {pieces.map((p, i) => (
-            <div key={p.id} {...tie(p)}>
+            <div key={p.id} {...tie(p, i)}>
               <span className="atlas-dot" style={{ "--reach": reach } as CSSProperties}>
                 {i + 1}
               </span>
@@ -400,11 +455,12 @@ export function Stage({
         {pieces.map((p, i) => (
           <li key={p.id}>
             <button
-              className={"atlas-label " + marked(p.id)}
+              // bob-<id>: aceeași fază de levitație ca ancora piesei.
+              className={"atlas-label bob-" + p.id + " " + marked(p.id)}
               data-piece={p.id}
               data-align={p.align}
               aria-current={selected?.id === p.id || undefined}
-              style={{ ...at(p.label), ...slide(p.id, selected?.id) }}
+              style={{ ...at(p.label), ...slide(p.id, selected?.id), "--by": places[i].by } as CSSProperties}
               onClick={() => select(p)}
               onFocus={() => point(p.id)}
               onBlur={() => point("")}
@@ -414,9 +470,20 @@ export function Stage({
                 {i + 1}
               </span>
               <span className="atlas-name">{p.name}</span>
+              {/* Pachetele parțiale arată, sub explicație, piesa și câte carduri au pentru ea. */}
+              {notes && <span className="atlas-hint">{p.hint}</span>}
               <small>
-                {p.part}
-                {notes && <span className="atlas-share"> · {notes[p.id]}</span>}
+                {notes ? (
+                  <>
+                    {p.part}
+                    <span className="atlas-share">
+                      {p.part && " · "}
+                      {notes[p.id]}
+                    </span>
+                  </>
+                ) : (
+                  p.hint
+                )}
               </small>
             </button>
           </li>

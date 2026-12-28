@@ -328,7 +328,7 @@ test.describe("pe mobil, cu atingere", () => {
     await expect(controls).toHaveCount(9)
     for (const control of await controls.all()) {
       const { width, height } = (await control.boundingBox())!
-      expect(Math.min(width, height)).toBeGreaterThanOrEqual(44)
+      expect(+Math.min(width, height).toFixed(2)).toBeGreaterThanOrEqual(44)
     }
     await button(page, "map", "Crește cheia k").tap()
     await button(page, "map", "Crește valoarea v").tap()

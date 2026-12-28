@@ -112,7 +112,7 @@ function animate(node: SVGGElement, step: Step<DequeState>) {
   return running
 }
 
-export function DequeArt({ demos, still: quiet, font }: { demos: Demos; still: boolean; font: number }) {
+export function DequeArt({ demos, still: quiet, font, minor }: { demos: Demos; still: boolean; font: number; minor: number }) {
   const { state, step, serial } = demos.read("deque")
   const root = useRef<SVGGElement>(null)
   // Ultimul pas deja văzut: la revenirea pe deque, desenul apare direct, fără să repete animația.
@@ -145,15 +145,17 @@ export function DequeArt({ demos, still: quiet, font }: { demos: Demos; still: b
       {ends.map((end) => (
         <path key={end} className="demo-pulse" data-pulse={end} d={traces[end]} pathLength={1000} />
       ))}
-      <text x={455} y={610}>
-        front
-      </text>
-      <text x={805} y={610}>
-        back
-      </text>
-      <text x={630} y={660}>
-        reprezentare conceptuală
-      </text>
+      <g style={{ fontSize: minor }}>
+        <text x={400} y={608}>
+          front
+        </text>
+        <text x={860} y={608}>
+          back
+        </text>
+        <text x={630} y={662}>
+          reprezentare conceptuală
+        </text>
+      </g>
       {dequeBlocks(state).map(({ id, cells }) => (
         <g key={id} className="demo-block" data-block={id}>
           <polygon className="demo-block-frame" points={blockCorners(id - state.view).join(" ")} />

@@ -117,7 +117,7 @@ logaritmic.
   față în spate sau invers: apare blocul nou, elementele zboară pe rând, blocul vechi dispare. „STL” de pe sticlă rămâne
   lizibil. Se văd separat sloturile ocupate (size) și cele rezervate (capacity). Slotul accesat se aprinde. Sloturile se
   pot alege și prin clic pe artefact.
-- **deque, pe PCB.** Celule pe diagonala orizontală a plăcii, peste cip: axa y = 558, între x 415 și x 845, înălțime circa 40,
+- **deque, pe PCB.** Celule pe diagonala orizontală a plăcii, peste cip: axa y = 558, între x 360 și x 900, înălțime circa 40,
   blocuri de câte 4, cu spațiu între ele. Un impuls luminos vine pe traseele din stânga (de la (265, 600) prin (375, 562) la
   (480, 572)) pentru `front` și pe cele din dreapta (de la (1025, 590) prin (915, 562) la (818, 570)) pentru `back`; la `pop`
   pleacă în sens invers.

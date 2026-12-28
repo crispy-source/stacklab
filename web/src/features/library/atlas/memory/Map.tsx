@@ -161,7 +161,7 @@ function animate(node: SVGGElement, step: Step<MapState>) {
   return running
 }
 
-export function MapArt({ demos, still: quiet, font }: { demos: Demos; still: boolean; font: number }) {
+export function MapArt({ demos, still: quiet, font, minor }: { demos: Demos; still: boolean; font: number; minor: number }) {
   const { state, step, serial } = demos.read("map")
   const root = useRef<SVGGElement>(null)
   // Ultimul pas deja văzut: la revenirea pe map, desenul apare direct, fără să repete animația.
@@ -202,7 +202,7 @@ export function MapArt({ demos, still: quiet, font }: { demos: Demos; still: boo
         )
       })}
       {text && (
-        <text className="demo-result" x={center} y={y + font * 2.2}>
+        <text className="demo-result" x={center} y={y + half + minor * 0.9} style={{ fontSize: minor }}>
           {text}
         </text>
       )}

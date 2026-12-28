@@ -268,6 +268,17 @@ main:has(.atlas) {
   /* Nuanța familiei în spatele obiectului, stinsă complet înaintea marginilor. */
   background: radial-gradient(closest-side, var(--tint) 25%, transparent);
 }
+/* LOGIC: apropiată, coroana trece de marginile scenei; se stinge lin acolo, înainte de textul etichetelor. */
+.family-logic .atlas-viewport {
+  --near: calc((var(--cam-z) - 1) * 100%);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 calc(var(--near) * 0.2),
+    #000 calc(100% - var(--near) * 0.75),
+    transparent calc(100% - var(--near) * 0.36)
+  );
+}
 /* Lumina de podea stă doar sub obiect și se stinge înaintea marginilor. */
 .atlas-viewport::before {
   content: "";
@@ -854,14 +865,17 @@ main:has(.atlas) {
   .family-memory .atlas-label[data-align="start"] {
     max-width: 116px;
   }
-  /* CORE: etichetele laterale au textul pe două rânduri; spațiul de jos lasă capătul liniei sub el. */
-  .family-core .atlas-label:not([data-piece="clase"]) {
+  /* CORE: textul pe două rânduri încape între piese; spațiul de jos lasă capătul liniei sub el. */
+  .family-core .atlas-label {
     width: 124px;
     padding: 1px 2px 18px;
     white-space: normal;
   }
+  .family-core .atlas-label[data-piece="clase"] {
+    width: 136px;
+  }
   /* Scenă mică: etichetele CORE se îngustează și stau cu baza pe capătul liniei. */
-  .family-core.tight .atlas-label[data-align="center"] {
+  .family-core.tight .atlas-label[data-align="center"][data-piece] {
     width: max-content;
     max-width: clamp(90px, 19cqw, 116px);
     min-width: min-content;
@@ -1318,12 +1332,14 @@ main:has(.atlas) {
     right: calc((100cqw - min(100cqw, 560px)) / 2);
   }
   .atlas-sound {
+    /* Colțul liber din stânga jos: mutul la margine, iar volumul scurt se oprește înaintea bazei. */
+    flex-direction: row-reverse;
     top: calc(min(100cqw, 560px) - 44px);
-    right: calc((100cqw - min(100cqw, 560px)) / 2 + 50px);
+    right: auto;
+    left: calc((100cqw - min(100cqw, 560px)) / 2);
   }
-  /* Volumul rămâne scurt, ca să acopere cât mai puțin din baza artefactului. */
   .atlas .atlas-sound input {
-    width: 72px;
+    width: 64px;
   }
   .atlas-label[data-align="start"] .atlas-share {
     display: inline;

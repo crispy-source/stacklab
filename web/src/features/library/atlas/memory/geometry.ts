@@ -34,15 +34,15 @@ export function slotCenter(origin: Point, index: number, share = 1): Point {
   return [x + (pitch[0] * share + depth[0]) / 2, y + (pitch[1] * share + depth[1]) / 2]
 }
 
-// deque: un singur rând pe axa y = 558, între x 415 și 845. Cinci locuri de bloc, cu spațiu între ele.
+// deque: un singur rând pe axa y = 558, între x 360 și 900. Cinci locuri de bloc, cu spațiu între ele.
 export const dequeAxis = 558
-export const cellWidth = 19.5
+export const cellWidth = 24.7
 const cellHeight = 40
-export const blockStep = 4 * cellWidth + 9.5
+export const blockStep = 4 * cellWidth + 11
 
 // Colțul din stânga-sus al celulei „cell” (0–3) din blocul aflat pe locul „slot” (0–4).
 export const cellStart = (slot: number, cell: number): Point => [
-  416 + slot * blockStep + cell * cellWidth,
+  361 + slot * blockStep + cell * cellWidth,
   dequeAxis - cellHeight / 2,
 ]
 

@@ -72,6 +72,11 @@ test("înălțimile etichetelor: la ancoră, cu cel puțin 56 px între ele și 
   expect(labelHeights([0, 10, 20], scene)).toEqual([28, 84, 140])
   expect(labelHeights([380, 390, 400], scene)).toEqual([260, 316, 372])
   expect(labelHeights([100, 100], { top: 50, bottom: 300 }, 80)).toEqual([100, 180])
+  // O scenă mai mică decât cele trei fâșii: ele se strâng, dar nicio etichetă nu iese din scenă.
+  const small = labelHeights([10, 80, 150], { top: 0, bottom: 160 })
+  expect(small[0]).toBeGreaterThanOrEqual(160 / 6 - 0.01)
+  expect(small[2]).toBeLessThanOrEqual(160 - 160 / 6 + 0.01)
+  expect(small[1] - small[0]).toBeGreaterThan(53)
 })
 
 // Ancorele (pe mobil și numerele lor) și etichetele, în aceeași clipă.
@@ -204,6 +209,69 @@ for (const [title, chosen, other, x, y] of [
     await expect(label(page, chosen)).toHaveAttribute("aria-current", "true")
     await expect(label(page, other)).not.toHaveAttribute("aria-current", "true")
   })
+
+// Ilustrația din spatele textului, fără etichete și linii: rămâne aproape neagră.
+for (const width of [1440, 1280])
+  test(`la ${width} px, textul etichetelor CORE, MEMORY și LOGIC nu stă peste artefact`, async ({ page }) => {
+    test.slow()
+    await open(page, width, width === 1440 ? 900 : 800)
+    await still(page)
+    for (const { title, pieces } of families.slice(0, 3)) {
+      await choose(page, title)
+      for (const chosen of [undefined, ...pieces.map(([id]) => id)]) {
+        if (chosen) await label(page, chosen).click()
+        await page.mouse.move(5, 5)
+        const texts = await page.locator(".atlas-label").evaluateAll((all) =>
+          all.flatMap((e) =>
+            [...e.querySelectorAll(".atlas-name, small")].map((text) => {
+              const range = document.createRange()
+              range.selectNodeContents(text)
+              const { x, y, width, height } = range.getBoundingClientRect()
+              return { name: e.getAttribute("data-piece") + " " + text.className, clip: { x, y, width, height } }
+            }),
+          ),
+        )
+        const hide = await page.addStyleTag({ content: ".atlas-labels, .atlas-map { visibility: hidden }" })
+        for (const { name, clip } of texts) {
+          const image = (await page.screenshot({ clip })).toString("base64")
+          const bright = await page.evaluate(async (data) => {
+            const picture = new Image()
+            picture.src = "data:image/png;base64," + data
+            await picture.decode()
+            const canvas = document.createElement("canvas")
+            canvas.width = picture.width
+            canvas.height = picture.height
+            const context = canvas.getContext("2d")!
+            context.drawImage(picture, 0, 0)
+            const { data: pixels } = context.getImageData(0, 0, canvas.width, canvas.height)
+            let count = 0
+            for (let i = 0; i < pixels.length; i += 4)
+              if (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2] > 60) count++
+            return count / (pixels.length / 4)
+          }, image)
+          expect.soft(bright, `${title}, ${chosen ?? "general"}: ${name}`).toBeLessThan(0.03)
+        }
+        await hide.evaluate((e) => (e as Element).remove())
+      }
+      await page.keyboard.press("Escape")
+    }
+  })
+
+test("eticheta „Clase” nu sare la intrarea în inspecție, în jurul pragului de lățime", async ({ page }) => {
+  await open(page, 1100, 800)
+  for (const width of [1000, 1100, 1200, 1279, 1280, 1360]) {
+    await page.setViewportSize({ width, height: 800 })
+    // Scena se măsoară din nou în cadrele de după redimensionare.
+    await page.waitForTimeout(200)
+    const tight = () => page.locator(".atlas-frame").evaluate((e) => e.classList.contains("tight"))
+    const before = await tight()
+    await label(page, "clase").click()
+    await expect(page.locator(".atlas-panel")).toBeVisible()
+    expect(await tight(), `${width} px`).toBe(before)
+    await page.keyboard.press("Escape")
+    await expect(page.locator(".atlas-panel")).toHaveCount(0)
+  }
+})
 
 test("textele etichetelor explică piesa, iar „Galaxia” nu mai apare", async ({ page }) => {
   await open(page, 1440, 900)

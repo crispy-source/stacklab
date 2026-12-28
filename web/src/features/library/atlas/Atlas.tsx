@@ -21,6 +21,7 @@ import { chapterOf, pieceCards, viewOf, type Piece } from "./pieces"
 import { Stage } from "./Stage"
 import { Body, Head } from "./Inspector"
 import { cards } from "./text"
+import { useMedia } from "./media"
 import { demonstration } from "./memory/demo"
 import { soundFor } from "./memory/sound"
 import { SoundControl, useSound } from "./memory/SoundControl"
@@ -59,17 +60,6 @@ function useMotion() {
 // Același prag ca în atlas.css.
 const narrowQuery = "(max-width: 900px)"
 
-function useNarrow() {
-  const [narrow, set] = useState(() => matchMedia(narrowQuery).matches)
-  useEffect(() => {
-    const media = matchMedia(narrowQuery)
-    const change = () => set(media.matches)
-    media.addEventListener("change", change)
-    return () => media.removeEventListener("change", change)
-  }, [])
-  return narrow
-}
-
 // Aceleași valori ca --ease din atlas.css, ca scena și camera să se miște împreună.
 const glide = { duration: 520, easing: "cubic-bezier(0.2, 0.7, 0.22, 1)" }
 
@@ -97,6 +87,17 @@ function useFlight(root: RefObject<HTMLDivElement | null>, opened: boolean, quie
     flight.current = undefined
     const target = frame()
     if (!target || quiet) return
+    // Panoul apare după ce scena i-a eliberat locul; până atunci nu acoperă etichetele și nu le ia clicurile.
+    if (moved && opened)
+      root.current!.querySelector(".atlas-panel")?.animate(
+        [
+          { opacity: 0, pointerEvents: "none" },
+          { opacity: 0, pointerEvents: "none", offset: 0.3 },
+          { opacity: 0.1, pointerEvents: "auto", offset: 0.35 },
+          { opacity: 1, pointerEvents: "auto" },
+        ],
+        { duration: glide.duration },
+      )
     const end = target.getBoundingClientRect()
     const [x, y, k] = [start.left - end.left, start.top - end.top, start.width / end.width]
     if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5 && Math.abs(k - 1) < 0.001) return
@@ -156,10 +157,10 @@ export default function Atlas() {
     }
     was.current = opened
   }, [opened])
-  const flight = useFlight(root, opened, motion.quiet)
+  const flight = useFlight(root, opened, motion.quiet || motion.hidden)
   const sound = useSound()
   const demos = useDemos(opened, (step) => sound.play(soundFor(step)))
-  const narrow = useNarrow()
+  const narrow = useMedia(narrowQuery)
   const demo = open && demonstration(open.id, demos, motion.quiet || motion.hidden)
 
   function select(p: Piece) {

@@ -36,26 +36,54 @@ function Summary({ run }: { run: Run }) {
   const seconds = Math.floor(run.elapsed / 1000)
   return (
     <section className="finish panel" role="status">
-      <Check className="seal" />
-      <h1>Sesiune încheiată</h1>
-      <p>
-        {d.title} · {Math.floor(seconds / 60)} min {number(seconds % 60)} s
-      </p>
-      <h2>Întrebări studiate · {run.steps.length + run.ratings.length}</h2>
-      {report.attempts.length > 0 && (
-        <p>
-          Răspunsuri corecte fără ajutor · {report.correct} din {report.attempts.length}
-        </p>
-      )}
+      <header>
+        <Check className="seal" />
+        <div>
+          <h1>Sesiune încheiată</h1>
+          <p>{d.title}</p>
+        </div>
+      </header>
+      <div className="metrics">
+        <h2>
+          Întrebări studiate <b>{run.steps.length + run.ratings.length}</b>
+        </h2>
+        {report.attempts.length > 0 && (
+          <div>
+            Corecte fără ajutor{" "}
+            <b>
+              {report.correct} <small>din {report.attempts.length}</small>
+            </b>
+            <span className="gauge" aria-hidden="true">
+              <i style={{ width: `${(100 * report.correct) / report.attempts.length}%` }} />
+            </span>
+          </div>
+        )}
+        <div>
+          Durată{" "}
+          <b>
+            {Math.floor(seconds / 60)} <small>min</small> {number(seconds % 60)} <small>s</small>
+          </b>
+        </div>
+      </div>
       <div className="distribution">
+        <span className="gauge" aria-hidden="true">
+          {levels.map((l) => (
+            <i key={l} className={l} style={{ flexGrow: run.steps.filter((s) => s.difficulty === l).length }} />
+          ))}
+        </span>
         {levels.map((l) => (
-          <span key={l}>
+          <span key={l} className={l}>
             {names[l]} <b>{run.steps.filter((s) => s.difficulty === l).length}</b>
           </span>
         ))}
       </div>
       {!!run.ratings.length && <p>Fără nivel în versiunea anterioară · {run.ratings.length}</p>}
-      <p>Teme practicate · {topics.join(", ") || d.title}</p>
+      <h3>Teme practicate</h3>
+      <ul className="topics">
+        {(topics.length ? topics : [d.title]).map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
       <details>
         <summary>Întrebări salvate · {saved.length}</summary>
         {saved.map((c) => (

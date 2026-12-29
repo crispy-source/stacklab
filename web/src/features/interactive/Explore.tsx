@@ -129,11 +129,9 @@ function Modal({ close, children, family }: { close: () => void; children: React
     document.body,
   )
 }
-export function Explore({ item, card, available }: { item: Exercise; card: Draft; available: boolean }) {
-  const [open, setOpen] = useState(false)
+function simulation(item: Exercise, card: Draft) {
   const config = registry.get(item.id)
-  if (
-    !config ||
+  return !config ||
     config.version !== item.version ||
     card.version !== item.version ||
     card.question !== item.question ||
@@ -141,8 +139,14 @@ export function Explore({ item, card, available }: { item: Exercise; card: Draft
     card.code !== item.code ||
     card.explanation !== item.explanation ||
     card.language !== "cpp"
-  )
-    return null
+    ? undefined
+    : config
+}
+export const hasSimulation = (item: Exercise, card: Draft) => !!simulation(item, card)
+export function Explore({ item, card, available }: { item: Exercise; card: Draft; available: boolean }) {
+  const [open, setOpen] = useState(false)
+  const config = simulation(item, card)
+  if (!config) return null
   // Păstrăm înălțimea verso-ului înainte de evaluare, fără un control activ.
   if (!available) return <span className="exploreAction" aria-hidden="true" />
   return (

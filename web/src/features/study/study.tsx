@@ -113,12 +113,15 @@ function achievement(lab: Lab, step: Visit, prior?: Presentation): Presentation 
   }
   before = prior?.before ?? before
   const after = index >= 0 ? attempts[index].highestStage : before
-  const earned = index >= 0 && after > (attempts[index - 1]?.highestStage ?? 1) && after > before
+  const rose = index >= 0 && after > (attempts[index - 1]?.highestStage ?? 1) && after > before
+  // Nivelul III cere doar o încercare fără ajutor; după o greșeală nu îl prezentăm ca promovare.
+  const earned = rose && attempts[index].correct
+  const recorded = rose && !earned
   const firstView = lab.newVisit === step && node && node.views === 1 && peak === 1
   const activate =
     !!(prior ? earned && peak > prior.peak : firstView) &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
-  return { before, after, current, peak, earned, activate }
+  return { before, after, current, peak, earned, recorded, activate }
 }
 
 type Motion = "rest" | "turn" | "advance"

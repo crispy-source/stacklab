@@ -234,7 +234,7 @@ function App({ lab }: { lab: Lab }) {
       },
     })
   useEffect(() => {
-    document.title = "STACKLAB · " + pages[page]
+    document.title = view ? "STACKLAB · " + pages[page] : "STACKLAB — C++ Lab"
     if (view && page !== "terminal" && page !== "study") heading.current?.focus({ preventScroll: true })
   }, [view, page])
   useEffect(() => {

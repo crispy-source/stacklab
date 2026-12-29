@@ -1,4 +1,5 @@
-import { Explore } from "../features/interactive/Explore"
+import type { ReactNode } from "react"
+import { Explore, hasSimulation } from "../features/interactive/Explore"
 import { Provenance } from "./source"
 import { catalog } from "../../../content/samples"
 import { topics, formats } from "../../../content/exercise"
@@ -14,7 +15,7 @@ import java from "highlight.js/lib/languages/java"
 import rust from "highlight.js/lib/languages/rust"
 import "highlight.js/styles/github-dark.css"
 import { Artifact, Chassis, type Presentation } from "../features/study/artifact"
-import { CornerUpLeft } from "lucide-react"
+import { CornerUpLeft, ScanLine } from "lucide-react"
 import { assessmentFor, completeAnswer, type Draft } from "../services/model"
 
 export const langs = {
@@ -29,7 +30,7 @@ export const langs = {
 for (const [id, language] of Object.entries({ cpp, python, javascript, typescript, java, rust }))
   hljs.registerLanguage(id, language)
 
-function Answer({ card, step }: { card: Draft; step?: Visit }) {
+function Answer({ card, step, children }: { card: Draft; step?: Visit; children?: ReactNode }) {
   const submission = step?.submission
   const value = submission?.answer ?? step?.draft
   const same = submission?.answer === card.answer
@@ -50,6 +51,7 @@ function Answer({ card, step }: { card: Draft; step?: Visit }) {
       )}
       <h2>{card.answer || "Răspunsul va apărea aici."}</h2>
       {card.explanation && <p>{card.explanation}</p>}
+      {children}
       <Code card={card} />
     </>
   )
@@ -118,13 +120,16 @@ export function Faces({
             {step ? (
               <Chassis family={family} stage={stage} topic={item && topics[item.topic]?.[0]} />
             ) : (
-              <div className="line">
+              <>
+                <Chassis stage={0} />
+                <div className="line">
                 {family ? <Stamp family={family} /> : null}
                 <span className="eyebrow">
                   {back ? "Explicație" : item ? formats[item.format] : "Întrebare"}
                 </span>
                 <span className="mono">{id ? "#" + String(id).padStart(4, "0") : "PREVIZUALIZARE"}</span>
-              </div>
+                </div>
+              </>
             )}
             <div className={step ? "moduleBody" : "previewBody"} data-activate={activate || undefined}>
               {step && family && item && visual && (
@@ -140,6 +145,12 @@ export function Faces({
                     )}
                     <span>{names[card.difficulty]}</span>
                     {item && <span>C++{item.standard}</span>}
+                    {!back && item && assess === item && hasSimulation(item, card) && (
+                      <em className="simBadge">
+                        <ScanLine aria-hidden="true" />
+                        Simulare interactivă
+                      </em>
+                    )}
                   </div>
                 )}
                 <Provenance source={item?.source} />
@@ -151,7 +162,15 @@ export function Faces({
                         ? { ...card, code: card.code.replace("___", card.answer) }
                         : card
                     }
-                  />
+                  >
+                    {item && assess === item && step && (
+                      <Explore
+                        item={item}
+                        card={card}
+                        available={!!(reverse && step.submission?.result && step.submission.assisted === false)}
+                      />
+                    )}
+                  </Answer>
                 ) : (
                   <>
                     <h2>{card.question || "Întrebarea va apărea aici."}</h2>
@@ -166,6 +185,7 @@ export function Faces({
                             onClick={confirm}
                           >
                             Verifică răspunsul
+                            {completeAnswer(assess, step.draft) && <kbd aria-hidden="true">Enter</kbd>}
                           </button>
                         ) : (
                           <button className="primary" onClick={turn}>
@@ -175,13 +195,6 @@ export function Faces({
                       </div>
                     )}
                   </>
-                )}
-                {back && item && assess === item && step && (
-                  <Explore
-                    item={item}
-                    card={card}
-                    available={!!(reverse && step.submission?.result && step.submission.assisted === false)}
-                  />
                 )}
                 {step && back && (
                   <button className="returnQuestion" onClick={turn}>

@@ -7,63 +7,65 @@
   <img alt="Pre-release v0.4.0" src="https://img.shields.io/badge/Pre--release-v0.4.0-BEF264?style=for-the-badge">
 </p>
 <p align="center">
-  <a href="https://crispy-source.github.io/stacklab/"><img alt="Accesează aplicația" src="https://img.shields.io/badge/Acceseaz%C4%83%20aplica%C8%9Bia-BEF264?style=for-the-badge"></a>
-  <br>
-  <em>Publicarea pe GitHub Pages este în curs de pregătire.</em>
+  <a href="https://crispy-source.github.io/stacklab/"><img alt="Open Live App" src="https://img.shields.io/badge/Open%20Live%20App-BEF264?style=for-the-badge&amp;logoColor=000000"></a>
 </p>
 
-STACKLAB este o platformă educațională în limba română pentru studiul limbajului C++, al algoritmilor și al structurilor de date. Exercițiile combină verificarea răspunsurilor cu explicații și, pentru anumite probleme, cu simulări pas cu pas ale execuției.
+An interactive C++ learning platform built with a **C++20 core compiled to WebAssembly**, **React**, and **TypeScript**. It combines answer-checking exercises, explanations, and step-by-step execution simulations for algorithms and data structures.
 
-Platforma se adresează elevilor care se pregătesc pentru Bacalaureat sau pentru admiterea la facultate, precum și celor care vor să aprofundeze limbajul C++ și biblioteca sa standard.
+> **Language note:** The web interface, exercises, and linked docs are currently in **Romanian** (originally aimed at Romanian high-school Baccalaureate and university CS admission prep).
 
-![Card de studiu cu explicația limitei de căutare a divizorilor și progresul la Divizibilitate](docs/screenshots/studiu-divizibilitate.png)
+![Study card showing divisor search limit explanation and progress](docs/screenshots/studiu-divizibilitate.png)
 
-## Funcționalități
+## What It Does
 
-- **Bibliotecă** — Exercițiile pot fi filtrate după concept, dificultate, format și standard C++. Editorul permite crearea de pachete și carduri proprii.
-- **Studiu** — Exercițiile cer anticiparea rezultatului unui program, completarea unei expresii sau identificarea unei erori. După verificare, elevul poate consulta explicația și alege dificultatea următoarei întrebări.
-- **Observator** — Afișează activitatea și progresul pe concepte și permite reluarea sesiunilor întrerupte. Numai răspunsurile date fără ajutor contează la evaluarea competențelor.
-- **Terminal** — Comenzile `deck list` și `stats` afișează lista pachetelor și statisticile colecției.
+- **Library** — Browse and filter exercises by concept, difficulty, format, and C++ standard. Includes an editor for creating custom decks and cards.
+- **Study Mode** — Predict program output, fill in expressions, or spot bugs. Check the answer, read the explanation, and choose the next difficulty.
+- **Observer (Dashboard)** — Tracks activity and progress per concept and lets you resume paused sessions. Only unassisted answers count toward mastery.
+- **Terminal** — Supports `deck list` and `stats` to inspect decks and collection stats.
 
-## Conținut educațional
+## Content Overview
 
-Colecția inițială cuprinde **340 de carduri** pentru **33 de concepte** din familiile CORE, MEMORY, LOGIC și NEXUS. Cele șapte pachete reunesc patru capitole tematice, două colecții de pregătire pentru examene și una de aprofundare.
+**340 cards** across **33 concepts** (CORE, MEMORY, LOGIC, and NEXUS), grouped into 7 decks:
 
-| Pachet | Exerciții evaluabile | Recapitulări | Exerciții cu simulare |
+| Deck | Graded Exercises | Recaps | With Simulation |
 | --- | ---: | ---: | ---: |
-| Fundamente C++ | 88 | 2 | 1 |
-| Containere STL | 25 | 0 | 0 |
-| Iteratori și algoritmi | 40 | 0 | 7 |
-| Complexitate și dispatch | 54 | 1 | 15 |
-| BAC · Informatică | 35 | 0 | 2 |
-| Admitere · Informatică | 45 | 0 | 13 |
-| Aprofundare C++ | 47 | 3 | 1 |
+| C++ Fundamentals | 88 | 2 | 1 |
+| STL Containers | 25 | 0 | 0 |
+| Iterators & Algorithms | 40 | 0 | 7 |
+| Complexity & Dispatch | 54 | 1 | 15 |
+| BAC · Computer Science | 35 | 0 | 2 |
+| Admissions · Computer Science | 45 | 0 | 13 |
+| Deep-Dive C++ | 47 | 3 | 1 |
 | **Total** | **334** | **6** | **39** |
 
-Din cele 80 de exerciții pentru examene, 20 sunt adaptări după subiecte de Bacalaureat din 2025, iar 30 pornesc de la concursul Mate-Info UBB și admiterile UniBuc, UAIC și UVT. Celelalte 30 sunt exerciții originale STACKLAB. Adaptările au cerințe reformulate și exemple proprii. Baremul oficial se aplică variantei de examen.
+Of the 80 exam-prep exercises, 20 are adapted from 2025 Romanian Baccalaureate subjects, 30 draw from UBB, UniBuc, UAIC, and UVT admission/contest topics, and 30 are original. All adaptations use rewritten prompts and custom examples.
 
-[Subiecte și bareme](docs/EXAMENE_3.0B.2A.md#documente-verificate) · [Registrul surselor](content/exams/sources.ts)
+[Verified Exam References](docs/EXAMENE_3.0B.2A.md#documente-verificate) · [Sources Registry](content/exams/sources.ts)
 
-## Învățare interactivă
+## Interactive Simulations
 
-**Interactive Learning** completează explicațiile pentru **39 dintre cele 334 de exerciții evaluabile**. Simulările asociază fiecare instrucțiune cu schimbările pe care le produce în date.
+**39 of the 334 graded exercises** include step-by-step visual simulations that tie each instruction directly to changes in program state — for example, narrowing search bounds in binary search or tracking queued and visited nodes in BFS.
 
-La căutarea binară, fiecare comparație arată cum se restrânge intervalul de căutare. La parcurgerea în lățime (BFS), simularea evidențiază ordinea în care nodurile sunt marcate, introduse în coadă și procesate.
-
-[![Căutare binară cu intervalul activ, indicele central și instrucțiunea executată](docs/screenshots/3.0C.2B.3-Vector1440.png)](docs/screenshots/3.0C.2B.3-Vector1440.png)
+[![Binary search simulation showing active range, midpoint, and current instruction](docs/screenshots/3.0C.2B.3-Vector1440.png)](docs/screenshots/3.0C.2B.3-Vector1440.png)
 
 <details>
-<summary>Parcurgerea unui graf în lățime</summary>
+<summary>Breadth-First Search (BFS) simulation</summary>
 
-![Nodul 2 este activ, iar nodurile 3 și 5 așteaptă în coadă](docs/screenshots/3.0C.2B.3-Graph1440.png)
+![Node 2 active while nodes 3 and 5 wait in the queue](docs/screenshots/3.0C.2B.3-Graph1440.png)
 
 </details>
 
-## Instalare
+## Architecture
 
-Pentru studiu, recomandăm instalarea versiunii **v0.4.0** prin tagul Git corespunzător.
+- **Core engine ([C++20](src/core))** handles decks, cards, and study sessions. CMake builds it both natively (CLI) and to WebAssembly via Emscripten.
+- **Web app (React + TypeScript)** talks to the WebAssembly module through [Embind and JSON](docs/wasm.md).
+- **Local persistence:** Browser data is stored locally in IndexedDB (with JSON import/export, 8 MiB limit), separate from the native CLI collection.
 
-Mediul verificat folosește Linux, Bash, GCC 13, CMake 3.28 (minimum 3.20), Node.js 24 cu npm 11 și Emscripten 4.0.20. Pe Ubuntu, instalează mai întâi Node.js și npm.
+[Architecture](docs/ARHITECTURA.md) · [Catalog](content/samples.ts) · [Simulators](web/src/features/interactive) · [Project History](docs/ISTORIC.md)
+
+## Quick Start (Local Development)
+
+Tested on **Linux (Bash)** with GCC 13, CMake 3.28 (minimum 3.20), Node.js 24 / npm 11, and Emscripten 4.0.20.
 
 ```bash
 sudo apt install git python3 build-essential cmake nlohmann-json3-dev
@@ -75,7 +77,7 @@ git clone --depth 1 https://github.com/emscripten-core/emsdk.git .tools/emsdk
 .tools/emsdk/emsdk activate 4.0.20
 ```
 
-Activează SDK-ul în fiecare terminal nou în care compilezi motorul. Rulează `npm run wasm` la prima instalare și după modificări în C++.
+Build the WebAssembly engine and start the dev server (available at `http://127.0.0.1:8174/`):
 
 ```bash
 source .tools/emsdk/emsdk_env.sh
@@ -83,55 +85,29 @@ npm run wasm
 npm run dev
 ```
 
-## Utilizare
-
-Deschide [STACKLAB în browser](http://127.0.0.1:8174/) și alege **Începe studiul** în Observator. Pentru o temă anume, selectează un pachet din Bibliotecă. Poți corecta răspunsul până când apeși **Verifică răspunsul**.
-
-După o încercare fără ajutor, alege **Explorează vizual** pe verso-ul cardurilor cu simulare, chiar dacă ai răspuns greșit. Poți opri redarea, schimba viteza sau reveni la un pas anterior fără a modifica evaluarea.
-
-Colecția și progresul rămân în browser. Exportă o copie JSON înainte să schimbi dispozitivul sau să ștergi datele site-ului. Limita la import este de 8 MiB.
-
-## Arhitectură
-
-Motorul [C++20](src/core) gestionează pachetele, cardurile și sesiunile. CMake îl compilează pentru consolă și, prin Emscripten, pentru browser. Interfața React și TypeScript comunică prin [Embind și JSON](docs/wasm.md) cu modulul WebAssembly. IndexedDB păstrează datele web separat de colecția consolei.
-
-[Arhitectură](docs/ARHITECTURA.md) · [Catalog](content/samples.ts) · [Simulatoare](web/src/features/interactive) · [Istoricul proiectului](docs/ISTORIC.md)
-
-## Dezvoltare și testare
-
-Pentru dezvoltare, înlocuiește `--branch v0.4.0` cu `--branch develop` în comanda de clonare.
-
-După compilarea WebAssembly, `npm run build` verifică TypeScript și generează aplicația de producție în `build/site/`. Playwright pornește automat serverul de previzualizare pe portul 8175.
+### Tests & Native CLI
 
 ```bash
+# Production build + Playwright end-to-end tests
 npm run build
 npx playwright install chromium
 npm test -- --workers=3
-```
 
-Pentru consola nativă și testele CTest sunt suficiente instrumentele C++ și antetele nlohmann/json.
-
-```bash
+# Native C++ CLI + CTest (requires only C++ toolchain and nlohmann/json)
 cmake -S . -B build/native -DBUILD_TESTING=ON
 cmake --build build/native -j 3
 ctest --test-dir build/native --output-on-failure
 ./build/native/flashcards
 ```
 
-## Publicare pe GitHub Pages
+## Status & Roadmap
 
-După `npm run wasm` și `npm run build`, rulează `npm run serve` și verifică [previzualizarea locală](http://127.0.0.1:8175/stacklab/). Dacă portul 8175 este ocupat de o versiune veche, poți rula testele pe alt port cu `STACKLAB_PREVIEW_PORT=18175 npm test`.
+Current release: **[v0.4.0 — Atlas](RELEASE_NOTES.md)** (pre-release, actively in development). Live site is deployed automatically from `main` via [GitHub Actions](.github/workflows/deploy.yml).
 
-1. La prima publicare, selectează **GitHub Actions** în **Settings → Pages → Build and deployment → Source**.
-2. Integrează modificările verificate din `develop` în `main`. La fiecare push în `main`, [workflow-ul de publicare](.github/workflows/deploy.yml) compilează motorul și aplicația, apoi publică doar `build/site/`.
-3. Urmărește **Actions → Publicare STACKLAB** și verifică aplicația la adresa indicată de etapa `deploy`. Pentru republicare manuală, alege **Run workflow** pe `main`.
+Next priorities: UI/UX overhaul of the study experience, followed by **Memory Lab** and **Debug Arena**.
 
-## Direcții de dezvoltare
+[Changelog](CHANGELOG.md) · [Roadmap](docs/PLAN_DE_DEZVOLTARE.md)
 
-[v0.4.0 — Atlas](RELEASE_NOTES.md) este un pre-release. Următoarea prioritate este modernizarea experienței de studiu. **Memory Lab** și **Debug Arena** sunt planificate pentru explorarea memoriei și exersarea depanării.
+## License
 
-[Jurnalul modificărilor](CHANGELOG.md) · [Planul de dezvoltare](docs/PLAN_DE_DEZVOLTARE.md)
-
-## Licență
-
-STACKLAB este dezvoltat de [crispy-source](https://github.com/crispy-source). Proiectul nu are o licență declarată. Dependențele și materialele de referință au condiții proprii de utilizare.
+Licensed under the [MIT License](LICENSE). Third-party dependencies and referenced exam materials keep their own terms.

@@ -98,7 +98,7 @@ export function Assessment({
           aria-label="Răspunsul tău"
           autoComplete="off"
           spellCheck={false}
-          placeholder={item.format === "output" ? "Ce se afișează?" : "Răspunsul tău"}
+          placeholder="Scrie răspunsul…"
           value={value}
           onChange={(ev) => change(ev.target.value)}
         />

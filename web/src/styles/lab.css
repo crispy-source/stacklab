@@ -53,7 +53,6 @@ button,
 .actions,
 .line,
 .meta,
-.date,
 .top,
 .sync,
 .pager,
@@ -375,18 +374,11 @@ main {
   margin-bottom: 28px;
   flex-wrap: wrap;
 }
-.date,
 .meta,
 .sessionProgress {
   color: var(--muted);
   gap: 9px;
   font-size: 14px;
-}
-.date {
-  margin-top: 7px;
-}
-.date .lucide {
-  width: 16px;
 }
 .dashboard {
   display: grid;
@@ -1166,8 +1158,7 @@ code,
   gap: 10px;
 }
 .console form:focus-within {
-  box-shadow: inset 0 -2px var(--lime);
-  background: #c2fa5605;
+  border-top-color: #c2fa5655;
 }
 .console form input:focus-visible {
   outline: none;
@@ -1237,9 +1228,6 @@ code,
   }
   h1 {
     font-size: 34px;
-  }
-  .date {
-    margin-top: 4px;
   }
   .feature {
     min-height: 275px;
@@ -1376,15 +1364,9 @@ code,
   .editor label {
     margin: 0;
   }
-  .editor label:nth-child(4),
+  .editor .editorMeta,
   .editor .actions {
     grid-column: 1/-1;
-  }
-  .editor label:nth-child(5) {
-    grid-area: 1/2;
-  }
-  .editor label:nth-child(7) {
-    grid-area: 4/2;
   }
   .editor .actions {
     margin-top: 12px;
@@ -1400,9 +1382,6 @@ code,
   }
   .folder {
     padding: 17px;
-  }
-  .date {
-    font-size: 13px;
   }
   .deckRow {
     min-height: 75px;
@@ -1541,15 +1520,11 @@ code,
     font-size: 29px;
     letter-spacing: -1px;
   }
-  .pageHeading > .primary {
+  .pageHeading > :is(.primary, .outline) {
     padding: 0 12px;
     font-size: 13px;
     gap: 6px;
     min-height: 44px;
-  }
-  .date {
-    font-size: 12px;
-    gap: 6px;
   }
   .feature {
     min-height: 0;
@@ -1748,7 +1723,7 @@ code,
   .feature {
     padding-inline: 16px;
   }
-  .pageHeading > .primary {
+  .pageHeading > :is(.primary, .outline) {
     padding-inline: 9px;
   }
   .pageHeading .actions {
@@ -1793,9 +1768,6 @@ code,
     animation: none !important;
     scroll-behavior: auto !important;
   }
-}
-.mobileCount {
-  display: none;
 }
 .folder:before {
   content: "";
@@ -1850,15 +1822,6 @@ code,
 @media (max-width: 800px) {
   html {
     scroll-padding-block: 78px 95px;
-  }
-  .mobileCount {
-    display: block;
-    color: var(--muted);
-    font-size: 13px;
-    margin-top: 5px;
-  }
-  .date {
-    display: none;
   }
 }
 @media (max-width: 660px) {
@@ -1947,3 +1910,102 @@ code,
 .cardSource a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
 .faceBody > .cardSource { margin: 0 0 10px }
 @media (pointer: coarse) { .cardSource a { min-height: 44px } }
+
+.editorMeta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0 12px;
+}
+.editorMeta select {
+  min-width: 0;
+}
+/* Laptop 1920×1080: păstrăm primele două pachete întregi deasupra marginii de jos. */
+@media (min-width: 1201px) and (min-height: 931px) and (max-height: 1100px) {
+  main {
+    padding-top: calc(var(--top) + 30px);
+  }
+  .pageHeading {
+    margin-bottom: 22px;
+  }
+  .feature {
+    min-height: 372px;
+  }
+  .collection {
+    margin: 18px 0 10px;
+  }
+}
+
+/* Observator: banc de lucru tehnic, cu muchii ferme și cifre monospațiate. */
+.techLine {
+  margin-top: 6px;
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.pageHeading > .outline {
+  background: transparent;
+  border-radius: 5px;
+}
+.dashboard :is(.panel, .rows, .recent) {
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+}
+.dashboard :is(.launch, .pager button, .play, .category, .collection small) {
+  border-radius: 4px;
+}
+.dashboard :is(aside h2, .collection h2) {
+  font: 600 12.5px var(--mono);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.dashboard .recent {
+  padding: 16px 18px;
+}
+.dashboard :is(.queue, .activity) {
+  padding: 16px 18px;
+}
+.dashboard aside {
+  gap: 12px;
+}
+.dashboard .meter {
+  margin-top: 10px;
+}
+.dashboard .dial {
+  width: 112px;
+  height: 112px;
+  flex: none;
+}
+.dashboard .dial strong {
+  font: 500 28px var(--mono);
+  letter-spacing: -1px;
+}
+.dashboard :is(.legend b, .weekTop strong, .rowProgress, .concepts summary span) {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.dashboard .weekTop {
+  margin: 10px 0;
+}
+.dashboard .week :is(span, i) {
+  border-radius: 1px;
+}
+.dashboard .week span {
+  height: 52px;
+}
+.dashboard .rows {
+  counter-reset: deck;
+}
+.dashboard .rowMain::before {
+  counter-increment: deck;
+  content: counter(deck, decimal-leading-zero) / "";
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+@media (min-width: 1031px) {
+  .dashboard aside {
+    position: sticky;
+    top: calc(var(--top) + 16px);
+    align-self: start;
+    max-height: calc(100vh - var(--top) - 32px);
+    overflow-y: auto;
+  }
+}

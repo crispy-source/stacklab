@@ -29,6 +29,7 @@ export type Presentation = {
   current: number
   peak: number
   earned: boolean
+  recorded: boolean
   activate: boolean
 }
 export function Chassis({ family, stage, topic }: { family?: Family; stage: number; topic?: string }) {
@@ -110,6 +111,7 @@ export function Artifact({
               Nivel {levels[visual.before]} → {levels[visual.after]}
             </strong>
           )}
+          {back && visual.recorded && <small>Încercare înregistrată</small>}
           {stages[visual.current]}
           {difference && (
             <small>

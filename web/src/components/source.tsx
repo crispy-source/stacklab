@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react"
 import type { Source } from "../../../content/exams/sources"
 
 export function sourceLabel(source?: Source) {
@@ -5,6 +6,17 @@ export function sourceLabel(source?: Source) {
   if (source.kind === "original") return "Original STACKLAB"
   const type = source.kind === "adapted" ? "Adaptat" : "Autentic"
   return [type, source.short + " " + source.year, "ex. " + source.number].join(" · ")
+}
+
+const isWebLink = (link: string) => /^https?:\/\//i.test(link)
+
+function ExternalLink({ href, children, ...props }: ComponentProps<"a"> & { href: string }) {
+  if (!isWebLink(href)) return <span>{children}</span>
+  return (
+    <a {...props} href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  )
 }
 
 export function Provenance({ source }: { source?: Source }) {
@@ -17,21 +29,11 @@ export function Provenance({ source }: { source?: Source }) {
   const archive = "archive" in source ? " (ZIP)" : ""
   return (
     <div className="cardSource">
-      <a
-        href={source.url}
-        title={detail}
-        aria-label={label + archive + " · " + detail}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <ExternalLink href={source.url} title={detail} aria-label={label + archive + " · " + detail}>
         {label}
         {archive} ↗
-      </a>
-      {"key" in source && (
-        <a href={source.key} target="_blank" rel="noopener noreferrer">
-          Barem ↗
-        </a>
-      )}
+      </ExternalLink>
+      {"key" in source && <ExternalLink href={source.key}>Barem ↗</ExternalLink>}
     </div>
   )
 }

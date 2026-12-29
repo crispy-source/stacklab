@@ -10,10 +10,10 @@ export function Empty({ children }: { children: React.ReactNode }) {
     </section>
   )
 }
-export function NewCard() {
+export function NewCard({ secondary }: { secondary?: boolean }) {
   const { go, deck } = useLab()
   return (
-    <button className="primary" onClick={() => go("editor", deck)}>
+    <button className={secondary ? "outline" : "primary"} onClick={() => go("editor", deck)}>
       <Plus />
       Card nou
     </button>

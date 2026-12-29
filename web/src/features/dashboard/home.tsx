@@ -1,7 +1,6 @@
 import { completed } from "../../services/session"
 import { useState, useEffect } from "react"
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   ArrowRight,
@@ -20,6 +19,8 @@ import {topics} from "../../../../content/exercise"
 import { type Deck } from "../../services/model"
 import { Category, Stack, colors } from "../../components/art"
 import { NewCard, Welcome } from "../../components/collection"
+import { catalog } from "../../../../content/samples"
+import { hasSimulation } from "../interactive/Explore"
 
 function Featured({ decks }: { decks: Deck[] }) {
   const { lab, start, go } = useLab()
@@ -243,25 +244,21 @@ export function Home() {
     const timer = setInterval(() => tick((x) => x + 1), 30000)
     return () => clearInterval(timer)
   }, [])
-  const h = new Date().getHours()
-  const today = new Date().toLocaleDateString("ro-RO", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })
+  const cards = lab.decks.flatMap((d) => d.cards)
+  const simulations = cards.filter((c) => {
+    const item = c.exercise && catalog.get(c.exercise)
+    return !!item && hasSimulation(item, c)
+  }).length
   return (
     <>
       <div className="line pageHeading">
         <div>
-          <h1>{h < 5 || h >= 18 ? "Bună seara" : h < 12 ? "Bună dimineața" : "Bună ziua"}!</h1>
-          <div className="date">
-            <CalendarDays />
-            {today[0].toUpperCase() + today.slice(1)}
-          </div>
-          <span className="mobileCount">{progress.explored===1?"1 concept explorat":progress.explored+" concepte explorate"}</span>
+          <h1>Observator</h1>
+          <p className="techLine">
+            {count(cards.length)} · {simulations === 1 ? "1 simulare interactivă" : simulations + " simulări interactive"} · C++20
+          </p>
         </div>
-        {lab.decks.length > 0 && <NewCard />}
+        {lab.decks.length > 0 && <NewCard secondary />}
       </div>
       <div className="dashboard">
         <div className="workspace">

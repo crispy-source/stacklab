@@ -4,7 +4,7 @@
   --power: 0;
   --cut: 23px;
   --outline: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-  --alloy: linear-gradient(113deg,#5b6369,#292e32 10%,#181b1e 29%,#34393e 52%,#191d21 77%,#383e43 95%,#555d63);
+  --alloy: linear-gradient(135deg,#191e23,#14181d 60%);
 }
 .study [data-family=MEMORY] { --signal: #22d3ee }
 .study [data-family=LOGIC] { --signal: #ffb547 }
@@ -24,18 +24,16 @@
   border: none;
   border-radius: 0;
   clip-path: var(--outline);
-  background: linear-gradient(124deg,#e1e4e6,#45494c 17%,#858e94 32%,#292e31 56%,#a7acb0 78%,#464d52);
+  background: #353d45;
   box-shadow: none;
 }
 .study .face:after {
   content: "";
   position: absolute;
-  inset: 1.5px;
+  inset: 1px;
   z-index: -1;
   clip-path: var(--outline);
-  background:
-    linear-gradient(#ffffff25,transparent 3px,transparent 44px,#0007 49px,transparent 50px),
-    repeating-linear-gradient(175deg,transparent 0 2px,#ffffff05 2px 3px),var(--alloy);
+  background: var(--alloy);
 }
 .study .object .face:before { z-index: 3; border: 0; clip-path:var(--outline) }
 .hardwareBar {
@@ -46,20 +44,10 @@
   height: 54px;
   padding: 0 44px;
   font: 600 17px var(--head);
-  text-shadow: 0 2px 2px #000;
   user-select: none;
 }
 .hardwareBar b, .hardwareBar span { display:flex; align-items:center; gap:9px }
 .hardwareBar b { font-size: 20px; letter-spacing:-.7px }
-.hardwareBar b:after {
-  content:"";
-  width:38px;
-  height:4px;
-  margin-left:18px;
-  transform:skewX(42deg);
-  background:var(--lime);
-  box-shadow:0 0 0 3px #0f1416,0 1px 0 4px #697076;
-}
 .hardwareBar svg { color:var(--lime); width:29px; height:27px }
 .tierHelp {
   justify-self:end;
@@ -80,33 +68,16 @@
 .hardwareBar strong {
   display:grid;
   place-items:center;
-  height:42px;
-  min-width:194px;
-  padding-inline:25px;
+  height:32px;
+  min-width:150px;
+  padding-inline:22px;
   letter-spacing:.09em;
-  font-size:19px;
+  font-size:15px;
   color:color-mix(in srgb,var(--signal),white 28%);
-  background:
-    linear-gradient(52deg,transparent 11%,#788083 11.6%,#080b0f 12.4%,transparent 14%),
-    linear-gradient(-52deg,transparent 11%,#788083 11.6%,#080b0f 12.4%,transparent 14%),
-    linear-gradient(#11161a,#242a2e 80%,#06090a);
-  clip-path:polygon(0 0,100% 0,calc(100% - 32px) 100%,32px 100%);
-  border-block:1px solid #878e94;
-  box-shadow: inset 0 3px #040607;
+  background:#12171b;
+  border:1px solid color-mix(in srgb,var(--signal) 28%,#30373d);
+  border-radius:8px;
 }
-.hardwareBar:before, .hardwareBar:after {
-  content:"";
-  position:absolute;
-  top:25px;
-  width:9px;
-  height:9px;
-  border:1px solid #070809;
-  box-shadow:0 1px 1px #999;
-  border-radius:50%;
-  background:linear-gradient(135deg,transparent 43%,#060809 44% 56%,transparent 57%),radial-gradient(#393b3d 32%,#17191a 47%,#938e85 60%,#191d20 72%);
-}
-.hardwareBar:before { left:17px }
-.hardwareBar:after { right:17px; transform:scaleX(-1) }
 .rails {
   position:absolute;
   inset:49px 4px 11px;
@@ -116,10 +87,10 @@
 }
 .rails i {
   position:absolute;
-  width:72px;
-  height:62px;
-  background:linear-gradient(45deg,#303539,#949ea6 36%,#42494e 41%,#c9d4db 52%,#3b454d 60%,#626970);
-  clip-path:polygon(0 100%,0 20px,20px 0,100% 0,100% 3px,21px 3px,3px 21px,3px 100%);
+  width:40px;
+  height:34px;
+  background:#39424a;
+  clip-path:polygon(0 100%,0 20px,20px 0,100% 0,100% 1px,21px 1px,1px 21px,1px 100%);
 }
 .rails i:before {
   content:"";
@@ -137,6 +108,16 @@
   left:50%;
   transform:translateX(-50%);
   width:16%;
+  height:2px;
+  bottom:-7px;
+  background:color-mix(in srgb,var(--signal) calc(var(--power)*100%),#3a434b);
+}
+.rails:after {
+  content:"";
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:16%;
   height:3px;
   bottom:-7px;
   background:color-mix(in srgb,var(--signal) calc(var(--power)*100%),#596269);
@@ -147,8 +128,6 @@
   top:-46px;
   width:30%;
   opacity:var(--power);
-  height:2px;
-  box-shadow:0 0 8px currentColor;
 }
 .moduleBody {
   position:relative;
@@ -161,7 +140,7 @@
   gap:clamp(18px,2.1vw,30px);
   padding:26px 30px 28px;
   clip-path:var(--outline);
-  background:linear-gradient(130deg,#889097,#191d20 22%,#545a60 78%,#92999e);
+  background:#2b323a;
 }
 [data-family] .moduleBody { grid-template-columns:minmax(0,1fr) min(32%,260px) }
 .moduleBody:before {
@@ -174,18 +153,10 @@
   background:
     radial-gradient(ellipse at 92% 10%,color-mix(in srgb,var(--signal) calc(7% * var(--power)),transparent),transparent 52%),
     linear-gradient(115deg,#161c21,#0e1216 46%,#0b0e11);
-  box-shadow:inset 0 0 0 4px #07090b,inset 0 0 0 5px #30363b,inset 0 6px 18px #000b;
-}
-.moduleBody:after {
-  content:"";
-  position:absolute;
-  bottom:0;
-  inset-inline:12%;
-  height:5px;
-  background:repeating-linear-gradient(55deg,#090b0d 0 4px,#53595f 4px 5px,transparent 5px 9px) left/38px 100% no-repeat,
-             repeating-linear-gradient(-55deg,#090b0d 0 4px,#53595f 4px 5px,transparent 5px 9px) right/38px 100% no-repeat;
 }
 .moduleBody[data-activate]:after {
+  content:"";
+  position:absolute;
   inset:0;
   height:100%;
   pointer-events:none;
@@ -338,7 +309,6 @@
   .hardwareBar b { font-size:14px; gap:4px }
   .hardwareBar svg { width:20px; height:21px }
   .hardwareBar strong { min-width:0; padding:0 14px; height:32px; font-size:14px; letter-spacing:.04em; clip-path:polygon(0 0,100% 0,90% 100%,10% 100%) }
-  .hardwareBar b:after,.hardwareBar:before,.hardwareBar:after { display:none }
   .rails { top:44px }
   .rails:after { top:-40px }
   .moduleBody,[data-family] .moduleBody { grid-template-columns:minmax(0,1fr); gap:14px; padding:16px 14px 20px; grid-template-rows:auto minmax(min-content,1fr) }
@@ -364,7 +334,21 @@
   .hardwareBar b { font-size:12px }
 }
 
-.study .exploreAction { min-height:44px; align-self:flex-start; margin:14px 0 4px; color:var(--lime); border-color:#647f3c }
+.simBadge { display:inline-flex; align-items:center; gap:6px; margin-left:auto; padding:3px 9px; font-size:12px; font-style:normal; font-weight:600; color:color-mix(in srgb,var(--signal),white 45%); border:1px solid color-mix(in srgb,var(--signal) 45%,transparent); border-radius:999px }
+.simBadge svg { width:14px; height:14px; color:currentColor }
+.study .exploreAction { min-height:44px; align-self:flex-start; margin:14px 0 4px; padding-inline:18px; gap:9px; font-weight:650; color:color-mix(in srgb,var(--signal),white 55%); background:color-mix(in srgb,var(--signal) 16%,#12171b); border:1px solid var(--signal); border-radius:7px }
+.study button.exploreAction:hover { background:color-mix(in srgb,var(--signal) 28%,#12171b) }
 dialog.explorer { width:min(1040px,96vw); max-width:100vw; max-height:96dvh; overflow:hidden; background:#101419; border:1px solid #444d58; border-radius:14px }
 .explorer .exitExplorer { position:absolute; right:12px; top:12px; width:44px; padding:0; z-index:2 }
 .explorer > p { padding:32px 72px 32px 24px }
+
+.preview .faces { --signal:#e2edfa; --power:0; --cut:23px; --outline: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)) }
+.preview [data-family=MEMORY] { --signal:#22d3ee }
+.preview [data-family=LOGIC] { --signal:#ffb547 }
+.preview [data-family=NEXUS] { --signal:#a855f7 }
+.preview .face { isolation:isolate; padding:0 30px 26px; border:0; border-radius:0; clip-path:var(--outline); background:#353d45; box-shadow:none }
+.preview .face:before { content:""; position:absolute; inset:1px; z-index:-1; clip-path:var(--outline); background:linear-gradient(135deg,#191e23,#14181d 60%) }
+.preview .hardwareBar { margin:0 -30px 8px; padding-inline:30px }
+.preview .face .line { margin:0; padding-bottom:12px; background:linear-gradient(90deg,var(--lime) 43px,#424b52 43px) left bottom/100% 2px no-repeat }
+.preview .rails { inset:49px 4px 6px }
+.preview .rails:before, .preview .rails:after { display:none }

@@ -25,14 +25,9 @@ export function Editor() {
       </button>
       <div className="line pageHeading">
         <h1>{card ? "Editează cardul" : "Card nou"}</h1>
-        <button form="edit" className="primary">
-          <Save />
-          Salvează cardul
-        </button>
       </div>
       <div className="editGrid">
         <form
-          id="edit"
           className="editor"
           onSubmit={(e) => {
             e.preventDefault()
@@ -46,29 +41,41 @@ export function Editor() {
             }
           }}
         >
-          <label>
-            Pachet
-            <select disabled={!!card} value={selected} onChange={(e) => select(Number(e.target.value))}>
-              {lab.decks.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Dificultate
-            <select
-              value={data.difficulty}
-              onChange={(e) => set({ ...data, difficulty: e.target.value as Difficulty })}
-            >
-              {levels.map((l) => (
-                <option key={l} value={l}>
-                  {names[l]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="editorMeta">
+            <label>
+              Pachet
+              <select disabled={!!card} value={selected} onChange={(e) => select(Number(e.target.value))}>
+                {lab.decks.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Dificultate
+              <select
+                value={data.difficulty}
+                onChange={(e) => set({ ...data, difficulty: e.target.value as Difficulty })}
+              >
+                {levels.map((l) => (
+                  <option key={l} value={l}>
+                    {names[l]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Limbaj
+              <select value={data.language} onChange={(e) => change("language", e.target.value)}>
+                {Object.entries(langs).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <label>
             Întrebare
             <textarea
@@ -96,16 +103,6 @@ export function Editor() {
             />
           </label>
           <label>
-            Limbaj
-            <select value={data.language} onChange={(e) => change("language", e.target.value)}>
-              {Object.entries(langs).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
             Cod (opțional)
             <textarea
               spellCheck={false}
@@ -130,7 +127,7 @@ export function Editor() {
           <div className="actions">
             <button className="primary">
               <Save />
-              Salvează
+              Salvează cardul
             </button>
             <button type="button" onClick={() => go("deck", d)}>
               Anulează

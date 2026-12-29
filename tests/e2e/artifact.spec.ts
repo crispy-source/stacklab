@@ -114,6 +114,16 @@ test("prima evaluare independentă activează nivelul III o singură dată", asy
   await expect(page.locator(".previousArt")).toHaveCount(0)
 })
 
+test("o primă încercare greșită nu este prezentată ca promovare", async ({ page }) => {
+  const item = await resume(page, "simplu-prim", [])
+  await page.getByRole("radio").nth(item.options!.findIndex((o) => o !== item.answer)).check()
+  await page.getByRole("button", { name: /Verifică/ }).click()
+  await expect(page.locator(".reverse .verdict")).toHaveText("Greșit")
+  await expect(page.locator(".promotion")).toHaveCount(0)
+  await expect(page.locator(".previousArt")).toHaveCount(0)
+  await expect(page.locator(".reverse .formatName")).toContainText("Încercare înregistrată")
+})
+
 test("nivelul IV și alegerea multiplă pe mobil", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: "reduce" })

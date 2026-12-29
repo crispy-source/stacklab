@@ -15,9 +15,13 @@ const commands = [
 ]
 export function Terminal() {
   const { lab, start } = useLab()
-  const [lines, write] = useState<string[]>([
+  const [lines, write] = useState<string[]>(() => [
     "STACKLAB  /  C++20",
-    "Tastează help sau selectează o comandă din ghid.",
+    (lab.decks.length === 1 ? "1 pachet" : lab.decks.length + " pachete") +
+      " · " +
+      count(lab.decks.reduce((n, d) => n + d.cards.length, 0)) +
+      " încărcate",
+    "Tastează help pentru comenzi sau deck list pentru pachete.",
   ])
   const [input, set] = useState("")
   const example = lab.last || 1
@@ -90,7 +94,7 @@ export function Terminal() {
         <section className="console panel">
           <div className="line">
             <SquareTerminal />
-            stacklab.cpp
+            stacklab-cli
             <button className="icon" aria-label="Curăță terminalul" onClick={() => write([])}>
               <Trash2 />
             </button>

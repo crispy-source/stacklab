@@ -9,7 +9,7 @@ import { names } from "../../services/session"
 import { details, Filter, useFilters } from "./collection"
 
 export function DeckView() {
-  const { lab, deck, card, topic, go, start, modal, notify, removeDeck } = useLab()
+  const { lab, deck, card, topic, go, start, solve, modal, notify, removeDeck } = useLab()
   const d = deck!
   const rows = useRef<HTMLDivElement>(null)
   const offsets = useRef(new Map<Element, number>())
@@ -115,6 +115,9 @@ export function DeckView() {
             <Provenance source={details(c).source} />
             </div>
             <span className={c.difficulty==="easy"?"lime":c.difficulty==="hard"?"orange":"cyan"}>{names[c.difficulty]}</span>
+            <button className="icon" aria-label={"Rezolvă cardul " + c.id} title="Rezolvă" onClick={() => solve(d, c)}>
+              <Play />
+            </button>
             <button
               className="icon"
               aria-label={"Editează cardul " + c.id}

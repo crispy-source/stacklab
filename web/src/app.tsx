@@ -213,6 +213,28 @@ function App({ lab }: { lab: Lab }) {
       notify(message(e))
     }
   }
+  function solve(d: Deck, c: Card) {
+    const run = lab.runs[d.id]
+    // Sesiunea în curs este deja pe cardul ales: o reluăm.
+    if (run?.order.at(-1) === c.id) return start(d)
+    const begin = () => {
+      lab.begin(d, { deck: d.id, topic: "", initial: "mixed", limit: 1, custom: true }, [c.id])
+      start(d)
+    }
+    try {
+      if (run)
+        modal({
+          type: "confirm",
+          title: "Începi cardul ales?",
+          body: "Ai o sesiune în curs în „" + d.title + "”. Păstrezi istoricul, dar nu o vei mai putea relua.",
+          action: "Rezolvă cardul",
+          run: begin,
+        })
+      else begin()
+    } catch (e) {
+      notify(message(e))
+    }
+  }
   function download() {
     const a = document.createElement("a")
     a.href = URL.createObjectURL(new Blob([lab.serialize()], { type: "application/json" }))
@@ -245,7 +267,7 @@ function App({ lab }: { lab: Lab }) {
     window.addEventListener("keydown", key)
     return () => window.removeEventListener("keydown", key)
   })
-  const ctx: Controller = { lab, deck, card, topic, go, start, modal, notify, removeDeck, download }
+  const ctx: Controller = { lab, deck, card, topic, go, start, solve, modal, notify, removeDeck, download }
   return (
     <Context.Provider value={ctx}>
       <header className="top deluxe">
@@ -253,7 +275,7 @@ function App({ lab }: { lab: Lab }) {
           <Logo />
           STACKLAB
         </button>
-        <Finder lab={lab} go={go} />
+        <Finder lab={lab} go={go} solve={solve} />
         <div className="top-right">
           <div className={"sync" + (lab.error ? " unsaved" : "")} title={lab.status}>
             <i aria-hidden="true" />

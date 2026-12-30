@@ -29,3 +29,31 @@ test("pe mobil bara încape fără scroll orizontal", async ({ page }) => {
   await expect(page.getByRole("option").first()).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
+
+test("un card găsit se deschide direct la rezolvat și arată animația după răspuns", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("./?atlas")
+  await expect(page.locator(".atlas-row").first()).toBeVisible()
+  const finder = page.getByRole("combobox", { name: "Caută în colecție" })
+  await finder.fill("animatie bfs ordine")
+  const option = page.getByRole("option").filter({ hasText: "Admitere" })
+  await expect(option).toContainText("cu animație")
+  const id = (await option.innerText()).match(/#(\d+)/)![1]
+  await option.click()
+  await expect(page.locator(".front h2")).toContainText("în lățime")
+  await page.locator(".front input").fill("123546")
+  await page.getByRole("button", { name: "Verifică răspunsul" }).click()
+  await expect(page.getByRole("button", { name: "Explorează vizual" })).toBeVisible()
+
+  // Alt card din același pachet cere confirmare, pentru că există o sesiune în curs.
+  await finder.fill("#" + id)
+  await expect(page.getByRole("option")).toHaveCount(1)
+  await finder.fill("zzzz-nimic")
+  await expect(page.getByRole("option")).toHaveCount(0)
+  await finder.fill("muchii")
+  const other = page.getByRole("option").filter({ hasText: "Admitere ·" }).filter({ hasNotText: "#" + id + " " }).first()
+  const question = await other.locator("span").innerText()
+  await other.click()
+  await page.getByRole("button", { name: "Rezolvă cardul", exact: true }).click()
+  await expect(page.locator(".front h2")).toHaveText(question)
+})

@@ -147,7 +147,7 @@ test("terminalul modifică aceeași colecție și respinge comenzi arbitrare", a
   await page.keyboard.press("Escape")
   await page.keyboard.press("Control+k")
   await page.getByRole("combobox", { name: "Caută în colecție" }).fill("Cum?")
-  await page.getByRole("option").filter({ hasText: "Sisteme" }).click()
+  await page.getByRole("option").filter({ hasText: "Sisteme" }).click({ modifiers: ["Shift"] })
   await expect(page.getByRole("textbox", { name: "Răspuns", exact: true })).toHaveValue("Corect.")
 })
 

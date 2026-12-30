@@ -3,11 +3,21 @@ import { useEffect, useRef, useState } from "react"
 import { Search as Glass } from "lucide-react"
 import type { Page } from "../context"
 import { normalize, type Card, type Deck, type Lab } from "../services/model"
+import { hasSimulation } from "../features/interactive/Explore"
+import { catalog } from "../../../content/samples"
 import "../styles/header.css"
 
-type Result = { key: string; kind: "Pachet" | "Card"; title: string; where: string; open: () => void }
+type Result = { key: string; kind: "Pachet" | "Card"; title: string; where: string; open: (edit: boolean) => void }
 
-export function Search({ lab, go }: { lab: Lab; go: (p: Page, d?: Deck, c?: Card) => void }) {
+export function Search({
+  lab,
+  go,
+  solve,
+}: {
+  lab: Lab
+  go: (p: Page, d?: Deck, c?: Card) => void
+  solve: (d: Deck, c: Card) => void
+}) {
   const [query, setQuery] = useState("")
   const [open, show] = useState(false)
   const [active, mark] = useState(0)
@@ -25,7 +35,14 @@ export function Search({ lab, go }: { lab: Lab; go: (p: Page, d?: Deck, c?: Card
   }, [])
 
   const wanted = normalize(query.trim())
-  const matches = (...parts: string[]) => normalize(parts.join(" ")).includes(wanted)
+  // Toate cuvintele, în orice ordine.
+  const words = wanted.split(/\s+/)
+  const matches = (...parts: string[]) => {
+    const text = normalize(parts.join(" "))
+    return words.every((w) => text.includes(w))
+  }
+  // „#147” cere exact cardul cu acel număr.
+  const number = /^#(\d+)$/.exec(wanted)?.[1]
   const results: Result[] = []
   if (wanted) {
     for (const d of lab.decks)
@@ -34,18 +51,29 @@ export function Search({ lab, go }: { lab: Lab; go: (p: Page, d?: Deck, c?: Card
     for (const d of lab.decks)
       for (const c of d.cards) {
         if (results.length >= 50) break
-        if (matches(c.question, c.answer, c.code, c.explanation, ...c.tags))
-          results.push({ key: d.id + ":" + c.id, kind: "Card", title: c.question, where: d.title, open: () => go("editor", d, c) })
+        const item = c.exercise ? catalog.get(c.exercise) : undefined
+        const animated = !!item && hasSimulation(item, c)
+        const found = number
+          ? c.id === Number(number)
+          : matches(c.question, c.answer, c.code, c.explanation, ...c.tags, animated ? "animatie simulare " + item.id : "")
+        if (found)
+          results.push({
+            key: d.id + ":" + c.id,
+            kind: "Card",
+            title: c.question,
+            where: "#" + c.id + " · " + d.title + (animated ? " · cu animație" : ""),
+            open: (edit) => (edit ? go("editor", d, c) : solve(d, c)),
+          })
       }
   }
   const current = Math.min(active, results.length - 1)
   const visible = open && !!wanted
 
-  function choose(result: Result) {
+  function choose(result: Result, edit: boolean) {
     show(false)
     setQuery("")
     input.current!.blur()
-    result.open()
+    result.open(edit)
   }
 
   return (
@@ -84,7 +112,7 @@ export function Search({ lab, go }: { lab: Lab; go: (p: Page, d?: Deck, c?: Card
           } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault()
             if (results.length) mark((current + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length)
-          } else if (e.key === "Enter" && visible && results[current]) choose(results[current])
+          } else if (e.key === "Enter" && visible && results[current]) choose(results[current], e.shiftKey)
         }}
       />
       <kbd>Ctrl K</kbd>
@@ -100,7 +128,7 @@ export function Search({ lab, go }: { lab: Lab; go: (p: Page, d?: Deck, c?: Card
                 // Fără preventDefault, câmpul ar pierde focusul înaintea clicului.
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseMove={() => mark(i)}
-                onClick={() => choose(r)}
+                onClick={(e) => choose(r, e.shiftKey)}
               >
                 <small>{r.kind}</small>
                 <span>{r.title}</span>
@@ -108,6 +136,9 @@ export function Search({ lab, go }: { lab: Lab; go: (p: Page, d?: Deck, c?: Card
               </li>
             ))}
           </ul>
+          {results.some((r) => r.kind === "Card") && (
+            <p>Enter sau clic: rezolvi cardul. Cu Shift: îl editezi.</p>
+          )}
           {!results.length && <p>Niciun rezultat pentru „{query.trim()}”.</p>}
         </div>
       )}

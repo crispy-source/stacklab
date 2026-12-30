@@ -21,6 +21,8 @@ export type Controller = {
   card?: Card
   go: (page: Page, d?: Deck, c?: Card, topic?: string) => void
   start: (d: Deck, all?: boolean, topic?: string) => void
+  // Deschide la rezolvat exact cardul ales.
+  solve: (d: Deck, c: Card) => void
   // Tema cerută de Atlas pentru pregătirea sesiunii sau pentru lista de carduri.
   topic?: string
   modal: (item?: Overlay) => void

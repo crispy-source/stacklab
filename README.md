@@ -1,5 +1,8 @@
 <h1 align="center"><img src="docs/stacklab.svg" width="36" alt=""> STACKLAB</h1>
 <p align="center">
+  <a href="https://github.com/crispy-source/stacklab/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/crispy-source/stacklab/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+</p>
+<p align="center">
   <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?style=for-the-badge&amp;logo=cplusplus&amp;logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white">
   <img alt="React" src="https://img.shields.io/badge/React-20232A?style=for-the-badge&amp;logo=react&amp;logoColor=61DAFB">
@@ -100,7 +103,7 @@ Tested on **Linux (Bash)** with GCC 13, CMake 3.28 (minimum 3.20), Node.js 24 / 
 
 ```bash
 sudo apt install git python3 build-essential cmake nlohmann-json3-dev
-git clone --branch v0.4.0 --single-branch https://github.com/crispy-source/stacklab.git
+git clone https://github.com/crispy-source/stacklab.git
 cd stacklab
 npm ci
 git clone --depth 1 https://github.com/emscripten-core/emsdk.git .tools/emsdk

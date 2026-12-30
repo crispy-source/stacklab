@@ -154,6 +154,8 @@ async function sheet(
 
 for (const [index, family] of families.entries()) {
   test(`planșă înainte și după: ${family.id}`, async ({ page }) => {
+    // Imaginile de referință sunt private și lipsesc dintr-o clonă curată.
+    test.skip(!before && !existsSync(beforeDir), "lipsesc imaginile din " + beforeDir);
     const [, shownName] = family.pieces.find(([id]) => id === family.shown)!;
     await overview(page, family);
     const general = await capture(page);

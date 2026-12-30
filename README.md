@@ -10,11 +10,22 @@
   <a href="https://crispy-source.github.io/stacklab/"><img alt="Open Live App" src="https://img.shields.io/badge/Open%20Live%20App-BEF264?style=for-the-badge&amp;logoColor=000000"></a>
 </p>
 
+<p align="center"><b>Runs entirely in your browser. No account, no sign-up, no installation: open it and start solving.</b></p>
+
 An interactive C++ learning platform built with a **C++20 core compiled to WebAssembly**, **React**, and **TypeScript**. It combines answer-checking exercises, explanations, and step-by-step execution simulations for algorithms and data structures.
 
 > **Language note:** The web interface, exercises, and linked docs are currently in **Romanian** (originally aimed at Romanian high-school Baccalaureate and university CS admission prep).
 
 ![Study card showing divisor search limit explanation and progress](docs/screenshots/studiu-divizibilitate.png)
+
+## Your Data Stays in Your Browser
+
+There is no server or database behind the app. GitHub Pages only serves the files, and the C++ engine runs on your device as WebAssembly.
+
+- **Saved automatically:** cards, study sessions, and progress are stored in your browser's IndexedDB. Session preferences use localStorage.
+- **Private:** your collection is never uploaded.
+- **Per browser:** it does not sync between devices. Clearing the site's data or closing a private window deletes it.
+- **Backup:** export your collection as JSON from the Library and import it on another browser.
 
 ## What It Does
 

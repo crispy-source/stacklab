@@ -51,7 +51,14 @@ Of the 80 exam-prep exercises, 20 are adapted from 2025 Romanian Baccalaureate s
 <details>
 <summary>Breadth-First Search (BFS) simulation</summary>
 
-![Node 2 active while nodes 3 and 5 wait in the queue](docs/screenshots/3.0C.2B.3-Graph1440.png)
+![Animated BFS finding the shortest path from A to D, with the queue and current instruction](docs/screenshots/demo-bfs.gif)
+
+</details>
+
+<details>
+<summary>Depth-First Search (DFS) simulation</summary>
+
+![Animated DFS marking three connected components, with the recursion stack and current instruction](docs/screenshots/demo-dfs.gif)
 
 </details>
 

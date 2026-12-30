@@ -62,6 +62,19 @@ Of the 80 exam-prep exercises, 20 are adapted from 2025 Romanian Baccalaureate s
 
 </details>
 
+## Tech Stack
+
+| Area | Tools |
+| --- | --- |
+| Languages | C++20, TypeScript, CSS, Python |
+| Frontend | React, Lucide icons, highlight.js |
+| Engine & WebAssembly | Emscripten, Embind, nlohmann/json |
+| Storage | IndexedDB (via idb) |
+| Build | Vite, CMake |
+| Testing | Playwright, axe-core (accessibility), CTest, AddressSanitizer, UBSan |
+| Image processing | Python with Pillow |
+| Deployment | GitHub Actions, GitHub Pages |
+
 ## Architecture
 
 - **Core engine ([C++20](src/core))** handles decks, cards, and study sessions. CMake builds it both natively (CLI) and to WebAssembly via Emscripten.
